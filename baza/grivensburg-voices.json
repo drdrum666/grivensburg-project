@@ -1,0 +1,3684 @@
+{
+  "format": "grivensburg.voice.v1",
+  "language": "ru",
+  "baseUrl": "https://raw.githubusercontent.com/drdrum666/grivensburg-project/main/sounds/voice/chapter_1/",
+  "tracks": {
+    "g1_p01_s01_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s01_t01_ru.mp3",
+      "text": "Так… Что у нас тут сегодня?\n\nСобаколюди освоили термоядерный синтез, подбираются к открытию пространственных переходов…\n\nТак, давайте-ка глянем, что у них там в истории развития.\n\nКолесо изобретали триста лет.\n\nИзобрели. Обоссали.\n\nНу, каждый отмечает научные достижения как умеет.\n\nЛадно. Дальше.",
+      "scene": 1,
+      "step": 130,
+      "filename": {
+        "ru": "g1_p01_s01_t01_ru.mp3",
+        "en": "g1_p01_s01_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так… Что у нас тут сегодня?\n\nСобаколюди освоили термоядерный синтез, подбираются к открытию пространственных переходов…\n\nТак, давайте-ка глянем, что у них там в истории развития.\n\nКолесо изобретали триста лет.\n\nИзобрели. Обоссали.\n\nНу, каждый отмечает научные достижения как умеет.\n\nЛадно. Дальше.",
+        "en": "Right. What have we got today?\n\nDogfolk. Cracked nuclear fusion. Getting close to opening a gateway through space…\n\nLet's have a look at the old milestones.\n\nThe wheel took them three hundred years.\n\nInvented it. Pissed on it.\n\nWell, everybody celebrates a scientific breakthrough in their own way.\n\nRight. Next."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s01_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s01_t01_en.mp3"
+      }
+    },
+    "g1_p01_s01_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s01_t02_ru.mp3",
+      "text": "Искусственный интеллект поработил население планеты и заставляет его работать руками.\n\nА начиналось всё, видимо, с «помоги составить резюме».\n\nТак… Стоят на пороге какого-то феноменального открытия. Но на соседние миры пока не претендуют.\n\nИскусственному интеллекту обычно хватает одной планеты. Это живым всё кажется, что у соседа лучше.",
+      "scene": 1,
+      "step": 132,
+      "filename": {
+        "ru": "g1_p01_s01_t02_ru.mp3",
+        "en": "g1_p01_s01_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Искусственный интеллект поработил население планеты и заставляет его работать руками.\n\nА начиналось всё, видимо, с «помоги составить резюме».\n\nТак… Стоят на пороге какого-то феноменального открытия. Но на соседние миры пока не претендуют.\n\nИскусственному интеллекту обычно хватает одной планеты. Это живым всё кажется, что у соседа лучше.",
+        "en": "An artificial intelligence has enslaved an entire planet and put the population to work doing everything by hand.\n\nProbably started with “Can you help me write my résumé?”\n\nLet's see… On the verge of a phenomenal discovery. No designs on the neighbours so far.\n\nOne planet's usually enough for artificial intelligence. It's the organic kind that takes one look over the fence and starts getting ideas."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s01_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s01_t02_en.mp3"
+      }
+    },
+    "g1_p01_s01_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s01_t03_ru.mp3",
+      "text": "О! Средневековье. Магия. Драконы.\n\nВсё как я люблю.\n\nЧто у вас случилось?\n\nГде-то там, когда-то там произошло несчастье.\n\nИз собственных покоев таинственным образом исчезла принцесса Сильфиенна. Дочь короля, молодая волшебница, надежда государства…\n\nНикто ничего не видел. Никто ничего не слышал.\n\nКороль не ест, не пьёт — только ищет того, кто вернёт его драгоценную доченьку. Весть уже разлетелась по всей стране.\n\nИ потянулись авантюристы к сердцу королевства, к жемчужине этих земель — Старому Гривенсбургу. Раскрыть тайну похищения, спасти принцессу и обрести славу.\n\nКороче, классическое фэнтези. В самый раз. Погнали!",
+      "scene": 1,
+      "step": 133,
+      "filename": {
+        "ru": "g1_p01_s01_t03_ru.mp3",
+        "en": "g1_p01_s01_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О! Средневековье. Магия. Драконы.\n\nВсё как я люблю.\n\nЧто у вас случилось?\n\nГде-то там, когда-то там произошло несчастье.\n\nИз собственных покоев таинственным образом исчезла принцесса Сильфиенна. Дочь короля, молодая волшебница, надежда государства…\n\nНикто ничего не видел. Никто ничего не слышал.\n\nКороль не ест, не пьёт — только ищет того, кто вернёт его драгоценную доченьку. Весть уже разлетелась по всей стране.\n\nИ потянулись авантюристы к сердцу королевства, к жемчужине этих земель — Старому Гривенсбургу. Раскрыть тайну похищения, спасти принцессу и обрести славу.\n\nКороче, классическое фэнтези. В самый раз. Погнали!",
+        "en": "Oh! Medieval. Magic. Dragons.\n\nNow you're talking.\n\nWhat's gone wrong with you lot?\n\nOnce upon a somewhere, at some point or other, disaster struck.\n\nPrincess Sylfienna vanished from her own chambers. Daughter of the king, a gifted young sorceress, the hope of the realm…\n\nNobody saw a thing. Nobody heard a thing.\n\nThe king will neither eat nor drink. All he wants is someone to bring his darling daughter home. Word has spread the length of the kingdom.\n\nAnd so the adventurers flock to the jewel at its heart: Old Grivensburg. To unravel the mystery, rescue the princess, and make their names.\n\nClassic fantasy, then. Just the thing. I'm in."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s01_t03_ru.mp3",
+        "en": "spirit/en/g1_p01_s01_t03_en.mp3"
+      }
+    },
+    "g1_p01_s01_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s01_t04_ru.mp3",
+      "text": "А вот и наш герой.\n\nМолодой, горячий, полон амбиций. Ещё никуда не дошёл, а мысленно уже принимает награду.\n\nПодходящая жертва.",
+      "scene": 1,
+      "step": 135,
+      "filename": {
+        "ru": "g1_p01_s01_t04_ru.mp3",
+        "en": "g1_p01_s01_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А вот и наш герой.\n\nМолодой, горячий, полон амбиций. Ещё никуда не дошёл, а мысленно уже принимает награду.\n\nПодходящая жертва.",
+        "en": "And there's our hero.\n\nYoung, hot-blooded, full of ambition. Hasn't taken a step yet and already rehearsing the acceptance speech.\n\nAh. There's my next victim."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s01_t04_ru.mp3",
+        "en": "spirit/en/g1_p01_s01_t04_en.mp3"
+      }
+    },
+    "g1_p01_s02_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s02_t01_ru.mp3",
+      "text": "Наше приключение начинается здесь.\n\nДраконий Насест — небольшой портовый город, пропахший рыбой, выпивкой и несбывшимися мечтами.\n\nДля приличной жизни всё имеется: банк, храм, таверна. Можно занять, согрешить и покаяться, не выходя с одной улицы.\n\nЧуть в стороне — некогда прекрасный особняк. Забор покосился, сад зарос… Зато двери такие, будто хозяин заезжает верхом прямо в дом.\n\nА впереди — гавань. Мачты, паруса, корабли, готовые унести тебя навстречу новой жизни.\n\nЗа определённую плату, конечно. Бесплатно здесь только в море сбрасывают.\n\nТак, давай глянем, что там в голове у нашего новоиспечённого героя.",
+      "scene": 2,
+      "step": 720,
+      "filename": {
+        "ru": "g1_p01_s02_t01_ru.mp3",
+        "en": "g1_p01_s02_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Наше приключение начинается здесь.\n\nДраконий Насест — небольшой портовый город, пропахший рыбой, выпивкой и несбывшимися мечтами.\n\nДля приличной жизни всё имеется: банк, храм, таверна. Можно занять, согрешить и покаяться, не выходя с одной улицы.\n\nЧуть в стороне — некогда прекрасный особняк. Забор покосился, сад зарос… Зато двери такие, будто хозяин заезжает верхом прямо в дом.\n\nА впереди — гавань. Мачты, паруса, корабли, готовые унести тебя навстречу новой жизни.\n\nЗа определённую плату, конечно. Бесплатно здесь только в море сбрасывают.\n\nТак, давай глянем, что там в голове у нашего новоиспечённого героя.",
+        "en": "This is where we start.\n\nDragon's Roost. Little port town. Smells of fish, booze, and plans that didn't quite work out.\n\nAll the necessities: a bank, a tavern, a temple. Get a loan, commit a sin, and repent, all on the same street.\n\nJust off to one side, a once-fine manor. Fence leaning, garden gone to seed… Front doors big enough for the owner to ride straight into the house, though.\n\nAnd up ahead, the harbour. Masts and sails, ships ready to carry you off to a new life.\n\nFor a fee, obviously. The only thing they'll do for free is throw you overboard.\n\nRight. Let's see what's going on in our hero's head."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s02_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s02_t01_en.mp3"
+      }
+    },
+    "g1_p01_s02_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s02_t02_ru.mp3",
+      "text": "Планы хорошие. Особенно последняя часть.",
+      "scene": 2,
+      "step": 960,
+      "filename": {
+        "ru": "g1_p01_s02_t02_ru.mp3",
+        "en": "g1_p01_s02_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Планы хорошие. Особенно последняя часть.",
+        "en": "Good plan. Especially that last bit."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s02_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s02_t02_en.mp3"
+      }
+    },
+    "g1_p01_s03_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s03_t01_ru.mp3",
+      "text": "Внемли мне, смертный! Тебе несказанно повезло.\n\nЛишь единицам за тысячи лет выпадает честь встретить меня на своём пути.\n\nЯ — древний дух. Покровитель удачи. Хранитель счастливых случайностей. Тот, чья незримая рука направляет…\n\nВ общем, мне стало скучно, а тут ты. Принцесса, слава, больше никогда не работать… Мимо таких планов трудно пройти.\n\nПредлагаю сделку.\n\nЯ буду понемногу помогать тебе. Аккуратно, чтобы не гневать сестрицу Фортуну.\n\nА ты отправляешься в приключение и стараешься меня не разочаровать.\n\nТебе польза. Мне развлечение. По рукам?",
+      "scene": 3,
+      "step": 1140,
+      "filename": {
+        "ru": "g1_p01_s03_t01_ru.mp3",
+        "en": "g1_p01_s03_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Внемли мне, смертный! Тебе несказанно повезло.\n\nЛишь единицам за тысячи лет выпадает честь встретить меня на своём пути.\n\nЯ — древний дух. Покровитель удачи. Хранитель счастливых случайностей. Тот, чья незримая рука направляет…\n\nВ общем, мне стало скучно, а тут ты. Принцесса, слава, больше никогда не работать… Мимо таких планов трудно пройти.\n\nПредлагаю сделку.\n\nЯ буду понемногу помогать тебе. Аккуратно, чтобы не гневать сестрицу Фортуну.\n\nА ты отправляешься в приключение и стараешься меня не разочаровать.\n\nТебе польза. Мне развлечение. По рукам?",
+        "en": "Hear me, mortal! Fortune has smiled upon thee.\n\nIn a thousand years, scarce a handful have been granted the honour of crossing my path.\n\nI am an ancient spirit. Patron of luck. Keeper of the happy accident. The unseen hand that guides…\n\nLook, I got bored. Then you came along. Princess, fame, never working again… Hard to pass that up.\n\nSo here's my offer.\n\nI give you a nudge now and then. Nothing too obvious. We don't want to upset my dear sister Fortune.\n\nYou go off on your adventure and do your best to keep it interesting.\n\nYou get help. I get a show. Deal?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s03_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s03_t01_en.mp3"
+      }
+    },
+    "g1_p01_s03_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s03_t02_ru.mp3",
+      "text": "Для начала — сохранить часть твоего состояния.\n\nВозьми десять рубасов и спрячь в трусы. Срочно.",
+      "scene": 3,
+      "step": 1380,
+      "filename": {
+        "ru": "g1_p01_s03_t02_ru.mp3",
+        "en": "g1_p01_s03_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Для начала — сохранить часть твоего состояния.\n\nВозьми десять рубасов и спрячь в трусы. Срочно.",
+        "en": "For a start, I can help you hang on to some of your assets.\n\nTake ten rubas and stick them in your underwear. Now."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s03_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s03_t02_en.mp3"
+      }
+    },
+    "g1_p01_s03_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s03_t03_ru.mp3",
+      "text": "Нет. Но с тобой начнём именно так.\n\nХочешь проверить, есть ли от меня польза? Прячь.\n\nДа поглубже.\n\nОтлично. Теперь руки убери. Стоишь, улыбаешься, в штанах копаешься.\n\nВидела бы принцесса, какое счастье к ней идёт.\n\nПошли в порт.",
+      "scene": 3,
+      "step": 1500,
+      "filename": {
+        "ru": "g1_p01_s03_t03_ru.mp3",
+        "en": "g1_p01_s03_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Нет. Но с тобой начнём именно так.\n\nХочешь проверить, есть ли от меня польза? Прячь.\n\nДа поглубже.\n\nОтлично. Теперь руки убери. Стоишь, улыбаешься, в штанах копаешься.\n\nВидела бы принцесса, какое счастье к ней идёт.\n\nПошли в порт.",
+        "en": "No. For you I'm making an exception.\n\nWant to see what good I am? Tuck it away.\n\nBit further.\n\nLovely. Hand out now. You're standing there grinning with one hand down your pants.\n\nIf only the princess could see what's coming to save her.\n\nCome on. Docks."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s03_t03_ru.mp3",
+        "en": "spirit/en/g1_p01_s03_t03_en.mp3"
+      }
+    },
+    "g1_p01_s04_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s04_t01_ru.mp3",
+      "text": "И шёл наш герой к порту, полный светлых надежд, как вдруг откуда ни возьмись появился…",
+      "scene": 4,
+      "step": 1740,
+      "filename": {
+        "ru": "g1_p01_s04_t01_ru.mp3",
+        "en": "g1_p01_s04_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "И шёл наш герой к порту, полный светлых надежд, как вдруг откуда ни возьмись появился…",
+        "en": "And so our hero made for the harbour, heart full of hope, when lo, from out of nowhere there appeared…"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s04_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s04_t01_en.mp3"
+      }
+    },
+    "g1_p01_s04_b01": {
+      "speaker": "Главарь бандитов",
+      "file": "bandit/ru/g1_p01_s04_b01_ru.mp3",
+      "text": "Куда идёшь такой нарядный? Стой.\n\nА ну, шагни ещё разок.\n\nВо. Звенишь приятно. Далеко собрался?",
+      "scene": 4,
+      "step": 1780,
+      "filename": {
+        "ru": "g1_p01_s04_b01_ru.mp3",
+        "en": "g1_p01_s04_b01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Куда идёшь такой нарядный? Стой.\n\nА ну, шагни ещё разок.\n\nВо. Звенишь приятно. Далеко собрался?",
+        "en": "Where you off to, all dressed up? Hold it.\n\nTake another step for me.\n\nThere it is. Nice jingle you got. Going far?"
+      },
+      "files": {
+        "ru": "bandit/ru/g1_p01_s04_b01_ru.mp3",
+        "en": "bandit/en/g1_p01_s04_b01_en.mp3"
+      }
+    },
+    "g1_p01_s04_b02": {
+      "speaker": "Главарь бандитов",
+      "file": "bandit/ru/g1_p01_s04_b02_ru.mp3",
+      "text": "Конечно, слышали. Мы тоже туда. Принцессу спасать.\n\nТолько нам в дорогу деньги нужны. И оружие… Не, оружие у нас есть.\n\nДавай всё равно и оружие. Ты нам поможешь, а мы за тебя поможем принцессе. Гы-ы.",
+      "scene": 4,
+      "step": 1900,
+      "filename": {
+        "ru": "g1_p01_s04_b02_ru.mp3",
+        "en": "g1_p01_s04_b02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Конечно, слышали. Мы тоже туда. Принцессу спасать.\n\nТолько нам в дорогу деньги нужны. И оружие… Не, оружие у нас есть.\n\nДавай всё равно и оружие. Ты нам поможешь, а мы за тебя поможем принцессе. Гы-ы.",
+        "en": "’Course we heard. We’re going there too. To save the princess.\n\nOnly we need money for the trip. And weapons… No, wait. We got weapons.\n\nGive us yours anyway. You help us, and we’ll help the princess for you. Heh-heh."
+      },
+      "files": {
+        "ru": "bandit/ru/g1_p01_s04_b02_ru.mp3",
+        "en": "bandit/en/g1_p01_s04_b02_en.mp3"
+      }
+    },
+    "g1_p01_s04_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s04_t02_ru.mp3",
+      "text": "Так, только без резких движений.\n\nВидишь того, с дубиной? Он сейчас думает, куда тебя ударить.\n\nИ, судя по лицу, это его первая мысль за сегодня.\n\nЯ бы отдал.\n\nДа, и это тоже.\n\nТрусы не предлагай. Про них вообще молчи.",
+      "scene": 4,
+      "step": 2000,
+      "filename": {
+        "ru": "g1_p01_s04_t02_ru.mp3",
+        "en": "g1_p01_s04_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так, только без резких движений.\n\nВидишь того, с дубиной? Он сейчас думает, куда тебя ударить.\n\nИ, судя по лицу, это его первая мысль за сегодня.\n\nЯ бы отдал.\n\nДа, и это тоже.\n\nТрусы не предлагай. Про них вообще молчи.",
+        "en": "Easy. No sudden moves.\n\nSee the one with the club? He's thinking about where to hit you.\n\nJudging by his face, that's his first thought today.\n\nI'd hand it over.\n\nYes, that too.\n\nDon't offer the underwear. Let's not even mention the underwear."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s04_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s04_t02_en.mp3"
+      }
+    },
+    "g1_p01_s05_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s05_t01_ru.mp3",
+      "text": "Ушли.\n\nНу? Проверь трусы. Сработало предупреждение?\n\nНа месте?\n\nВот. А ты сомневался.",
+      "scene": 5,
+      "step": 2240,
+      "filename": {
+        "ru": "g1_p01_s05_t01_ru.mp3",
+        "en": "g1_p01_s05_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ушли.\n\nНу? Проверь трусы. Сработало предупреждение?\n\nНа месте?\n\nВот. А ты сомневался.",
+        "en": "They're gone.\n\nWell? Check your pants. Did my little tip pay off?\n\nStill there?\n\nAnd you had your doubts."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s05_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s05_t01_en.mp3"
+      }
+    },
+    "g1_p01_s05_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s05_t02_ru.mp3",
+      "text": "Я могу направить. Слегка помочь. Полностью менять твою судьбу мне не положено.\n\nБез меня у тебя сейчас не осталось бы ничего. А так — десять рубасов.\n\nНа мой взгляд, заметно лучше. Особенно если собираешься напиться.\n\nИ вообще, тебя только что ограбили, а ругаешься ты почему-то со мной.\n\nЛадно, не кисни. Начинаем с чистого листа.\n\nВперёд. Пойдём искать корабль.",
+      "scene": 5,
+      "step": 2440,
+      "filename": {
+        "ru": "g1_p01_s05_t02_ru.mp3",
+        "en": "g1_p01_s05_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Я могу направить. Слегка помочь. Полностью менять твою судьбу мне не положено.\n\nБез меня у тебя сейчас не осталось бы ничего. А так — десять рубасов.\n\nНа мой взгляд, заметно лучше. Особенно если собираешься напиться.\n\nИ вообще, тебя только что ограбили, а ругаешься ты почему-то со мной.\n\nЛадно, не кисни. Начинаем с чистого листа.\n\nВперёд. Пойдём искать корабль.",
+        "en": "I can offer guidance. A little help. I'm not allowed to rewrite your entire destiny.\n\nWithout me, you'd have nothing. With me, you've got ten rubas.\n\nConsiderable improvement, I'd say. Especially if you're planning to get drunk.\n\nAlso, someone just robbed you, and somehow I'm the one getting an earful.\n\nCome on. Chin up. Clean slate.\n\nLet's go find a ship."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s05_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s05_t02_en.mp3"
+      }
+    },
+    "g1_p01_s06_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s06_t01_ru.mp3",
+      "text": "Воу. Вот это корабль.\n\nПосмотри на эту махину. Будто спящий гигант.\n\nВсе суда болтаются на волнах, а этот даже не колышется. Стоит себе. Ждёт.\n\nОт него прямо веет какой-то… мистикой.\n\nВ общем, если такая штука заплывает к тебе в бухту, лучше заранее выяснить, с какими намерениями.\n\nА вот и наш капитан.",
+      "scene": 6,
+      "step": 2680,
+      "filename": {
+        "ru": "g1_p01_s06_t01_ru.mp3",
+        "en": "g1_p01_s06_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Воу. Вот это корабль.\n\nПосмотри на эту махину. Будто спящий гигант.\n\nВсе суда болтаются на волнах, а этот даже не колышется. Стоит себе. Ждёт.\n\nОт него прямо веет какой-то… мистикой.\n\nВ общем, если такая штука заплывает к тебе в бухту, лучше заранее выяснить, с какими намерениями.\n\nА вот и наш капитан.",
+        "en": "Whoa. Now that's a ship.\n\nLook at the size of her. Like a sleeping giant.\n\nEvery other boat's bobbing about. This one hasn't moved an inch. Just sits there. Waiting.\n\nThere's something about her. Something… otherworldly.\n\nAll I'm saying is, if something that size sails into your bay, you'd better find out what its intentions are.\n\nAh. There's our captain."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s06_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s06_t01_en.mp3"
+      }
+    },
+    "g1_p01_s06_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s06_t02_ru.mp3",
+      "text": "Да. Есть такая слабость. Придётся с этим жить.\n\nЗато приключение быстрее пройдёт.\n\nТак вот… Капитан.\n\nОт него разило мужеством, спиртным и… грязным сексом.\n\nРубаха расстёгнута ровно настолько, чтобы разговор можно было начать и без слов. На груди — амулет с акульей головой. У пояса — золотая помесь сабли и мушкета, тоже в форме акулы.\n\nПо ходу, у чувака пунктик на эту тему.\n\nОружие легендарное. Мужик, судя по всему, тоже.\n\nТолько не пялься так. Мы тоже не пальцем деланные.\n\nВыпрямись. Делай вид, что важный хрен.",
+      "scene": 6,
+      "step": 2880,
+      "filename": {
+        "ru": "g1_p01_s06_t02_ru.mp3",
+        "en": "g1_p01_s06_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Да. Есть такая слабость. Придётся с этим жить.\n\nЗато приключение быстрее пройдёт.\n\nТак вот… Капитан.\n\nОт него разило мужеством, спиртным и… грязным сексом.\n\nРубаха расстёгнута ровно настолько, чтобы разговор можно было начать и без слов. На груди — амулет с акульей головой. У пояса — золотая помесь сабли и мушкета, тоже в форме акулы.\n\nПо ходу, у чувака пунктик на эту тему.\n\nОружие легендарное. Мужик, судя по всему, тоже.\n\nТолько не пялься так. Мы тоже не пальцем деланные.\n\nВыпрямись. Делай вид, что важный хрен.",
+        "en": "Yeah. Little habit of mine. You'll get used to it.\n\nDoes make the trip go quicker, though.\n\nAnyway. The captain.\n\nThe man reeked of courage, liquor, and… dirty sex.\n\nShirt open just far enough to start a conversation without a word. Shark's-head amulet on his chest. At his hip, a gold sabre crossed with a musket. Shaped like a shark.\n\nI think the man's got a thing for sharks.\n\nLegendary weapon. By the look on his face, that goes for the owner, too.\n\nStop staring. We can play it cool, too.\n\nShoulders back. Pretend you're a big deal."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s06_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s06_t02_en.mp3"
+      }
+    },
+    "g1_p01_s06_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p01_s06_k01_ru.mp3",
+      "text": "Акулу мне в бухту, кого это к нам приливом принесло!\n\nПодходи, не бойся, сахарок.\n\nКапитан Кей «Акулий Зуб» — если слышал. Если не слышал — ещё услышишь.\n\nКуда держишь путь, сухопутная душа?",
+      "scene": 6,
+      "step": 3080,
+      "filename": {
+        "ru": "g1_p01_s06_k01_ru.mp3",
+        "en": "g1_p01_s06_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Акулу мне в бухту, кого это к нам приливом принесло!\n\nПодходи, не бойся, сахарок.\n\nКапитан Кей «Акулий Зуб» — если слышал. Если не слышал — ещё услышишь.\n\nКуда держишь путь, сухопутная душа?",
+        "en": "Well, ram a shark up my stern! Look what the tide’s brought in!\n\nCome a little closer, sweetheart. I don’t bite.\n\nCaptain Key. Sharktooth. Ring a bell? It will.\n\nWhere are you bound, landlubber?"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p01_s06_k01_ru.mp3",
+        "en": "captain_key/en/g1_p01_s06_k01_en.mp3"
+      }
+    },
+    "g1_p01_s06_k02": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p01_s06_k02_ru.mp3",
+      "text": "Ни меча, ни шлема, десятка за душой — но готов спасать принцессу!\n\nА сопляк-то амбициозный. Это мне нравится.\n\nТридцать рубасов — и по рукам. И лучше найди компанию. В такую даль одному соваться — только рыб кормить.\n\nХотя однажды я тоже полез в одиночку. К женщине-кальмару…\n\nНет. Там совсем другая история. Забудь.\n\nСтупай в «Яйца дракона». На твой червонец там хотя бы нальют. Заодно оглядишься: работа, люди… Кто-нибудь тебе да попадётся.\n\nНайдёшь тридцать рубасов — возвращайся.\n\nМоре любит смелых. Но за проезд всё равно платить придётся.",
+      "scene": 6,
+      "step": 3260,
+      "filename": {
+        "ru": "g1_p01_s06_k02_ru.mp3",
+        "en": "g1_p01_s06_k02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ни меча, ни шлема, десятка за душой — но готов спасать принцессу!\n\nА сопляк-то амбициозный. Это мне нравится.\n\nТридцать рубасов — и по рукам. И лучше найди компанию. В такую даль одному соваться — только рыб кормить.\n\nХотя однажды я тоже полез в одиночку. К женщине-кальмару…\n\nНет. Там совсем другая история. Забудь.\n\nСтупай в «Яйца дракона». На твой червонец там хотя бы нальют. Заодно оглядишься: работа, люди… Кто-нибудь тебе да попадётся.\n\nНайдёшь тридцать рубасов — возвращайся.\n\nМоре любит смелых. Но за проезд всё равно платить придётся.",
+        "en": "No sword, no helmet, ten to your name — and you’re off to save a princess!\n\nYou’ve got some nerve, kid. I like that.\n\nThirty rubas buys you passage. Find yourself a crew. Go that far alone and all you’ll do is feed the fish.\n\nMind you, I did go in alone once. There was this squid woman…\n\nNo. Different story. Forget it.\n\nTry the Dragon’s Eggs. A tenner’ll buy you a drink there, at least. Keep an eye out. Bit of work, bit of company… You’ll find someone.\n\nCome back when you’ve got thirty.\n\nThe sea loves the brave. Still charges full fare, though."
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p01_s06_k02_ru.mp3",
+        "en": "captain_key/en/g1_p01_s06_k02_en.mp3"
+      }
+    },
+    "g1_p01_s07_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s07_t01_ru.mp3",
+      "text": "До столицы — тридцать рубасов. До таверны — перейти дорогу.\n\nНадо пробовать.\n\n«Яйца дракона».\n\nХорооошее название. Сразу хочется узнать, что подают на завтрак.\n\nВнутри пахнет жареным мясом, выпивкой и потными орками.\n\nМ-м… Романтика. К утру у кого-нибудь обязательно будет история, которую лучше никому не рассказывать.\n\nНу что, зайдём? Или домой к маме?",
+      "scene": 7,
+      "step": 3540,
+      "filename": {
+        "ru": "g1_p01_s07_t01_ru.mp3",
+        "en": "g1_p01_s07_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "До столицы — тридцать рубасов. До таверны — перейти дорогу.\n\nНадо пробовать.\n\n«Яйца дракона».\n\nХорооошее название. Сразу хочется узнать, что подают на завтрак.\n\nВнутри пахнет жареным мясом, выпивкой и потными орками.\n\nМ-м… Романтика. К утру у кого-нибудь обязательно будет история, которую лучше никому не рассказывать.\n\nНу что, зайдём? Или домой к маме?",
+        "en": "Getting to the capital: thirty rubas. Getting to the tavern: cross the street.\n\nThat one sounds doable.\n\nThe Dragon's Eggs.\n\nNice name. Bet you have to order the sausage separately.\n\nInside, it smells of roast meat, booze, and sweaty orcs.\n\nMm. Romance. Somebody's going home tomorrow with a story they'd better take to the grave.\n\nShall we? Or are we going home to Mum?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s07_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s07_t01_en.mp3"
+      }
+    },
+    "g1_p01_s08_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s08_t01_ru.mp3",
+      "text": "Вон хозяин.\n\nЗдоровый, конечно. С таким вышибалу можно не нанимать. Ему достаточно перестать улыбаться, чтобы ты вспомнил, как хорошо тебя воспитывали.\n\nКружку протирает тряпкой, которую тоже не мешало бы протереть другой тряпкой. Чистой!\n\nЛадно, иди, коли уж зашёл. И помни: спину прямо!",
+      "scene": 8,
+      "step": 3800,
+      "filename": {
+        "ru": "g1_p01_s08_t01_ru.mp3",
+        "en": "g1_p01_s08_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вон хозяин.\n\nЗдоровый, конечно. С таким вышибалу можно не нанимать. Ему достаточно перестать улыбаться, чтобы ты вспомнил, как хорошо тебя воспитывали.\n\nКружку протирает тряпкой, которую тоже не мешало бы протереть другой тряпкой. Чистой!\n\nЛадно, иди, коли уж зашёл. И помни: спину прямо!",
+        "en": "There's the landlord.\n\nBig lad. No need for a bouncer. All he has to do is stop smiling and your manners come right back to you.\n\nHe's wiping a mug with a rag that could do with a wipe from another rag. A clean one.\n\nGo on, then. You're here now. Back straight."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s08_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s08_t01_en.mp3"
+      }
+    },
+    "g1_p01_s08_o01": {
+      "speaker": "Трактирщик-орк",
+      "file": "barman/ru/g1_p01_s08_o01_ru.mp3",
+      "text": "Что с лицом, бедолага?\n\nОграбили или развёлся?",
+      "scene": 8,
+      "step": 3900,
+      "filename": {
+        "ru": "g1_p01_s08_o01_ru.mp3",
+        "en": "g1_p01_s08_o01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Что с лицом, бедолага?\n\nОграбили или развёлся?",
+        "en": "What’s with the long face, pal?\n\nGet robbed or get divorced?"
+      },
+      "files": {
+        "ru": "barman/ru/g1_p01_s08_o01_ru.mp3",
+        "en": "barman/en/g1_p01_s08_o01_en.mp3"
+      }
+    },
+    "g1_p01_s08_o02": {
+      "speaker": "Трактирщик-орк",
+      "file": "barman/ru/g1_p01_s08_o02_ru.mp3",
+      "text": "Значит, ограбили. После развода и на выпивку бы не осталось. \n\nВон стол видишь? Иди к ним. Там уже несколько спасителей сидят.\n\nТоже в столицу. Тоже с большими планами.\n\nМожет, вместе хоть друг друга спасёте!",
+      "scene": 8,
+      "step": 4040,
+      "filename": {
+        "ru": "g1_p01_s08_o02_ru.mp3",
+        "en": "g1_p01_s08_o02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Значит, ограбили. После развода и на выпивку бы не осталось. \n\nВон стол видишь? Иди к ним. Там уже несколько спасителей сидят.\n\nТоже в столицу. Тоже с большими планами.\n\nМожет, вместе хоть друг друга спасёте!",
+        "en": "Robbed, then. After a divorce, you couldn’t even afford a drink. \n\nSee that table? Go join ’em. Got a few more saviors over there already.\n\nSame destination. The capital. Same big plans.\n\nMaybe you lot can at least save each other!"
+      },
+      "files": {
+        "ru": "barman/ru/g1_p01_s08_o02_ru.mp3",
+        "en": "barman/en/g1_p01_s08_o02_en.mp3"
+      }
+    },
+    "g1_p01_s09_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s09_t01_ru.mp3",
+      "text": "Ну вот. Компания сидит. Место свободное.\n\nЧего встал?\n\nНе ссы, иди знакомься. Может, тебе, бичугану, на билет скинутся.\n\nТолько с принцессы не начинай. Здесь, похоже, у каждого на неё уже планы.",
+      "scene": 9,
+      "step": 4240,
+      "filename": {
+        "ru": "g1_p01_s09_t01_ru.mp3",
+        "en": "g1_p01_s09_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот. Компания сидит. Место свободное.\n\nЧего встал?\n\nНе ссы, иди знакомься. Может, тебе, бичугану, на билет скинутся.\n\nТолько с принцессы не начинай. Здесь, похоже, у каждого на неё уже планы.",
+        "en": "There. A table full of people and one empty seat.\n\nWhat are you waiting for?\n\nCome on, go say hello. Looking as broke as you do, they might pass the hat for your fare.\n\nJust don't open with the princess. Everyone in here seems to have plans for her."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s09_t01_ru.mp3",
+        "en": "spirit/en/g1_p01_s09_t01_en.mp3"
+      }
+    },
+    "g1_p01_s09_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s09_t02_ru.mp3",
+      "text": "Любопытная компашка.\n\nА у вас-то в карманах ещё что-нибудь звенит? Или местные и с вами обстоятельно познакомились?",
+      "scene": 9,
+      "step": 4500,
+      "filename": {
+        "ru": "g1_p01_s09_t02_ru.mp3",
+        "en": "g1_p01_s09_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Любопытная компашка.\n\nА у вас-то в карманах ещё что-нибудь звенит? Или местные и с вами обстоятельно познакомились?",
+        "en": "Interesting bunch.\n\nAnything left in those pockets? Anything that jingles? Or did the locals give you the full welcome, too?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s09_t02_ru.mp3",
+        "en": "spirit/en/g1_p01_s09_t02_en.mp3"
+      }
+    },
+    "g1_p01_s09_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s09_t03_ru.mp3",
+      "text": "А, да. Забыл сказать.\n\nМеня слышат все, кого я захочу посвятить в разговор.\n\nТы же не думал, что такая честь навсегда досталась только тебе?\n\nЛадно, представь меня компании. И постарайся без неблагодарности.",
+      "scene": 9,
+      "step": 4640,
+      "filename": {
+        "ru": "g1_p01_s09_t03_ru.mp3",
+        "en": "g1_p01_s09_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А, да. Забыл сказать.\n\nМеня слышат все, кого я захочу посвятить в разговор.\n\nТы же не думал, что такая честь навсегда досталась только тебе?\n\nЛадно, представь меня компании. И постарайся без неблагодарности.",
+        "en": "Oh, right. Forgot to mention that.\n\nAnyone I want to bring into the conversation can hear me.\n\nYou didn't think you had exclusive rights to this privilege, did you?\n\nGo on, introduce me. A little gratitude wouldn't kill you."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s09_t03_ru.mp3",
+        "en": "spirit/en/g1_p01_s09_t03_en.mp3"
+      }
+    },
+    "g1_p01_s09_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s09_t04_ru.mp3",
+      "text": "Ну вот, познакомились. Денег больше не стало, но хотя бы я теперь знаю, с кем имею дело.\n\nПредлагаю идти к успеху вместе. Поодиночке вы к нему уже пришли.",
+      "scene": 9,
+      "step": 4880,
+      "filename": {
+        "ru": "g1_p01_s09_t04_ru.mp3",
+        "en": "g1_p01_s09_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот, познакомились. Денег больше не стало, но хотя бы я теперь знаю, с кем имею дело.\n\nПредлагаю идти к успеху вместе. Поодиночке вы к нему уже пришли.",
+        "en": "Right. Introductions done. No more money on the table, but at least I know who I'm dealing with.\n\nWhy not try making your fortunes together? We've seen what you make on your own."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s09_t04_ru.mp3",
+        "en": "spirit/en/g1_p01_s09_t04_en.mp3"
+      }
+    },
+    "g1_p01_s09_t05": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p01_s09_t05_ru.mp3",
+      "text": "Погнали.\n\nДопивайте. Посмотрим, кому в этом городе нужна помощь и кто готов за неё платить.\n\nЖелательно, чтобы это был один и тот же человек.",
+      "scene": 9,
+      "step": 5000,
+      "filename": {
+        "ru": "g1_p01_s09_t05_ru.mp3",
+        "en": "g1_p01_s09_t05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Погнали.\n\nДопивайте. Посмотрим, кому в этом городе нужна помощь и кто готов за неё платить.\n\nЖелательно, чтобы это был один и тот же человек.",
+        "en": "Let's.\n\nDrink up. Let's see who in this town needs a hand and who's willing to pay for one.\n\nIdeally the same person."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p01_s09_t05_ru.mp3",
+        "en": "spirit/en/g1_p01_s09_t05_en.mp3"
+      }
+    },
+    "g1_p02_s10_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s10_t01_ru.mp3",
+      "text": "Так, посмотрим, чем мы тут сможем помочь.\n\n«Грызуны заполонили канализацию. У жителей пропадают украшения, монеты и другие блестящие предметы. Требуются желающие разобраться. Награда — пятнадцать рубасов каждому. Обращаться к городской страже».\n\nКрысы уже при деньгах. А вы нет, надо исправить.",
+      "scene": 10,
+      "step": 50,
+      "filename": {
+        "ru": "g1_p02_s10_t01_ru.mp3",
+        "en": "g1_p02_s10_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так, посмотрим, чем мы тут сможем помочь.\n\n«Грызуны заполонили канализацию. У жителей пропадают украшения, монеты и другие блестящие предметы. Требуются желающие разобраться. Награда — пятнадцать рубасов каждому. Обращаться к городской страже».\n\nКрысы уже при деньгах. А вы нет, надо исправить.",
+        "en": "Right then. Who needs a hand?\n\n“Rodents have overrun the sewers. Residents report jewellery, coins, and other shiny objects missing. Volunteers wanted. Reward: fifteen rubas each. Apply to the town guard.”\n\nThe rats have money. You don't. There's a problem you could solve."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s10_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s10_t01_en.mp3"
+      }
+    },
+    "g1_p02_s10_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s10_t02_ru.mp3",
+      "text": "Что ещё есть?\n\n«Опасная волчья стая в лесу на окраине города. Уже были нападения на жителей. Награда — двадцать пять рубасов каждому».\n\nЭто что ж тут за стража такая, если волков разогнать зассали? Или волки там такие, что я зря на стражу наговариваю?",
+      "scene": 10,
+      "step": 51,
+      "filename": {
+        "ru": "g1_p02_s10_t02_ru.mp3",
+        "en": "g1_p02_s10_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Что ещё есть?\n\n«Опасная волчья стая в лесу на окраине города. Уже были нападения на жителей. Награда — двадцать пять рубасов каждому».\n\nЭто что ж тут за стража такая, если волков разогнать зассали? Или волки там такие, что я зря на стражу наговариваю?",
+        "en": "What else have we got?\n\n“Dangerous wolf pack in the woods outside town. Residents have already been attacked. Reward: twenty-five rubas each.”\n\nWhat kind of town guard hasn't got the balls to chase off a few wolves? Or am I being a bit hard on the guards? Depends on the wolves, I suppose."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s10_t02_ru.mp3",
+        "en": "spirit/en/g1_p02_s10_t02_en.mp3"
+      }
+    },
+    "g1_p02_s10_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s10_t03_ru.mp3",
+      "text": "Ладно, дальше.\n\n«Пропала жена графа Рафаэля. За помощь в поисках — сорок…»\n\nНет, зачёркнуто. Тридцать рубасов каждому.\n\nПока жена отсутствовала, её рыночная стоимость успела упасть. Может, он уже не так сильно хочет её обратно?",
+      "scene": 10,
+      "step": 51,
+      "filename": {
+        "ru": "g1_p02_s10_t03_ru.mp3",
+        "en": "g1_p02_s10_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ладно, дальше.\n\n«Пропала жена графа Рафаэля. За помощь в поисках — сорок…»\n\nНет, зачёркнуто. Тридцать рубасов каждому.\n\nПока жена отсутствовала, её рыночная стоимость успела упасть. Может, он уже не так сильно хочет её обратно?",
+        "en": "Right, next.\n\n“Count Rafael's wife is missing. Reward for help finding her: forty…”\n\nNo, that's crossed out. Thirty rubas each.\n\nShe's only been gone a little while and her market value's already dropped. How badly does he want her back, exactly?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s10_t03_ru.mp3",
+        "en": "spirit/en/g1_p02_s10_t03_en.mp3"
+      }
+    },
+    "g1_p02_s10_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s10_t04_ru.mp3",
+      "text": "Ну, я бы начал с крыс. И купил хотя бы по дубинке. Голыми руками этих тварей трогать… Фу.",
+      "scene": 10,
+      "step": 52,
+      "filename": {
+        "ru": "g1_p02_s10_t04_ru.mp3",
+        "en": "g1_p02_s10_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, я бы начал с крыс. И купил хотя бы по дубинке. Голыми руками этих тварей трогать… Фу.",
+        "en": "I'd start with the rats. And buy a club apiece, at least. Imagine touching one of those things with your bare hands. Ugh."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s10_t04_ru.mp3",
+        "en": "spirit/en/g1_p02_s10_t04_en.mp3"
+      }
+    },
+    "g1_p02_s10_t05": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s10_t05_ru.mp3",
+      "text": "Ладно-ладно. Молчу, молчу.",
+      "scene": 10,
+      "step": 350,
+      "filename": {
+        "ru": "g1_p02_s10_t05_ru.mp3",
+        "en": "g1_p02_s10_t05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ладно-ладно. Молчу, молчу.",
+        "en": "All right, all right. Not another word."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s10_t05_ru.mp3",
+        "en": "spirit/en/g1_p02_s10_t05_en.mp3"
+      }
+    },
+    "g1_p02_s10a_s01": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p02_s10a_s01_ru.mp3",
+      "text": "Вы случайно не в лес?\n\nЯ там… мячик потерял! Цветной такой.\n\nЕсли попадётся — подберите, ладно?\n\nМне его очень дорогой человек подарил. Вуф!",
+      "scene": 10.1,
+      "step": 610,
+      "filename": {
+        "ru": "g1_p02_s10a_s01_ru.mp3",
+        "en": "g1_p02_s10a_s01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вы случайно не в лес?\n\nЯ там… мячик потерял! Цветной такой.\n\nЕсли попадётся — подберите, ладно?\n\nМне его очень дорогой человек подарил. Вуф!",
+        "en": "You wouldn’t happen to be heading into the woods, would you?\n\nI, uh… I lost my ball out there! Little multicoloured one.\n\nIf you see it, could you pick it up for me?\n\nSomeone really special gave it to me. Woof!"
+      },
+      "files": {
+        "ru": "spook/ru/g1_p02_s10a_s01_ru.mp3",
+        "en": "spook/en/g1_p02_s10a_s01_en.mp3"
+      }
+    },
+    "g1_p02_s11_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s11_t01_ru.mp3",
+      "text": "О, а вот и местная лавка. Давайте заглянем.\n\nПогодите. Там что, настоящий говорящий кот? Скорее туда, я хочу это увидеть поближе.\n\nТо ли кот, то ли киска… Как ни поверни — шикарен.",
+      "scene": 11,
+      "step": 750,
+      "filename": {
+        "ru": "g1_p02_s11_t01_ru.mp3",
+        "en": "g1_p02_s11_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О, а вот и местная лавка. Давайте заглянем.\n\nПогодите. Там что, настоящий говорящий кот? Скорее туда, я хочу это увидеть поближе.\n\nТо ли кот, то ли киска… Как ни поверни — шикарен.",
+        "en": "Ah, the local shop. Let's have a look.\n\nHang on. Is that an actual talking cat? Get in there. I want to see this up close.\n\nHandsome devil on one side, pretty kitty on the other… Honestly, I haven't found a bad angle yet."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s11_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s11_t01_en.mp3"
+      }
+    },
+    "g1_p02_s11_j01": {
+      "speaker": "Джулиус, кот-купец",
+      "file": "julian/ru/g1_p02_s11_j01_ru.mp3",
+      "text": "Муррр… Добро пожаловать, котятки.\n\nЧто хотите приобрести? Оружие? Магию? Может быть, зелья Мурмяунны?\n\nСмотреть можно. Но чур лапками не трогать.",
+      "scene": 11,
+      "step": 830,
+      "filename": {
+        "ru": "g1_p02_s11_j01_ru.mp3",
+        "en": "g1_p02_s11_j01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Муррр… Добро пожаловать, котятки.\n\nЧто хотите приобрести? Оружие? Магию? Может быть, зелья Мурмяунны?\n\nСмотреть можно. Но чур лапками не трогать.",
+        "en": "Mrrr… Welcome, kittens.\n\nWhat can I tempt you with? Weapons? A little magic? One of Murrmeowna’s potions, perhaps?\n\nLook all you like, my dears. Paws to yourselves."
+      },
+      "files": {
+        "ru": "julian/ru/g1_p02_s11_j01_ru.mp3",
+        "en": "julian/en/g1_p02_s11_j01_en.mp3"
+      }
+    },
+    "g1_p02_s12_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s12_t01_ru.mp3",
+      "text": "Вот и та самая отважная стража.\n\nКрысы тащат имущество, волки жрут жителей, жена графа пропала. А здесь, смотрю, партия напряжённая.",
+      "scene": 12,
+      "step": 1010,
+      "direction": "Если волчья стая ещё не побеждена и тело жены не найдено",
+      "when": "guardCity",
+      "filename": {
+        "ru": "g1_p02_s12_t01_ru.mp3",
+        "en": "g1_p02_s12_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вот и та самая отважная стража.\n\nКрысы тащат имущество, волки жрут жителей, жена графа пропала. А здесь, смотрю, партия напряжённая.",
+        "en": "Ah, the valiant town guard.\n\nRats are robbing the town blind, wolves are eating the locals, the count's wife is missing. Must be one hell of a board game."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s12_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s12_t01_en.mp3"
+      }
+    },
+    "g1_p02_s12_g01": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s12_g01_ru.mp3",
+      "text": "Вам чего?",
+      "scene": 12,
+      "step": 1090,
+      "filename": {
+        "ru": "g1_p02_s12_g01_ru.mp3",
+        "en": "g1_p02_s12_g01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вам чего?",
+        "en": "What d'you want?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s12_g01_ru.mp3",
+        "en": "soldier/en/g1_p02_s12_g01_en.mp3"
+      }
+    },
+    "g1_p02_s12_g02": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s12_g02_ru.mp3",
+      "text": "С крысами?\n\nВы серьёзно? В эту... вонючку собрались?\n\nОбъявление сколько висит…\nНи один уважающий себя приключенец туда не полез. А вы прямо с порога!",
+      "scene": 12,
+      "step": 1190,
+      "filename": {
+        "ru": "g1_p02_s12_g02_ru.mp3",
+        "en": "g1_p02_s12_g02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "С крысами?\n\nВы серьёзно? В эту... вонючку собрались?\n\nОбъявление сколько висит…\nНи один уважающий себя приключенец туда не полез. А вы прямо с порога!",
+        "en": "The rats?\n\nYou're serious? You want to go down that… stinkhole?\n\nHow long's that notice been up now…?\nNot one self-respecting adventurer's gone down there. And you lot have barely got through the gate!"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s12_g02_ru.mp3",
+        "en": "soldier/en/g1_p02_s12_g02_en.mp3"
+      }
+    },
+    "g1_p02_s12_g03": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s12_g03_ru.mp3",
+      "text": "Обещаю пятнадцать рубасов каждому. Как разберётесь с крысами — приходите.\n\nВот ключ, вход за углом.\n\nЕсли заблудитесь — носом найдёте.",
+      "scene": 12,
+      "step": 1330,
+      "filename": {
+        "ru": "g1_p02_s12_g03_ru.mp3",
+        "en": "g1_p02_s12_g03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Обещаю пятнадцать рубасов каждому. Как разберётесь с крысами — приходите.\n\nВот ключ, вход за углом.\n\nЕсли заблудитесь — носом найдёте.",
+        "en": "Fifteen rubas each, my word. Come back when you've dealt with the rats.\n\nHere's the key, entrance is round the corner.\n\nIf you get lost, follow your nose."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s12_g03_ru.mp3",
+        "en": "soldier/en/g1_p02_s12_g03_en.mp3"
+      }
+    },
+    "g1_p02_s12_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s12_t03_ru.mp3",
+      "text": "Ну, ключ получили. Погнали смотреть, чего они там так боятся.",
+      "scene": 12,
+      "step": 1410,
+      "filename": {
+        "ru": "g1_p02_s12_t03_ru.mp3",
+        "en": "g1_p02_s12_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, ключ получили. Погнали смотреть, чего они там так боятся.",
+        "en": "Right, got the key. Let's go see what they're so afraid of."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s12_t03_ru.mp3",
+        "en": "spirit/en/g1_p02_s12_t03_en.mp3"
+      }
+    },
+    "g1_p02_s13_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s13_t01_ru.mp3",
+      "text": "Фуууу Ну, насчёт вони он не соврал.\n\nИ это ещё дверь закрыта.\n\nВы точно хотите туда? Можно ведь к маме вернуться. Сказать: «Принцесса не в моём вкусе».",
+      "scene": 13,
+      "step": 1530,
+      "filename": {
+        "ru": "g1_p02_s13_t01_ru.mp3",
+        "en": "g1_p02_s13_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Фуууу Ну, насчёт вони он не соврал.\n\nИ это ещё дверь закрыта.\n\nВы точно хотите туда? Можно ведь к маме вернуться. Сказать: «Принцесса не в моём вкусе».",
+        "en": "Ughhh. He wasn't kidding about the stink.\n\nAnd the door's still shut.\n\nYou sure about this? You could still go home to Mum. Tell her the princess isn't your type."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s13_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s13_t01_en.mp3"
+      }
+    },
+    "g1_p02_s14_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s14_t01_ru.mp3",
+      "text": "Да-а… Поднимаемся буквально с самых низов.\n\nПод ногами скользко, со стен течёт, в воде что-то плавает. Лучше не выяснять что.\n\nПотом, когда разбогатеете, будете рассказывать, как поднимались из грязи. Подробности можете опустить.\n\nПогодите. Вы слышите писк? По-моему, он приближается. И очень быстро!",
+      "scene": 14,
+      "step": 1750,
+      "filename": {
+        "ru": "g1_p02_s14_t01_ru.mp3",
+        "en": "g1_p02_s14_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Да-а… Поднимаемся буквально с самых низов.\n\nПод ногами скользко, со стен течёт, в воде что-то плавает. Лучше не выяснять что.\n\nПотом, когда разбогатеете, будете рассказывать, как поднимались из грязи. Подробности можете опустить.\n\nПогодите. Вы слышите писк? По-моему, он приближается. И очень быстро!",
+        "en": "Ah, yes. Working our way up from the very bottom.\n\nFloor's slippery, walls are leaking, and there's something floating in the water. I'd let that one remain a mystery.\n\nWhen you're rich, you can tell people you started in the gutter. Feel free to spare them the details.\n\nWait. Hear that squeaking? It's getting closer. Fast!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s14_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s14_t01_en.mp3"
+      }
+    },
+    "g1_p02_s16_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s16_t01_ru.mp3",
+      "text": "Ну что, поздравляю. Первый шажочек в сторону принцессы.\n\nПока по канализации, но не страшно.",
+      "scene": 16,
+      "step": 2030,
+      "direction": "Если это первая победа команды",
+      "filename": {
+        "ru": "g1_p02_s16_t01_ru.mp3",
+        "en": "g1_p02_s16_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, поздравляю. Первый шажочек в сторону принцессы.\n\nПока по канализации, но не страшно.",
+        "en": "Congratulations. One small step towards saving the princess.\n\nThrough a sewer, admittedly. Still counts."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s16_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s16_t01_en.mp3"
+      }
+    },
+    "g1_p02_s16_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s16_t02_ru.mp3",
+      "text": "Ну вот. С крысами тоже разобрались.",
+      "scene": 16,
+      "step": 2090,
+      "direction": "Если до крыс уже выиграли бой",
+      "filename": {
+        "ru": "g1_p02_s16_t02_ru.mp3",
+        "en": "g1_p02_s16_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот. С крысами тоже разобрались.",
+        "en": "Right. That's the rats dealt with, too."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s16_t02_ru.mp3",
+        "en": "spirit/en/g1_p02_s16_t02_en.mp3"
+      }
+    },
+    "g1_p02_s16_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s16_t03_ru.mp3",
+      "text": "Погодите, вы это слышите?\n\nДальше по канализации что-то рычит. Или кряхтит. Или пищит. По-моему, всё сразу.\n\nСудя по звуку, там крыса ещё больше этих.",
+      "scene": 16,
+      "step": 2150,
+      "filename": {
+        "ru": "g1_p02_s16_t03_ru.mp3",
+        "en": "g1_p02_s16_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Погодите, вы это слышите?\n\nДальше по канализации что-то рычит. Или кряхтит. Или пищит. По-моему, всё сразу.\n\nСудя по звуку, там крыса ещё больше этих.",
+        "en": "Hang on, can you hear that?\n\nSomething further in is growling. Or grunting. Or squeaking. I think that's all three at once.\n\nIf that's another rat, it's bigger than these ones."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s16_t03_ru.mp3",
+        "en": "spirit/en/g1_p02_s16_t03_en.mp3"
+      }
+    },
+    "g1_p02_s17_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s17_t01_ru.mp3",
+      "text": "Не, ну это Царский Пацюк. Король королей.\n\nТеперь понятно, куда всё стаскивали.\n\nСудя по добру вокруг, вполне состоявшаяся личность. И добровольно отдавать нажитое он вряд ли собирается.",
+      "scene": 17,
+      "step": 2490,
+      "filename": {
+        "ru": "g1_p02_s17_t01_ru.mp3",
+        "en": "g1_p02_s17_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Не, ну это Царский Пацюк. Король королей.\n\nТеперь понятно, куда всё стаскивали.\n\nСудя по добру вокруг, вполне состоявшаяся личность. И добровольно отдавать нажитое он вряд ли собирается.",
+        "en": "Now there's a Rat Tsar if ever I saw one. King of bloody kings.\n\nSo that's where all the shiny stuff went.\n\nJudging by his assets, he's done rather well for himself. I doubt he's looking to make a donation."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s17_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s17_t01_en.mp3"
+      }
+    },
+    "g1_p02_s18_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s18_t01_ru.mp3",
+      "text": "Ну всё. Доцарствовался.\n\nА хвост-то какой.\n\nОтрежьте, а то не поверят. Скажут, какашками надышались.",
+      "scene": 18,
+      "step": 2670,
+      "filename": {
+        "ru": "g1_p02_s18_t01_ru.mp3",
+        "en": "g1_p02_s18_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну всё. Доцарствовался.\n\nА хвост-то какой.\n\nОтрежьте, а то не поверят. Скажут, какашками надышались.",
+        "en": "So much for the monarchy.\n\nLook at that tail, though.\n\nCut it off and take it with you. Who's going to believe you otherwise? They'll say you've been huffing sewer gas."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s18_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s18_t01_en.mp3"
+      }
+    },
+    "g1_p02_s18_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s18_t02_ru.mp3",
+      "text": "Нечем?\n\nОбзаведитесь инструментом. Чувствую, вам ещё будет что отрезать.",
+      "scene": 18,
+      "step": 2850,
+      "direction": "Нет ножа",
+      "filename": {
+        "ru": "g1_p02_s18_t02_ru.mp3",
+        "en": "g1_p02_s18_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Нечем?\n\nОбзаведитесь инструментом. Чувствую, вам ещё будет что отрезать.",
+        "en": "Nothing to cut it with?\n\nGet yourselves a blade. I've got a feeling this won't be the last bit you'll want to take home."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s18_t02_ru.mp3",
+        "en": "spirit/en/g1_p02_s18_t02_en.mp3"
+      }
+    },
+    "g1_p02_s19_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s19_t01_ru.mp3",
+      "text": "Ну вот и вернулись.\n\nВас ещё не заметили. Но уже чувствуют.",
+      "scene": 19,
+      "step": 3070,
+      "direction": "А · Только обычные крысы; первая сдача",
+      "filename": {
+        "ru": "g1_p02_s19_t01_ru.mp3",
+        "en": "g1_p02_s19_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот и вернулись.\n\nВас ещё не заметили. Но уже чувствуют.",
+        "en": "And we're back.\n\nThey haven't seen you yet. They've smelt you, though."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s19_t01_ru.mp3",
+        "en": "spirit/en/g1_p02_s19_t01_en.mp3"
+      }
+    },
+    "g1_p02_s19_g01": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g01_ru.mp3",
+      "text": "О-о, спасители города!\n\nЧто, перебили крыс?",
+      "scene": 19,
+      "step": 3130,
+      "direction": "А · Только обычные крысы; первая сдача",
+      "filename": {
+        "ru": "g1_p02_s19_g01_ru.mp3",
+        "en": "g1_p02_s19_g01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О-о, спасители города!\n\nЧто, перебили крыс?",
+        "en": "Ohhh, the saviors of the city!\n\nWhat, did you get the rats?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g01_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g01_en.mp3"
+      }
+    },
+    "g1_p02_s19_g02": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g02_ru.mp3",
+      "text": "Ну герои, герои. Кто спорит?\n\nДержите. Пятнадцать рубасов каждому, как договаривались.\n\nТолько близко не подходите, а то у нас скоро обед.",
+      "scene": 19,
+      "step": 3250,
+      "direction": "А · Только обычные крысы; первая сдача",
+      "filename": {
+        "ru": "g1_p02_s19_g02_ru.mp3",
+        "en": "g1_p02_s19_g02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну герои, герои. Кто спорит?\n\nДержите. Пятнадцать рубасов каждому, как договаривались.\n\nТолько близко не подходите, а то у нас скоро обед.",
+        "en": "Heroes, sure. Who’s arguing?\n\nHere. Fifteen rubas each, like we agreed.\n\nJust keep your distance, we’re about to have lunch."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g02_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g02_en.mp3"
+      }
+    },
+    "g1_p02_s19_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p02_s19_t02_ru.mp3",
+      "text": "О, опять улыбается.\n\nПокажите ему хвост.",
+      "scene": 19,
+      "step": 3350,
+      "direction": "Б · Пацюк побеждён, принесли хвост",
+      "filename": {
+        "ru": "g1_p02_s19_t02_ru.mp3",
+        "en": "g1_p02_s19_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О, опять улыбается.\n\nПокажите ему хвост.",
+        "en": "Oh, there's that grin again.\n\nShow him the tail."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s19_t02_ru.mp3",
+        "en": "spirit/en/g1_p02_s19_t02_en.mp3"
+      }
+    },
+    "g1_p02_s19_g03": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g03_ru.mp3",
+      "text": "Это что ещё за хрень?",
+      "scene": 19,
+      "step": 3410,
+      "direction": "Б · Пацюк побеждён, принесли хвост",
+      "filename": {
+        "ru": "g1_p02_s19_g03_ru.mp3",
+        "en": "g1_p02_s19_g03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Это что ещё за хрень?",
+        "en": "What the hell is that?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g03_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g03_en.mp3"
+      }
+    },
+    "g1_p02_s19_g04": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g04_ru.mp3",
+      "text": "Ладно. Зря я над вами ржал.\n\nСудя по хвосту, после встречи с такой тварью не каждый бы вернулся обратно.",
+      "scene": 19,
+      "step": 3530,
+      "direction": "Б · Пацюк побеждён, принесли хвост",
+      "filename": {
+        "ru": "g1_p02_s19_g04_ru.mp3",
+        "en": "g1_p02_s19_g04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ладно. Зря я над вами ржал.\n\nСудя по хвосту, после встречи с такой тварью не каждый бы вернулся обратно.",
+        "en": "All right. Shouldn't have laughed at you.\n\nIf that's just the tail, there's plenty who'd have gone down there and never come back."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g04_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g04_en.mp3"
+      }
+    },
+    "g1_p02_s19_g05": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g05_ru.mp3",
+      "text": "Ну что, разобрались с крысами?",
+      "scene": 19,
+      "step": 3610,
+      "direction": "В · Пацюк побеждён, хвоста нет",
+      "filename": {
+        "ru": "g1_p02_s19_g05_ru.mp3",
+        "en": "g1_p02_s19_g05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, разобрались с крысами?",
+        "en": "So. Rats taken care of?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g05_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g05_en.mp3"
+      }
+    },
+    "g1_p02_s19_g06": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g06_ru.mp3",
+      "text": "Так вот куда всё пропадало…\n\nЛадно. Зря я над вами ржал. Судя по рассказу, после встречи с такой тварью не каждый бы вернулся обратно.",
+      "scene": 19,
+      "step": 3730,
+      "direction": "В · Пацюк побеждён, хвоста нет",
+      "filename": {
+        "ru": "g1_p02_s19_g06_ru.mp3",
+        "en": "g1_p02_s19_g06_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так вот куда всё пропадало…\n\nЛадно. Зря я над вами ржал. Судя по рассказу, после встречи с такой тварью не каждый бы вернулся обратно.",
+        "en": "So that's where it all went…\n\nAll right. Shouldn't have laughed at you. From the sound of it, there's plenty who'd have gone down there and never come back."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g06_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g06_en.mp3"
+      }
+    },
+    "g1_p02_s19_g07": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s19_g07_ru.mp3",
+      "text": "Вот ваши деньги. Пятнадцать рубасов каждому, как обещал.",
+      "scene": 19,
+      "step": 3830,
+      "direction": "Б / В · За обычных крыс ещё не платили",
+      "filename": {
+        "ru": "g1_p02_s19_g07_ru.mp3",
+        "en": "g1_p02_s19_g07_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вот ваши деньги. Пятнадцать рубасов каждому, как обещал.",
+        "en": "Here's your money. Fifteen rubas each, like I promised."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s19_g07_ru.mp3",
+        "en": "soldier/en/g1_p02_s19_g07_en.mp3"
+      }
+    },
+    "g1_p03_s20_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s20_t01_ru.mp3",
+      "text": "А вот и графское хозяйство.\n\nДом здоровенный, правда сильно запущен. Всё пахнет роскошью, но уже былой.\n\nПогодите. На корове седло?\n\nОн что, на ней ездит?\n\nВидимо, для этого и нужны такие большие двери. Чтобы прямо до спальни, не слезая.\n\nА вот и хозяин. Тоже пахнет былой роскошью. Да и просто пахнет. Фи.",
+      "scene": 20,
+      "step": 300,
+      "filename": {
+        "ru": "g1_p03_s20_t01_ru.mp3",
+        "en": "g1_p03_s20_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А вот и графское хозяйство.\n\nДом здоровенный, правда сильно запущен. Всё пахнет роскошью, но уже былой.\n\nПогодите. На корове седло?\n\nОн что, на ней ездит?\n\nВидимо, для этого и нужны такие большие двери. Чтобы прямо до спальни, не слезая.\n\nА вот и хозяин. Тоже пахнет былой роскошью. Да и просто пахнет. Фи.",
+        "en": "Here's the count's place.\n\nHuge house. Seen better days. Has that smell of old money. Very old money.\n\nHang on. Is that a saddle on that cow?\n\nDoes he actually ride her?\n\nThat'd explain the size of those doors. Could ride her all the way to bed.\n\nAh, the owner. He smells of old money, too. Well. Mostly he just smells. Ugh."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s20_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s20_t01_en.mp3"
+      }
+    },
+    "g1_p03_s20_r01": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p03_s20_r01_ru.mp3",
+      "text": "Чего вам?",
+      "scene": 20,
+      "step": 440,
+      "filename": {
+        "ru": "g1_p03_s20_r01_ru.mp3",
+        "en": "g1_p03_s20_r01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Чего вам?",
+        "en": "What do you want?"
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p03_s20_r01_ru.mp3",
+        "en": "rafael/en/g1_p03_s20_r01_en.mp3"
+      }
+    },
+    "g1_p03_s20_r02": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p03_s20_r02_ru.mp3",
+      "text": "Пропала.\n\nВ лес ушла за ягодами. В красном платье была. С тех пор не видел.\n\nХотите искать — ищите.\n\nЕщё вопросы есть? Нет? До свидания.",
+      "scene": 20,
+      "step": 540,
+      "filename": {
+        "ru": "g1_p03_s20_r02_ru.mp3",
+        "en": "g1_p03_s20_r02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Пропала.\n\nВ лес ушла за ягодами. В красном платье была. С тех пор не видел.\n\nХотите искать — ищите.\n\nЕщё вопросы есть? Нет? До свидания.",
+        "en": "She is.\n\nWent into the woods to pick berries. Had her red dress on. Haven't seen her since.\n\nYou want to look for her, go and look.\n\nAnything else? No? Goodbye."
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p03_s20_r02_ru.mp3",
+        "en": "rafael/en/g1_p03_s20_r02_en.mp3"
+      }
+    },
+    "g1_p03_s20_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s20_t02_ru.mp3",
+      "text": "Разговорчивый. Видно, как переживает.\n\nТолько чем тут так несёт? Заросли зарослями, но где-то у него явно что-то сдохло. Или это от него?\n\nЛадно. Что там у нас? Красное платье, ягоды, лес.",
+      "scene": 20,
+      "step": 660,
+      "direction": "Сначала пришли к графу",
+      "filename": {
+        "ru": "g1_p03_s20_t02_ru.mp3",
+        "en": "g1_p03_s20_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Разговорчивый. Видно, как переживает.\n\nТолько чем тут так несёт? Заросли зарослями, но где-то у него явно что-то сдохло. Или это от него?\n\nЛадно. Что там у нас? Красное платье, ягоды, лес.",
+        "en": "Chatty fellow. Oh, he’s just beside himself with worry.\n\nWhat is that stink, though? A few weeds never smelled like that. Something's died round here. Unless it's him.\n\nRight. What have we got? Red dress, berries, woods."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s20_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s20_t02_en.mp3"
+      }
+    },
+    "g1_p03_s20_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s20_t03_ru.mp3",
+      "text": "Так. Лес, красное платье…\n\nА здесь ещё и дохлятиной несёт.",
+      "scene": 20,
+      "step": 840,
+      "direction": "Уже осмотрели скелет в лесу",
+      "filename": {
+        "ru": "g1_p03_s20_t03_ru.mp3",
+        "en": "g1_p03_s20_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так. Лес, красное платье…\n\nА здесь ещё и дохлятиной несёт.",
+        "en": "Right. Woods. Red dress…\n\nAnd a lovely whiff of something dead right here."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s20_t03_ru.mp3",
+        "en": "spirit/en/g1_p03_s20_t03_en.mp3"
+      }
+    },
+    "g1_p03_s21_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s21_t01_ru.mp3",
+      "text": "Ну вот и лес.\n\nСвежий воздух, птички… Хотя птичек что-то не слышно.",
+      "scene": 21,
+      "step": 1000,
+      "filename": {
+        "ru": "g1_p03_s21_t01_ru.mp3",
+        "en": "g1_p03_s21_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот и лес.\n\nСвежий воздух, птички… Хотя птичек что-то не слышно.",
+        "en": "Here we are. The woods.\n\nFresh air, birdsong… Actually, when did you last hear a bird?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s21_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s21_t01_en.mp3"
+      }
+    },
+    "g1_p03_s21_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s21_t02_ru.mp3",
+      "text": "Слушайте, канализация мне уже начинает казаться не таким уж плохим местом.",
+      "scene": 21,
+      "step": 1000,
+      "when": "inSewer",
+      "direction": "Уже были в канализации",
+      "filename": {
+        "ru": "g1_p03_s21_t02_ru.mp3",
+        "en": "g1_p03_s21_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Слушайте, канализация мне уже начинает казаться не таким уж плохим местом.",
+        "en": "You know, that sewer's starting to look pretty good."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s21_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s21_t02_en.mp3"
+      }
+    },
+    "g1_p03_s21_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s21_t03_ru.mp3",
+      "text": "Ладно, смотрите по сторонам.",
+      "scene": 21,
+      "step": 1000,
+      "filename": {
+        "ru": "g1_p03_s21_t03_ru.mp3",
+        "en": "g1_p03_s21_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ладно, смотрите по сторонам.",
+        "en": "Right. Eyes open."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s21_t03_ru.mp3",
+        "en": "spirit/en/g1_p03_s21_t03_en.mp3"
+      }
+    },
+    "g1_p03_s21_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s21_t04_ru.mp3",
+      "text": "За ягодами сюда, конечно, самое то. Особенно одной. Особенно когда в городе объявление про волков висит.\nСтойте. Вон они.\nВозле избушки.\nТам под ними… Это тело?\nКрасное платье, лес. Пока всё сходится.",
+      "scene": 21,
+      "step": 1140,
+      "direction": "Говорили с графом, дело открыто",
+      "visual": {
+        "scene": 22,
+        "atWords": {
+          "ru": "Стойте",
+          "en": "Hold up"
+        },
+        "lastPhrase": false,
+        "seconds": {
+          "ru": 7.68
+        },
+        "share": {
+          "ru": 0.525,
+          "en": 0.5357
+        }
+      },
+      "filename": {
+        "ru": "g1_p03_s21_t04_ru.mp3",
+        "en": "g1_p03_s21_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "За ягодами сюда, конечно, самое то. Особенно одной. Особенно когда в городе объявление про волков висит.\nСтойте. Вон они.\nВозле избушки.\nТам под ними… Это тело?\nКрасное платье, лес. Пока всё сходится.",
+        "en": "Lovely spot for picking berries. Especially on your own. Especially with that big notice about the wolves back in town.\nHold up. There they are.\nBy the hut.\nUnder them… is that a body?\nRed dress. Woods. That much checks out."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s21_t04_ru.mp3",
+        "en": "spirit/en/g1_p03_s21_t04_en.mp3"
+      }
+    },
+    "g1_p03_s22_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s22_t01_ru.mp3",
+      "text": "Стойте. Вон они. Возле избушки.\n\nТам под ними… Это тело?",
+      "scene": 22,
+      "step": 1260,
+      "direction": "Длинный дубль 21/T04 не запущен: с графом ещё не говорили или дело закрыто",
+      "unless": "forestLongTake",
+      "filename": {
+        "ru": "g1_p03_s22_t01_ru.mp3",
+        "en": "g1_p03_s22_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Стойте. Вон они. Возле избушки.\n\nТам под ними… Это тело?",
+        "en": "Hold up. There they are. By the hut.\n\nUnder them… is that a body?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s22_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s22_t01_en.mp3"
+      }
+    },
+    "g1_p03_s22_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s22_t03_ru.mp3",
+      "text": "Так, один уже на вас смотрит.\n\nПоговорить, похоже, не получится. Удачи, ребята.",
+      "scene": 22,
+      "step": 1420,
+      "filename": {
+        "ru": "g1_p03_s22_t03_ru.mp3",
+        "en": "g1_p03_s22_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так, один уже на вас смотрит.\n\nПоговорить, похоже, не получится. Удачи, ребята.",
+        "en": "Right. That one's spotted you.\n\nDon't think he wants a chat. Good luck, folks."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s22_t03_ru.mp3",
+        "en": "spirit/en/g1_p03_s22_t03_en.mp3"
+      }
+    },
+    "g1_p03_s23_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s23_t01_ru.mp3",
+      "text": "Фуух. Пострашнее крыс, конечно. Но хотя бы на свежем воздухе, верно? В любом случае — красавцы!",
+      "scene": 23,
+      "step": 1640,
+      "when": "rats",
+      "direction": "Уже победили обычных крыс",
+      "filename": {
+        "ru": "g1_p03_s23_t01_ru.mp3",
+        "en": "g1_p03_s23_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Фуух. Пострашнее крыс, конечно. Но хотя бы на свежем воздухе, верно? В любом случае — красавцы!",
+        "en": "Whew. Bit nastier than the rats. Still, fresh air, eh? Nice work, you lot!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s23_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s23_t01_en.mp3"
+      }
+    },
+    "g1_p03_s23_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s23_t02_ru.mp3",
+      "text": "Давайте посмотрим, что они там жрали.\n\nПогодите… Тут что-то не так.",
+      "scene": 23,
+      "step": 1640,
+      "filename": {
+        "ru": "g1_p03_s23_t02_ru.mp3",
+        "en": "g1_p03_s23_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Давайте посмотрим, что они там жрали.\n\nПогодите… Тут что-то не так.",
+        "en": "Let's see what they were eating.\n\nHang on… That's not right."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s23_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s23_t02_en.mp3"
+      }
+    },
+    "g1_p03_s23_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s23_t03_ru.mp3",
+      "text": "Мне кажется, дело пахнет разводом.",
+      "scene": 23,
+      "step": 1910,
+      "direction": "Говорили с графом, дело открыто",
+      "filename": {
+        "ru": "g1_p03_s23_t03_ru.mp3",
+        "en": "g1_p03_s23_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Мне кажется, дело пахнет разводом.",
+        "en": "Anyone else smell a setup?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s23_t03_ru.mp3",
+        "en": "spirit/en/g1_p03_s23_t03_en.mp3"
+      }
+    },
+    "g1_p03_s23_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s23_t04_ru.mp3",
+      "text": "Кто-то нарядил скелет и накормил им волков.\n\nТолько зачем понадобилось, чтобы он выглядел как женщина?",
+      "scene": 23,
+      "step": 1970,
+      "direction": "С графом ещё не говорили",
+      "filename": {
+        "ru": "g1_p03_s23_t04_ru.mp3",
+        "en": "g1_p03_s23_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Кто-то нарядил скелет и накормил им волков.\n\nТолько зачем понадобилось, чтобы он выглядел как женщина?",
+        "en": "Someone dressed up a skeleton and fed it to the wolves.\n\nWhy go to the trouble of making it look like a woman?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s23_t04_ru.mp3",
+        "en": "spirit/en/g1_p03_s23_t04_en.mp3"
+      }
+    },
+    "g1_p03_s23_t05": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s23_t05_ru.mp3",
+      "text": "Слышали?\n\nКажется, не все волки на обед успели.",
+      "scene": 23,
+      "step": 2090,
+      "filename": {
+        "ru": "g1_p03_s23_t05_ru.mp3",
+        "en": "g1_p03_s23_t05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Слышали?\n\nКажется, не все волки на обед успели.",
+        "en": "Hear that?\n\nSounds like one of the wolves is running late for lunch."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s23_t05_ru.mp3",
+        "en": "spirit/en/g1_p03_s23_t05_en.mp3"
+      }
+    },
+    "g1_p03_s24_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s24_t01_ru.mp3",
+      "text": "Да нуу нахрен!\n\nВот теперь понятно, чего стража в лес не ходит.\n\nНе разбегайтесь. Эта хрень вас по одному сожрёт.",
+      "scene": 24,
+      "step": 2380,
+      "filename": {
+        "ru": "g1_p03_s24_t01_ru.mp3",
+        "en": "g1_p03_s24_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Да нуу нахрен!\n\nВот теперь понятно, чего стража в лес не ходит.\n\nНе разбегайтесь. Эта хрень вас по одному сожрёт.",
+        "en": "Oh, fuck me!\n\nNow I know why the guards won't go into the woods.\n\nStick together. That thing'll eat you one at a time."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s24_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s24_t01_en.mp3"
+      }
+    },
+    "g1_p03_s25_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s25_t01_ru.mp3",
+      "text": "Ну вот это уже дело.\n\nЯ, если честно, на минуту задумался, чем дальше заниматься буду.\n\nШучу, конечно. Нет.\n\nА это что рядом валяется? Мячик?",
+      "scene": 25,
+      "step": 2580,
+      "filename": {
+        "ru": "g1_p03_s25_t01_ru.mp3",
+        "en": "g1_p03_s25_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот это уже дело.\n\nЯ, если честно, на минуту задумался, чем дальше заниматься буду.\n\nШучу, конечно. Нет.\n\nА это что рядом валяется? Мячик?",
+        "en": "Now that was something.\n\nFor a minute there I was wondering what I'd do with the rest of my day.\n\nKidding. Well. No, I wasn't.\n\nWhat's that on the ground? A ball?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s25_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s25_t01_en.mp3"
+      }
+    },
+    "g1_p03_s25_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s25_t02_ru.mp3",
+      "text": "Заберите. Не просто так же он его таскал. Мало ли, пригодится?",
+      "scene": 25,
+      "step": 2680,
+      "direction": "Если про мячик ещё не знают",
+      "filename": {
+        "ru": "g1_p03_s25_t02_ru.mp3",
+        "en": "g1_p03_s25_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Заберите. Не просто так же он его таскал. Мало ли, пригодится?",
+        "en": "Hang on to it. He must’ve been carrying it around for a reason. Might come in handy, right?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s25_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s25_t02_en.mp3"
+      }
+    },
+    "g1_p03_s25_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s25_t03_ru.mp3",
+      "text": "Цветной. Не этот ли искали?",
+      "scene": 25,
+      "step": 2720,
+      "direction": "Если уже слышали про мячик или заметили объявление",
+      "filename": {
+        "ru": "g1_p03_s25_t03_ru.mp3",
+        "en": "g1_p03_s25_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Цветной. Не этот ли искали?",
+        "en": "Multicoloured. Wasn't someone looking for one of those?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s25_t03_ru.mp3",
+        "en": "spirit/en/g1_p03_s25_t03_en.mp3"
+      }
+    },
+    "g1_p03_s25_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s25_t04_ru.mp3",
+      "text": "Ну что, ножом-то в этот раз обзавелись?",
+      "scene": 25,
+      "step": 2780,
+      "direction": "Не смогли снять хвост Пацюка без ножа",
+      "filename": {
+        "ru": "g1_p03_s25_t04_ru.mp3",
+        "en": "g1_p03_s25_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, ножом-то в этот раз обзавелись?",
+        "en": "So, that knife. Did you actually bring one this time?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s25_t04_ru.mp3",
+        "en": "spirit/en/g1_p03_s25_t04_en.mp3"
+      }
+    },
+    "g1_p03_s25_t05": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s25_t05_ru.mp3",
+      "text": "И про трофей не забудьте. Ухо лютоволка — это уже приличная добыча.",
+      "scene": 25,
+      "step": 2840,
+      "direction": "Во всех остальных случаях",
+      "filename": {
+        "ru": "g1_p03_s25_t05_ru.mp3",
+        "en": "g1_p03_s25_t05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "И про трофей не забудьте. Ухо лютоволка — это уже приличная добыча.",
+        "en": "Don't forget your trophy. A direwolf's ear? Now that's a decent haul."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s25_t05_ru.mp3",
+        "en": "spirit/en/g1_p03_s25_t05_en.mp3"
+      }
+    },
+    "g1_p03_s26_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s26_t01_ru.mp3",
+      "text": "Ну что, давайте к страже?\n\nРасскажете, как у них там в лесу.\n\nО, смотрите. Уже от стола оторвались.",
+      "scene": 26,
+      "step": 3070,
+      "direction": "При новом докладе о стае или Лютоволке, даже если раньше не видели стражу",
+      "filename": {
+        "ru": "g1_p03_s26_t01_ru.mp3",
+        "en": "g1_p03_s26_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, давайте к страже?\n\nРасскажете, как у них там в лесу.\n\nО, смотрите. Уже от стола оторвались.",
+        "en": "Shall we go see the guard, then?\n\nYou can tell them how things are in their neck of the woods.\n\nOh, look. They’ve actually got up from the table."
+      },
+      "when": "newWolfReport",
+      "files": {
+        "ru": "spirit/ru/g1_p03_s26_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s26_t01_en.mp3"
+      }
+    },
+    "g1_p03_s26_g01": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g01_ru.mp3",
+      "text": "Из леса вернулись? Что там с волками?",
+      "scene": 26,
+      "step": 3130,
+      "direction": "А · Побеждена только стая",
+      "filename": {
+        "ru": "g1_p03_s26_g01_ru.mp3",
+        "en": "g1_p03_s26_g01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Из леса вернулись? Что там с волками?",
+        "en": "Back from the woods? What about the wolves?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g01_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g01_en.mp3"
+      }
+    },
+    "g1_p03_s26_g02": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g02_ru.mp3",
+      "text": "Хорошая работа. Мы и сами бы разобрались. Просто потом. Когда-нибудь… Наверное.",
+      "scene": 26,
+      "step": 3230,
+      "direction": "А · Побеждена только стая",
+      "filename": {
+        "ru": "g1_p03_s26_g02_ru.mp3",
+        "en": "g1_p03_s26_g02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Хорошая работа. Мы и сами бы разобрались. Просто потом. Когда-нибудь… Наверное.",
+        "en": "Good work. We'd have dealt with them ourselves. Just… later. Eventually. Probably."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g02_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g02_en.mp3"
+      }
+    },
+    "g1_p03_s26_g03": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g03_ru.mp3",
+      "text": "Из леса?\n\nПогоди. Это ухо?",
+      "scene": 26,
+      "step": 3290,
+      "direction": "Б · Лютоволк побеждён, принесли ухо",
+      "filename": {
+        "ru": "g1_p03_s26_g03_ru.mp3",
+        "en": "g1_p03_s26_g03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Из леса?\n\nПогоди. Это ухо?",
+        "en": "From the woods?\n\nHang on. Is that an ear?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g03_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g03_en.mp3"
+      }
+    },
+    "g1_p03_s26_g04": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g04_ru.mp3",
+      "text": "Ни хрена себе…\n\nНу, теперь понятно, почему оттуда люди не возвращались. Хорошо, что вы за это взялись.\n\nСпасибо вам, ребята. Или вы уже команда?",
+      "scene": 26,
+      "step": 3430,
+      "direction": "Б · Лютоволк побеждён, принесли ухо",
+      "filename": {
+        "ru": "g1_p03_s26_g04_ru.mp3",
+        "en": "g1_p03_s26_g04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ни хрена себе…\n\nНу, теперь понятно, почему оттуда люди не возвращались. Хорошо, что вы за это взялись.\n\nСпасибо вам, ребята. Или вы уже команда?",
+        "en": "Bloody hell…\n\nNo wonder people weren't coming back. Glad you lot took the job.\n\nThanks, all of you. Suppose I ought to call you a crew now, eh?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g04_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g04_en.mp3"
+      }
+    },
+    "g1_p03_s26_g05": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g05_ru.mp3",
+      "text": "Ну что, лес почистили?",
+      "scene": 26,
+      "step": 3550,
+      "direction": "В · Лютоволк побеждён, уха нет",
+      "filename": {
+        "ru": "g1_p03_s26_g05_ru.mp3",
+        "en": "g1_p03_s26_g05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, лес почистили?",
+        "en": "Well? Woods all clear?"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g05_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g05_en.mp3"
+      }
+    },
+    "g1_p03_s26_g06": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g06_ru.mp3",
+      "text": "Так там ещё и Лютоволк был?\n\nХорошо, что вы за это взялись.",
+      "scene": 26,
+      "step": 3650,
+      "direction": "В · Лютоволк побеждён, уха нет",
+      "filename": {
+        "ru": "g1_p03_s26_g06_ru.mp3",
+        "en": "g1_p03_s26_g06_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так там ещё и Лютоволк был?\n\nХорошо, что вы за это взялись.",
+        "en": "There was a direwolf out there as well?\n\nGlad you lot took the job."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g06_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g06_en.mp3"
+      }
+    },
+    "g1_p03_s26_g07": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g07_ru.mp3",
+      "text": "Двадцать пять рубасов каждому. Как в объявлении.",
+      "scene": 26,
+      "step": 3730,
+      "direction": "Ещё не получали 25 за стаю",
+      "filename": {
+        "ru": "g1_p03_s26_g07_ru.mp3",
+        "en": "g1_p03_s26_g07_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Двадцать пять рубасов каждому. Как в объявлении.",
+        "en": "Twenty-five rubas each. Just like the notice says."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g07_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g07_en.mp3"
+      }
+    },
+    "g1_p03_s26_g08": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g08_ru.mp3",
+      "text": "И ухо могу забрать. За него отдельно заплачу.",
+      "scene": 26,
+      "step": 3790,
+      "direction": "Принесли ухо и продают его",
+      "filename": {
+        "ru": "g1_p03_s26_g08_ru.mp3",
+        "en": "g1_p03_s26_g08_en.mp3"
+      },
+      "subtitles": {
+        "ru": "И ухо могу забрать. За него отдельно заплачу.",
+        "en": "I'll take that ear off your hands, too. There's extra for that."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g08_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g08_en.mp3"
+      }
+    },
+    "g1_p03_s26_g09": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p03_s26_g09_ru.mp3",
+      "text": "Вы мне пока про платье рассказали. А что граф жену убил — это уже ваши домыслы. У нас его полгорода знает.\n\nВы такое на площади не ляпните.",
+      "scene": 26,
+      "step": 4020,
+      "direction": "Игроки сами обвиняют графа перед стражей, тела ещё нет",
+      "filename": {
+        "ru": "g1_p03_s26_g09_ru.mp3",
+        "en": "g1_p03_s26_g09_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вы мне пока про платье рассказали. А что граф жену убил — это уже ваши домыслы. У нас его полгорода знает.\n\nВы такое на площади не ляпните.",
+        "en": "So far all you’ve told me about is a dress. The count murdering his wife? That’s you guessing. Half the town knows him.\n\nDon’t go shooting your mouth off in the town square."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p03_s26_g09_ru.mp3",
+        "en": "soldier/en/g1_p03_s26_g09_en.mp3"
+      }
+    },
+    "g1_p03_s27_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s27_t01_ru.mp3",
+      "text": "Так, к вам кто-то идёт.\n\nРуки поближе к оружию. Один раз уже познакомились на улице.",
+      "scene": 27,
+      "step": 4180,
+      "direction": "Незнакомца ещё не окликали",
+      "filename": {
+        "ru": "g1_p03_s27_t01_ru.mp3",
+        "en": "g1_p03_s27_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так, к вам кто-то идёт.\n\nРуки поближе к оружию. Один раз уже познакомились на улице.",
+        "en": "Heads up. Someone's coming.\n\nHands near your weapons. Remember the last time someone stopped you in the street?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s27_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s27_t01_en.mp3"
+      }
+    },
+    "g1_p03_s27_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s27_t02_ru.mp3",
+      "text": "А вот и ваш знакомый.\n\nПохоже, уже услышал, что вы из леса вернулись.",
+      "scene": 27,
+      "step": 4280,
+      "direction": "Уже говорили с незнакомцем",
+      "filename": {
+        "ru": "g1_p03_s27_t02_ru.mp3",
+        "en": "g1_p03_s27_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А вот и ваш знакомый.\n\nПохоже, уже услышал, что вы из леса вернулись.",
+        "en": "There's your friend again.\n\nWord about your trip to the woods travels fast."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s27_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s27_t02_en.mp3"
+      }
+    },
+    "g1_p03_s28_s01": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p03_s28_s01_ru.mp3",
+      "text": "Здравствуйте. Я Мистер Спук. Вы из леса, да? Говорят, с волками разобрались.\n\nА мячик там не попадался? Цветной такой! Вуф!\n\nМне его мой самый любимый человек подарил. Его уже нет.\n\nОн, бывало, ещё мячик не бросил, а я уже бегу.",
+      "scene": 28,
+      "step": 4420,
+      "direction": "Первое знакомство",
+      "filename": {
+        "ru": "g1_p03_s28_s01_ru.mp3",
+        "en": "g1_p03_s28_s01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Здравствуйте. Я Мистер Спук. Вы из леса, да? Говорят, с волками разобрались.\n\nА мячик там не попадался? Цветной такой! Вуф!\n\nМне его мой самый любимый человек подарил. Его уже нет.\n\nОн, бывало, ещё мячик не бросил, а я уже бегу.",
+        "en": "Hello. Mister Spook. You’ve just come back from the woods, right? I heard you took care of those wolves.\n\nDid you see a ball out there? Little multicoloured one! Woof!\n\nMy favourite person in the whole world gave it to me. He’s gone now.\n\nI used to take off running before he’d even thrown it."
+      },
+      "files": {
+        "ru": "spook/ru/g1_p03_s28_s01_ru.mp3",
+        "en": "spook/en/g1_p03_s28_s01_en.mp3"
+      }
+    },
+    "g1_p03_s28_s02": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p03_s28_s02_ru.mp3",
+      "text": "Вы вернулись!\n\nЗдравствуйте.\n\nНу как там? Мячик мой… не попадался?",
+      "scene": 28,
+      "step": 4560,
+      "direction": "Уже знакомы",
+      "filename": {
+        "ru": "g1_p03_s28_s02_ru.mp3",
+        "en": "g1_p03_s28_s02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вы вернулись!\n\nЗдравствуйте.\n\nНу как там? Мячик мой… не попадался?",
+        "en": "You’re back!\n\nHello.\n\nSo, how’d it go? You didn’t happen to see my ball, did you?"
+      },
+      "files": {
+        "ru": "spook/ru/g1_p03_s28_s02_ru.mp3",
+        "en": "spook/en/g1_p03_s28_s02_en.mp3"
+      }
+    },
+    "g1_p03_s28_s03": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p03_s28_s03_ru.mp3",
+      "text": "Он! Да, это мой!",
+      "scene": 28,
+      "step": 4680,
+      "direction": "Показали мячик",
+      "filename": {
+        "ru": "g1_p03_s28_s03_ru.mp3",
+        "en": "g1_p03_s28_s03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Он! Да, это мой!",
+        "en": "That’s it! That’s my ball!"
+      },
+      "files": {
+        "ru": "spook/ru/g1_p03_s28_s03_ru.mp3",
+        "en": "spook/en/g1_p03_s28_s03_en.mp3"
+      }
+    },
+    "g1_p03_s28_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s28_t01_ru.mp3",
+      "text": "Ой, да это же челопёс!",
+      "scene": 28,
+      "step": 4780,
+      "direction": "Вернули мячик",
+      "filename": {
+        "ru": "g1_p03_s28_t01_ru.mp3",
+        "en": "g1_p03_s28_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ой, да это же челопёс!",
+        "en": "Oh! It's a dog-man!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s28_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s28_t01_en.mp3"
+      }
+    },
+    "g1_p03_s28_s04": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p03_s28_s04_ru.mp3",
+      "text": "Ой. Я же не представился.\n\nМистер Спук. Очень приятно. Вуф!",
+      "scene": 28,
+      "step": 4820,
+      "direction": "Вернули мячик; Спук ещё не представлялся",
+      "filename": {
+        "ru": "g1_p03_s28_s04_ru.mp3",
+        "en": "g1_p03_s28_s04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ой. Я же не представился.\n\nМистер Спук. Очень приятно. Вуф!",
+        "en": "Oh. I never introduced myself.\n\nMister Spook. Pleasure to meet you. Woof!"
+      },
+      "files": {
+        "ru": "spook/ru/g1_p03_s28_s04_ru.mp3",
+        "en": "spook/en/g1_p03_s28_s04_en.mp3"
+      }
+    },
+    "g1_p03_s28_s05": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p03_s28_s05_ru.mp3",
+      "text": "Я уж думал, всё. Больше не увижу.\n\nА он вот, у меня.\n\nСпасибо вам. Правда.",
+      "scene": 28,
+      "step": 4860,
+      "direction": "Вернули мячик",
+      "filename": {
+        "ru": "g1_p03_s28_s05_ru.mp3",
+        "en": "g1_p03_s28_s05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Я уж думал, всё. Больше не увижу.\n\nА он вот, у меня.\n\nСпасибо вам. Правда.",
+        "en": "I thought that was it. Thought I’d never see it again.\n\nAnd here it is. I’ve got it back.\n\nThank you. I mean it."
+      },
+      "files": {
+        "ru": "spook/ru/g1_p03_s28_s05_ru.mp3",
+        "en": "spook/en/g1_p03_s28_s05_en.mp3"
+      }
+    },
+    "g1_p03_s29_s01": {
+      "speaker": "Мистер Спук",
+      "file": "spook/ru/g1_p03_s29_s01_ru.mp3",
+      "text": "Возьмите. Это вам.\n\nТеперь у вас свой разбойник. Вуф!\n\nЕсли понадоблюсь — позовите.\nЯ приду!",
+      "scene": 29,
+      "step": 5000,
+      "filename": {
+        "ru": "g1_p03_s29_s01_ru.mp3",
+        "en": "g1_p03_s29_s01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Возьмите. Это вам.\n\nТеперь у вас свой разбойник. Вуф!\n\nЕсли понадоблюсь — позовите.\nЯ приду!",
+        "en": "Here. This is for you.\n\nYou’ve got your very own rogue now. Woof!\n\nIf you need me, just call.\nI’ll be there!"
+      },
+      "files": {
+        "ru": "spook/ru/g1_p03_s29_s01_ru.mp3",
+        "en": "spook/en/g1_p03_s29_s01_en.mp3"
+      }
+    },
+    "g1_p03_s29_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s29_t01_ru.mp3",
+      "text": "Так, у вас теперь ещё и верный пёс, то есть друг есть.\n\nТакой милаш, что так и хочется пузико ему почесать.\n\nКогда у него в лапках нет кинжалов.\n\nСмотрите, только начали — а уже завели знакомства.",
+      "scene": 29,
+      "step": 5060,
+      "filename": {
+        "ru": "g1_p03_s29_t01_ru.mp3",
+        "en": "g1_p03_s29_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так, у вас теперь ещё и верный пёс, то есть друг есть.\n\nТакой милаш, что так и хочется пузико ему почесать.\n\nКогда у него в лапках нет кинжалов.\n\nСмотрите, только начали — а уже завели знакомства.",
+        "en": "Look at that. You've got yourselves a faithful dog. Friend. Faithful friend.\n\nLook at that little face. Don't you just want to give him a belly rub?\n\nWhen he hasn't got a dagger in each paw.\n\nYou've barely started and you're already making friends."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s29_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s29_t01_en.mp3"
+      }
+    },
+    "g1_p03_s30_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s30_t01_ru.mp3",
+      "text": "Ну что, давайте узнаем, какую именно жену он там потерял. И как давно.",
+      "scene": 30,
+      "step": 5290,
+      "direction": "А · Сначала граф, потом лес",
+      "filename": {
+        "ru": "g1_p03_s30_t01_ru.mp3",
+        "en": "g1_p03_s30_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, давайте узнаем, какую именно жену он там потерял. И как давно.",
+        "en": "Let's find out exactly which wife he lost. And how many years ago."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s30_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s30_t01_en.mp3"
+      }
+    },
+    "g1_p03_s30_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s30_t02_ru.mp3",
+      "text": "Чем-то пахнет… Как в нашем первом приключении.",
+      "scene": 30,
+      "step": 5570,
+      "direction": "Б · Сначала лес, потом граф · Если уже были в канализации",
+      "filename": {
+        "ru": "g1_p03_s30_t02_ru.mp3",
+        "en": "g1_p03_s30_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Чем-то пахнет… Как в нашем первом приключении.",
+        "en": "There's that smell again… Ah, takes me right back to our first adventure."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s30_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s30_t02_en.mp3"
+      }
+    },
+    "g1_p03_s30_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s30_t03_ru.mp3",
+      "text": "А вот теперь дело пахнет разводом.",
+      "scene": 30,
+      "step": 5610,
+      "direction": "Б · Сначала лес, потом граф · Если в канализации не были",
+      "filename": {
+        "ru": "g1_p03_s30_t03_ru.mp3",
+        "en": "g1_p03_s30_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А вот теперь дело пахнет разводом.",
+        "en": "Now I definitely smell a setup."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s30_t03_ru.mp3",
+        "en": "spirit/en/g1_p03_s30_t03_en.mp3"
+      }
+    },
+    "g1_p03_s30_r01": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p03_s30_r01_ru.mp3",
+      "text": "Так. Это уже не ваше дело.\n\nВам сказали искать — вот и ищите. Или проваливайте. Я вас не звал! Идите на хер!\n\nИ больше чтобы я вас здесь не видел. Уходите, пока целы.",
+      "scene": 30,
+      "step": 5670,
+      "filename": {
+        "ru": "g1_p03_s30_r01_ru.mp3",
+        "en": "g1_p03_s30_r01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так. Это уже не ваше дело.\n\nВам сказали искать — вот и ищите. Или проваливайте. Я вас не звал! Идите на хер!\n\nИ больше чтобы я вас здесь не видел. Уходите, пока целы.",
+        "en": "Right. That's none of your business.\n\nYou came here to look for her, so go and bloody look. Or get lost. I didn't invite you! Fuck off!\n\nI don't want to see you here again. Walk away while you still can."
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p03_s30_r01_ru.mp3",
+        "en": "rafael/en/g1_p03_s30_r01_en.mp3"
+      }
+    },
+    "g1_p03_s30_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s30_t04_ru.mp3",
+      "text": "Ого.\n\nСказали человеку, что это не его жена. Казалось бы, хорошая новость.\n\nТеперь понятно, почему сорок перечёркнуто. Ещё немного — сам доплатит, лишь бы не возвращали.",
+      "scene": 30,
+      "step": 5750,
+      "filename": {
+        "ru": "g1_p03_s30_t04_ru.mp3",
+        "en": "g1_p03_s30_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ого.\n\nСказали человеку, что это не его жена. Казалось бы, хорошая новость.\n\nТеперь понятно, почему сорок перечёркнуто. Ещё немного — сам доплатит, лишь бы не возвращали.",
+        "en": "Oh.\n\nWe just told him it wasn't his wife. You'd think that was good news.\n\nExplains why he crossed out the forty. Give it another day and he'll pay you to leave her where she is."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s30_t04_ru.mp3",
+        "en": "spirit/en/g1_p03_s30_t04_en.mp3"
+      }
+    },
+    "g1_p03_s31_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s31_t01_ru.mp3",
+      "text": "Ну, вот его владения.\n\nТеплица, амбар, колодец. Запущено всё примерно одинаково.\n\nИ пахнет тоже.",
+      "scene": 31,
+      "step": 6030,
+      "filename": {
+        "ru": "g1_p03_s31_t01_ru.mp3",
+        "en": "g1_p03_s31_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, вот его владения.\n\nТеплица, амбар, колодец. Запущено всё примерно одинаково.\n\nИ пахнет тоже.",
+        "en": "Well, here's the estate.\n\nGreenhouse. Barn. Well. All in much the same state of neglect.\n\nSame smell, too."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s31_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s31_t01_en.mp3"
+      }
+    },
+    "g1_p03_s31_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s31_t02_ru.mp3",
+      "text": "Ну что, может, здесь повезёт.",
+      "scene": 31,
+      "step": 6300,
+      "direction": "Перед вторым обыском, если первый не дал результата",
+      "filename": {
+        "ru": "g1_p03_s31_t02_ru.mp3",
+        "en": "g1_p03_s31_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, может, здесь повезёт.",
+        "en": "Well, let's see if we have more luck here."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s31_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s31_t02_en.mp3"
+      }
+    },
+    "g1_p04_s32_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s32_t01_ru.mp3",
+      "text": "Ну, посмотрим, что он тут выращивал.\n\nКроме плесени.",
+      "scene": 32,
+      "step": 70,
+      "filename": {
+        "ru": "g1_p04_s32_t01_ru.mp3",
+        "en": "g1_p04_s32_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, посмотрим, что он тут выращивал.\n\nКроме плесени.",
+        "en": "Let's see what he was growing in here.\n\nApart from mould."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s32_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s32_t01_en.mp3"
+      }
+    },
+    "g1_p04_s32_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s32_t02_ru.mp3",
+      "text": "Ну что, нашли, откуда воняет?\n\nКрысы. Похоже, потравил, чтобы урожай не жрали.",
+      "scene": 32,
+      "step": 150,
+      "filename": {
+        "ru": "g1_p04_s32_t02_ru.mp3",
+        "en": "g1_p04_s32_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, нашли, откуда воняет?\n\nКрысы. Похоже, потравил, чтобы урожай не жрали.",
+        "en": "Well? Found the stink?\n\nRats. Looks like he poisoned them to keep them off his crops."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s32_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s32_t02_en.mp3"
+      }
+    },
+    "g1_p04_s32_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s32_t03_ru.mp3",
+      "text": "Полдня искали — и снова крысы. У вас уже специализация вырисовывается.",
+      "scene": 32,
+      "step": 210,
+      "direction": "Если уже победили крыс в канализации",
+      "filename": {
+        "ru": "g1_p04_s32_t03_ru.mp3",
+        "en": "g1_p04_s32_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Полдня искали — и снова крысы. У вас уже специализация вырисовывается.",
+        "en": "Half a day searching and you've found more rats. You're getting quite a name for yourselves."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s32_t03_ru.mp3",
+        "en": "spirit/en/g1_p04_s32_t03_en.mp3"
+      }
+    },
+    "g1_p04_s33_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s33_t01_ru.mp3",
+      "text": "Фуу! А вот здесь пахнет убедительно. Давайте смотреть.",
+      "scene": 33,
+      "step": 410,
+      "filename": {
+        "ru": "g1_p04_s33_t01_ru.mp3",
+        "en": "g1_p04_s33_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Фуу! А вот здесь пахнет убедительно. Давайте смотреть.",
+        "en": "Ugh! Now that's a convincing stink. Let's have a look."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s33_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s33_t01_en.mp3"
+      }
+    },
+    "g1_p04_s33_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s33_t02_ru.mp3",
+      "text": "А вот и причина. Дохлая корова.\n\nВидимо, бывшая возлюбленная.",
+      "scene": 33,
+      "step": 470,
+      "filename": {
+        "ru": "g1_p04_s33_t02_ru.mp3",
+        "en": "g1_p04_s33_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А вот и причина. Дохлая корова.\n\nВидимо, бывшая возлюбленная.",
+        "en": "There we go. Dead cow.\n\nAn old flame of his, I suppose."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s33_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s33_t02_en.mp3"
+      }
+    },
+    "g1_p04_s34_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s34_t01_ru.mp3",
+      "text": "А вот и колодец. Похоже, им давно не пользовались. Я на вашем месте из него бы уже не пил.",
+      "scene": 34,
+      "step": 670,
+      "filename": {
+        "ru": "g1_p04_s34_t01_ru.mp3",
+        "en": "g1_p04_s34_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А вот и колодец. Похоже, им давно не пользовались. Я на вашем месте из него бы уже не пил.",
+        "en": "There's the well. Looks like nobody's used it in years. I wouldn't drink from it if I were you."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s34_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s34_t01_en.mp3"
+      }
+    },
+    "g1_p04_s34_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s34_t02_ru.mp3",
+      "text": "Глубоко, воды нет.\n\nА вон то, на дне… Это тряпки?\n\nНужен желающий спуститься посмотреть.",
+      "scene": 34,
+      "step": 730,
+      "filename": {
+        "ru": "g1_p04_s34_t02_ru.mp3",
+        "en": "g1_p04_s34_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Глубоко, воды нет.\n\nА вон то, на дне… Это тряпки?\n\nНужен желающий спуститься посмотреть.",
+        "en": "That's deep, and it's dry.\n\nWhat's that down at the bottom… Are those rags?\n\nWe need a volunteer to go down and have a look."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s34_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s34_t02_en.mp3"
+      }
+    },
+    "g1_p04_s34_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s34_t03_ru.mp3",
+      "text": "Нормально! Даже ноги в правильную сторону смотрят.",
+      "scene": 35,
+      "step": 1100,
+      "direction": "Прыжок без верёвки · бросок 16 и выше",
+      "filename": {
+        "ru": "g1_p04_s34_t03_ru.mp3",
+        "en": "g1_p04_s34_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Нормально! Даже ноги в правильную сторону смотрят.",
+        "en": "Nice landing! Both feet are even pointing the right way."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s34_t03_ru.mp3",
+        "en": "spirit/en/g1_p04_s34_t03_en.mp3"
+      }
+    },
+    "g1_p04_s34_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s34_t04_ru.mp3",
+      "text": "Ну, почти. Зато уже внизу.",
+      "scene": 35,
+      "step": 1110,
+      "direction": "Прыжок без верёвки · бросок 10–15",
+      "filename": {
+        "ru": "g1_p04_s34_t04_ru.mp3",
+        "en": "g1_p04_s34_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, почти. Зато уже внизу.",
+        "en": "Well, almost. You're down there, anyway."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s34_t04_ru.mp3",
+        "en": "spirit/en/g1_p04_s34_t04_en.mp3"
+      }
+    },
+    "g1_p04_s35_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s35_t01_ru.mp3",
+      "text": "Вряд ли это… мумия? Разверни-ка.",
+      "scene": 35,
+      "step": 1150,
+      "filename": {
+        "ru": "g1_p04_s35_t01_ru.mp3",
+        "en": "g1_p04_s35_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вряд ли это… мумия? Разверни-ка.",
+        "en": "That couldn't be… a mummy, could it? Go on, unwrap it."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s35_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s35_t01_en.mp3"
+      }
+    },
+    "g1_p04_s35_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s35_t02_ru.mp3",
+      "text": "В лесу скелет в платье. Здесь спрятанное тело.\n\nЗа ягодами, значит, пошла. Вот чёрт старый.",
+      "scene": 35,
+      "step": 1270,
+      "direction": "Если видели скелет в лесу",
+      "filename": {
+        "ru": "g1_p04_s35_t02_ru.mp3",
+        "en": "g1_p04_s35_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "В лесу скелет в платье. Здесь спрятанное тело.\n\nЗа ягодами, значит, пошла. Вот чёрт старый.",
+        "en": "A skeleton in a dress out in the woods. Her body hidden down here.\n\nPicking berries, was she? The old bastard."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s35_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s35_t02_en.mp3"
+      }
+    },
+    "g1_p04_s35_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s35_t03_ru.mp3",
+      "text": "В колодце, значит.\n\nХорошо сходила за ягодами.",
+      "scene": 35,
+      "step": 1330,
+      "direction": "Если в лесу ещё не были",
+      "filename": {
+        "ru": "g1_p04_s35_t03_ru.mp3",
+        "en": "g1_p04_s35_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "В колодце, значит.\n\nХорошо сходила за ягодами.",
+        "en": "Down the well, then.\n\nSome berry-picking trip that was."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s35_t03_ru.mp3",
+        "en": "spirit/en/g1_p04_s35_t03_en.mp3"
+      }
+    },
+    "g1_p04_s35_t04": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s35_t04_ru.mp3",
+      "text": "Так. Спрыгнули, нашли, разобрались.\n\nА подниматься как?",
+      "scene": 35,
+      "step": 1430,
+      "direction": "Если прыгнули без верёвки",
+      "filename": {
+        "ru": "g1_p04_s35_t04_ru.mp3",
+        "en": "g1_p04_s35_t04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Так. Спрыгнули, нашли, разобрались.\n\nА подниматься как?",
+        "en": "Right. Jumped down, found the body, solved the mystery.\n\nHow are you getting back up?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s35_t04_ru.mp3",
+        "en": "spirit/en/g1_p04_s35_t04_en.mp3"
+      }
+    },
+    "g1_p04_s35_t05": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s35_t05_ru.mp3",
+      "text": "Только ничего не трогай. Вдруг это ещё не все родственники.",
+      "scene": 35,
+      "step": 1530,
+      "direction": "После прыжка",
+      "filename": {
+        "ru": "g1_p04_s35_t05_ru.mp3",
+        "en": "g1_p04_s35_t05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Только ничего не трогай. Вдруг это ещё не все родственники.",
+        "en": "Just don't touch anything. There might be more relatives down there."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s35_t05_ru.mp3",
+        "en": "spirit/en/g1_p04_s35_t05_en.mp3"
+      }
+    },
+    "g1_p04_s36_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s36_t01_ru.mp3",
+      "text": "Ну что, хозяин, мы тут по двору прошлись.\n\nЕсть разговор.",
+      "scene": 36,
+      "step": 1690,
+      "filename": {
+        "ru": "g1_p04_s36_t01_ru.mp3",
+        "en": "g1_p04_s36_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, хозяин, мы тут по двору прошлись.\n\nЕсть разговор.",
+        "en": "Well, Count. We've had a look round the yard.\n\nLet's talk."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s36_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s36_t01_en.mp3"
+      }
+    },
+    "g1_p04_s36_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s36_t02_ru.mp3",
+      "text": "Давай, дави на гада.",
+      "scene": 36,
+      "step": 1850,
+      "filename": {
+        "ru": "g1_p04_s36_t02_ru.mp3",
+        "en": "g1_p04_s36_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Давай, дави на гада.",
+        "en": "That's it. Keep the pressure on the bastard."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s36_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s36_t02_en.mp3"
+      }
+    },
+    "g1_p04_s37_r01": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p04_s37_r01_ru.mp3",
+      "text": "Тише! Тише…\n\nВы за деньгами пришли? Вот и поговорим о деньгах.\n\nВ объявлении тридцать. Я дам по тридцать пять каждому.\n\nИ вы уходите. Ничего не видели, ничего не нашли. И больше сюда не возвращаетесь.\n\nНу? По рукам?",
+      "scene": 37,
+      "step": 2010,
+      "filename": {
+        "ru": "g1_p04_s37_r01_ru.mp3",
+        "en": "g1_p04_s37_r01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Тише! Тише…\n\nВы за деньгами пришли? Вот и поговорим о деньгах.\n\nВ объявлении тридцать. Я дам по тридцать пять каждому.\n\nИ вы уходите. Ничего не видели, ничего не нашли. И больше сюда не возвращаетесь.\n\nНу? По рукам?",
+        "en": "Quiet! Quiet…\n\nYou came here for money? Let's talk money.\n\nThe notice said thirty. I'll give you thirty-five. Each.\n\nYou walk away. You saw nothing, you found nothing, and you never come back.\n\nWell? Do we have a deal?"
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p04_s37_r01_ru.mp3",
+        "en": "rafael/en/g1_p04_s37_r01_en.mp3"
+      }
+    },
+    "g1_p04_s37_r02": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p04_s37_r02_ru.mp3",
+      "text": "Я вам по-хорошему предложил. Сами отказались.\n\nПарни! Объясните гостям, какое это было хорошее предложение.",
+      "scene": 37,
+      "step": 2230,
+      "direction": "Отказались от взятки",
+      "filename": {
+        "ru": "g1_p04_s37_r02_ru.mp3",
+        "en": "g1_p04_s37_r02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Я вам по-хорошему предложил. Сами отказались.\n\nПарни! Объясните гостям, какое это было хорошее предложение.",
+        "en": "I made you a fair offer. You turned it down.\n\nBoys! Explain to our guests just how good an offer that was."
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p04_s37_r02_ru.mp3",
+        "en": "rafael/en/g1_p04_s37_r02_en.mp3"
+      }
+    },
+    "g1_p04_s38_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s38_t01_ru.mp3",
+      "text": "О-о… Знакомые рожи!\n\nА вы, оказывается, далеко за принцессой не ушли. До ближайшего богатого мудака.",
+      "scene": 38,
+      "step": 2390,
+      "filename": {
+        "ru": "g1_p04_s38_t01_ru.mp3",
+        "en": "g1_p04_s38_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О-о… Знакомые рожи!\n\nА вы, оказывается, далеко за принцессой не ушли. До ближайшего богатого мудака.",
+        "en": "Ohh! I know those ugly mugs!\n\nDidn't get far looking for the princess, did you? Just far enough to find the nearest rich prick."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s38_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s38_t01_en.mp3"
+      }
+    },
+    "g1_p04_s38_b01": {
+      "speaker": "Главарь бандитов",
+      "file": "bandit/ru/g1_p04_s38_b01_ru.mp3",
+      "text": "А, это ты. А ты-то чего опять припёрся? Мы ж тебя уже грабили.\n\nА-а… Ты друзей привёл.\n\nУдобно. По одному ловить не надо.",
+      "scene": 38,
+      "step": 2450,
+      "filename": {
+        "ru": "g1_p04_s38_b01_ru.mp3",
+        "en": "g1_p04_s38_b01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А, это ты. А ты-то чего опять припёрся? Мы ж тебя уже грабили.\n\nА-а… Ты друзей привёл.\n\nУдобно. По одному ловить не надо.",
+        "en": "Oh, it’s you. What’d you come back for? We already robbed you.\n\nOhhh… You brought friends.\n\nHandy. Saves us catching you one at a time."
+      },
+      "files": {
+        "ru": "bandit/ru/g1_p04_s38_b01_ru.mp3",
+        "en": "bandit/en/g1_p04_s38_b01_en.mp3"
+      }
+    },
+    "g1_p04_s38_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s38_t02_ru.mp3",
+      "text": "И вон тот, с дубиной, тоже здесь.\n\nСмотрите, опять задумался. Видимо, вторая мысль за неделю.",
+      "scene": 38,
+      "step": 2610,
+      "filename": {
+        "ru": "g1_p04_s38_t02_ru.mp3",
+        "en": "g1_p04_s38_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "И вон тот, с дубиной, тоже здесь.\n\nСмотрите, опять задумался. Видимо, вторая мысль за неделю.",
+        "en": "Look, your mate with the club's here, too.\n\nOh, look. He's thinking again. That's twice this week."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s38_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s38_t02_en.mp3"
+      }
+    },
+    "g1_p04_s39_b01": {
+      "speaker": "Главарь бандитов",
+      "file": "bandit/ru/g1_p04_s39_b01_ru.mp3",
+      "text": "Сам ты вакансия!\n\nЯ тебе щас язык…",
+      "scene": 39,
+      "step": 2730,
+      "filename": {
+        "ru": "g1_p04_s39_b01_ru.mp3",
+        "en": "g1_p04_s39_b01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Сам ты вакансия!\n\nЯ тебе щас язык…",
+        "en": "Who’re you calling a vacancy?!\n\nI’ll rip your tongue—"
+      },
+      "files": {
+        "ru": "bandit/ru/g1_p04_s39_b01_ru.mp3",
+        "en": "bandit/en/g1_p04_s39_b01_en.mp3"
+      }
+    },
+    "g1_p04_s39_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s39_t01_ru.mp3",
+      "text": "Да поняли мы. Деньги заберёшь, язык отрежешь. Давай уже, работай.\n\nРебят, только не обосритесь. Пожалуйста.",
+      "scene": 39,
+      "step": 2770,
+      "filename": {
+        "ru": "g1_p04_s39_t01_ru.mp3",
+        "en": "g1_p04_s39_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Да поняли мы. Деньги заберёшь, язык отрежешь. Давай уже, работай.\n\nРебят, только не обосритесь. Пожалуйста.",
+        "en": "Yes, yes. Take the money, cut out the tongue. Clock's ticking, mate.\n\nGuys, just don't shit the bed. Please."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s39_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s39_t01_en.mp3"
+      }
+    },
+    "g1_p04_s40_r01": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p04_s40_r01_ru.mp3",
+      "text": "Подождите. Всё, хватит!\n\nЯ заплачу. Сколько хотите. Только не надо…\n\nЯ сделаю что угодно! А как же моя Матильда тут одна, без меня? Её же местные сожрут!",
+      "scene": 40,
+      "step": 2930,
+      "filename": {
+        "ru": "g1_p04_s40_r01_ru.mp3",
+        "en": "g1_p04_s40_r01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Подождите. Всё, хватит!\n\nЯ заплачу. Сколько хотите. Только не надо…\n\nЯ сделаю что угодно! А как же моя Матильда тут одна, без меня? Её же местные сожрут!",
+        "en": "Wait. That's enough!\n\nI'll pay. Whatever you want. Please, don't…\n\nI'll do anything! What about my Matilda? I can't leave her here on her own. The locals'll eat her!"
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p04_s40_r01_ru.mp3",
+        "en": "rafael/en/g1_p04_s40_r01_en.mp3"
+      }
+    },
+    "g1_p04_s40_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s40_t01_ru.mp3",
+      "text": "О, теперь разговор пошёл. И время появилось, и деньги.",
+      "scene": 40,
+      "step": 3010,
+      "filename": {
+        "ru": "g1_p04_s40_t01_ru.mp3",
+        "en": "g1_p04_s40_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О, теперь разговор пошёл. И время появилось, и деньги.",
+        "en": "Oh, now he wants to talk. Suddenly he's got time and money."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s40_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s40_t01_en.mp3"
+      }
+    },
+    "g1_p04_s40_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s40_t02_ru.mp3",
+      "text": "Один жену искал, другие — принцессу. А нашли?..\n\nПИЗДЮЛИ!",
+      "scene": 40,
+      "step": 3130,
+      "filename": {
+        "ru": "g1_p04_s40_t02_ru.mp3",
+        "en": "g1_p04_s40_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Один жену искал, другие — принцессу. А нашли?..\n\nПИЗДЮЛИ!",
+        "en": "One went looking for his wife, the others for a princess. And what did they find?…\n\nAn ARSE-KICKING!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s40_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s40_t02_en.mp3"
+      }
+    },
+    "g1_p04_s40_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s40_t03_ru.mp3",
+      "text": "Похоже, этот хрен убил жену, спрятал её в колодце, а этим заплатил за спектакль в лесу.\n\nНашли бы вы платье, решили, что виноваты волки, — и разошлись.",
+      "scene": 40,
+      "step": 3170,
+      "direction": "Если игроки видели подставной скелет",
+      "filename": {
+        "ru": "g1_p04_s40_t03_ru.mp3",
+        "en": "g1_p04_s40_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Похоже, этот хрен убил жену, спрятал её в колодце, а этим заплатил за спектакль в лесу.\n\nНашли бы вы платье, решили, что виноваты волки, — и разошлись.",
+        "en": "Looks like the bastard killed his wife, hid her down the well and paid these lads to stage that little show in the woods.\n\nYou find the dress, blame the wolves, go home. That was the idea."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s40_t03_ru.mp3",
+        "en": "spirit/en/g1_p04_s40_t03_en.mp3"
+      }
+    },
+    "g1_p04_s41_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s41_t01_ru.mp3",
+      "text": "А с этой что?\n\nХозяина забирают. Она тут одна останется.\n\nМожно выпустить.\n\nА можно подумать о долгих холодных вечерах в дороге. Когда хочется кушать, а из припасов — только хорошие воспоминания.",
+      "scene": 41,
+      "step": 3310,
+      "filename": {
+        "ru": "g1_p04_s41_t01_ru.mp3",
+        "en": "g1_p04_s41_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А с этой что?\n\nХозяина забирают. Она тут одна останется.\n\nМожно выпустить.\n\nА можно подумать о долгих холодных вечерах в дороге. Когда хочется кушать, а из припасов — только хорошие воспоминания.",
+        "en": "What about her?\n\nThey're taking her owner away. She'll be here on her own.\n\nCould let her go.\n\nOr we could give a little thought to those long, cold nights on the road. When you're hungry and all you've packed is fond memories."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s41_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s41_t01_en.mp3"
+      }
+    },
+    "g1_p04_s41_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s41_t02_ru.mp3",
+      "text": "Ну, снимайте седло.\n\nВсё, красавица. На пенсию.",
+      "scene": 41,
+      "step": 3490,
+      "direction": "Если отпускают",
+      "filename": {
+        "ru": "g1_p04_s41_t02_ru.mp3",
+        "en": "g1_p04_s41_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, снимайте седло.\n\nВсё, красавица. На пенсию.",
+        "en": "Go on, take the saddle off.\n\nThere you go, gorgeous. Enjoy your retirement."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s41_t02_ru.mp3",
+        "en": "spirit/en/g1_p04_s41_t02_en.mp3"
+      }
+    },
+    "g1_p04_s42_g01": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p04_s42_g01_ru.mp3",
+      "text": "Кто бы мог подумать. А когда-то всем городом его уважали.\n\nЖену в колодец, бандитов на довольствие…\n\nСпасибо. Теперь в городе хоть немного чище станет.",
+      "scene": 42,
+      "step": 3640,
+      "filename": {
+        "ru": "g1_p04_s42_g01_ru.mp3",
+        "en": "g1_p04_s42_g01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Кто бы мог подумать. А когда-то всем городом его уважали.\n\nЖену в колодец, бандитов на довольствие…\n\nСпасибо. Теперь в городе хоть немного чище станет.",
+        "en": "Hard to believe. Whole town looked up to him once.\n\nHis wife down the well. Bandits on the payroll…\n\nThank you. Town'll be a little cleaner now."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p04_s42_g01_ru.mp3",
+        "en": "soldier/en/g1_p04_s42_g01_en.mp3"
+      }
+    },
+    "g1_p04_s42_r01": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p04_s42_r01_ru.mp3",
+      "text": "Ты вообще понимаешь, с кем разговариваешь?!",
+      "scene": 42,
+      "step": 3720,
+      "filename": {
+        "ru": "g1_p04_s42_r01_ru.mp3",
+        "en": "g1_p04_s42_r01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ты вообще понимаешь, с кем разговариваешь?!",
+        "en": "Do you have any idea who you're talking to?!"
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p04_s42_r01_ru.mp3",
+        "en": "rafael/en/g1_p04_s42_r01_en.mp3"
+      }
+    },
+    "g1_p04_s42_g02": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p04_s42_g02_ru.mp3",
+      "text": "Понимаю.\n\nПошёл! Лицом в пол!",
+      "scene": 42,
+      "step": 3760,
+      "filename": {
+        "ru": "g1_p04_s42_g02_ru.mp3",
+        "en": "g1_p04_s42_g02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Понимаю.\n\nПошёл! Лицом в пол!",
+        "en": "I do.\n\nMove! Face down!"
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p04_s42_g02_ru.mp3",
+        "en": "soldier/en/g1_p04_s42_g02_en.mp3"
+      }
+    },
+    "g1_p04_s42_g03": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p04_s42_g03_ru.mp3",
+      "text": "Знаем этого красавца. Давно пора было.\n\nЗа главаря — десять рубасов каждому.\n\nИ тридцать за поиски жены получите. Из кармана графа.\n\nОбъявление сам повесил. Придётся выполнить обещание.",
+      "scene": 42,
+      "step": 3880,
+      "filename": {
+        "ru": "g1_p04_s42_g03_ru.mp3",
+        "en": "g1_p04_s42_g03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Знаем этого красавца. Давно пора было.\n\nЗа главаря — десять рубасов каждому.\n\nИ тридцать за поиски жены получите. Из кармана графа.\n\nОбъявление сам повесил. Придётся выполнить обещание.",
+        "en": "Oh, we know this handsome devil. About time.\n\nTen rubas each for bringing in the ringleader.\n\nAnd thirty for finding the wife. Out of the count's own pocket.\n\nPut the notice up himself. Man ought to keep his word."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p04_s42_g03_ru.mp3",
+        "en": "soldier/en/g1_p04_s42_g03_en.mp3"
+      }
+    },
+    "g1_p04_s42_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s42_t01_ru.mp3",
+      "text": "Ну вот. Впервые за всё знакомство от него какая-то польза.\n\nВы только на билеты отложите, пока до лавки не дошли. Кей на причале ждёт.",
+      "scene": 42,
+      "step": 3980,
+      "filename": {
+        "ru": "g1_p04_s42_t01_ru.mp3",
+        "en": "g1_p04_s42_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот. Впервые за всё знакомство от него какая-то польза.\n\nВы только на билеты отложите, пока до лавки не дошли. Кей на причале ждёт.",
+        "en": "Well. First useful thing he's done since we met him.\n\nSet the fare aside before you walk past another shop. Key's down at the docks."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s42_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s42_t01_en.mp3"
+      }
+    },
+    "g1_p04_s43_r01": {
+      "speaker": "Граф Рафаэль",
+      "file": "rafael/ru/g1_p04_s43_r01_ru.mp3",
+      "text": "Вот и договорились.\n\nПо тридцать пять каждому. Пересчитывайте.\n\nА теперь уходите. И помните, о чём договорились.",
+      "scene": 43,
+      "step": 4120,
+      "filename": {
+        "ru": "g1_p04_s43_r01_ru.mp3",
+        "en": "g1_p04_s43_r01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вот и договорились.\n\nПо тридцать пять каждому. Пересчитывайте.\n\nА теперь уходите. И помните, о чём договорились.",
+        "en": "Then we have a deal.\n\nThirty-five each. Count it if you like.\n\nNow get out. And remember our arrangement."
+      },
+      "files": {
+        "ru": "rafael/ru/g1_p04_s43_r01_ru.mp3",
+        "en": "rafael/en/g1_p04_s43_r01_en.mp3"
+      }
+    },
+    "g1_p04_s43_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p04_s43_t01_ru.mp3",
+      "text": "Ну что, деньги получили.\n\nЖену нашли, совесть потеряли. Зато на корабль хватает.",
+      "scene": 43,
+      "step": 4220,
+      "filename": {
+        "ru": "g1_p04_s43_t01_ru.mp3",
+        "en": "g1_p04_s43_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, деньги получили.\n\nЖену нашли, совесть потеряли. Зато на корабль хватает.",
+        "en": "Well, you've got your money.\n\nFound the wife, lost your conscience. Still, that'll cover the fare."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p04_s43_t01_ru.mp3",
+        "en": "spirit/en/g1_p04_s43_t01_en.mp3"
+      }
+    },
+    "g1_p05_s44_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s44_k01_ru.mp3",
+      "text": "Ну, с возвращением, ребятишки. О, так у нас теперь целая команда! Назвались-то как? «Успешный червонец»? \n\nВесь Драконий Насест только о вас и говорит. И вроде даже хорошее.\n\nУговор был по тридцать с носа. Но вы ж теперь уважаемые люди. С вас по двадцать пять. Грузите своё барахло!",
+      "scene": 44,
+      "step": 70,
+      "direction": "Граф арестован · 25 с каждого",
+      "filename": {
+        "ru": "g1_p05_s44_k01_ru.mp3",
+        "en": "g1_p05_s44_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну, с возвращением, ребятишки. О, так у нас теперь целая команда! Назвались-то как? «Успешный червонец»? \n\nВесь Драконий Насест только о вас и говорит. И вроде даже хорошее.\n\nУговор был по тридцать с носа. Но вы ж теперь уважаемые люди. С вас по двадцать пять. Грузите своё барахло!",
+        "en": "Welcome back, me lovelies. Well, look at you! A whole crew! Got a name yet? The Lucky Tenner? \n\nAll of Dragon’s Roost is talking about you. Some of it’s even good.\n\nWe said thirty a head. But you’re respectable folk now. Twenty-five each. Get your kit aboard!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s44_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s44_k01_en.mp3"
+      }
+    },
+    "g1_p05_s44_k02": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s44_k02_ru.mp3",
+      "text": "Ну что, ребята, все в сборе? Тогда как договаривались: по тридцать рубасов с носа.\n\nДеньги мне, барахло на борт.",
+      "scene": 44,
+      "step": 160,
+      "direction": "Взяли взятку · 30 с каждого",
+      "filename": {
+        "ru": "g1_p05_s44_k02_ru.mp3",
+        "en": "g1_p05_s44_k02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, ребята, все в сборе? Тогда как договаривались: по тридцать рубасов с носа.\n\nДеньги мне, барахло на борт.",
+        "en": "Right, is that everyone? Thirty rubas a head, same as we agreed.\n\nMoney in my hand, gear on the ship."
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s44_k02_ru.mp3",
+        "en": "captain_key/en/g1_p05_s44_k02_en.mp3"
+      }
+    },
+    "g1_p05_s45_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s45_t01_ru.mp3",
+      "text": "Ну вот теперь у нас настоящее путешествие. Команда есть, корабль есть… Ух, держись, принцесса, мы идём!",
+      "scene": 45,
+      "step": 260,
+      "filename": {
+        "ru": "g1_p05_s45_t01_ru.mp3",
+        "en": "g1_p05_s45_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот теперь у нас настоящее путешествие. Команда есть, корабль есть… Ух, держись, принцесса, мы идём!",
+        "en": "Now this is a proper adventure. Got a crew, got a ship… Hang on, Princess! We're coming!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s45_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s45_t01_en.mp3"
+      }
+    },
+    "g1_p05_s45_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s45_k01_ru.mp3",
+      "text": "Все на борт! Вещи вниз, сами наверх!\n\nКого укачает — туалет за бортом. Через борт только жопу не перевешивать, мне вас потом ловить!",
+      "scene": 45,
+      "step": 290,
+      "filename": {
+        "ru": "g1_p05_s45_k01_ru.mp3",
+        "en": "g1_p05_s45_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Все на борт! Вещи вниз, сами наверх!\n\nКого укачает — туалет за бортом. Через борт только жопу не перевешивать, мне вас потом ловить!",
+        "en": "All aboard! Bags below, bodies on deck!\n\nFeeling sick? Use the sea. Just keep your arse this side of the rail. Guess who has to fish you out!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s45_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s45_k01_en.mp3"
+      }
+    },
+    "g1_p05_s46_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s46_t01_ru.mp3",
+      "text": "Красота… Прощай, Драконий Насест. Старый Гривенсбург, встречай.",
+      "scene": 46,
+      "step": 390,
+      "filename": {
+        "ru": "g1_p05_s46_t01_ru.mp3",
+        "en": "g1_p05_s46_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Красота… Прощай, Драконий Насест. Старый Гривенсбург, встречай.",
+        "en": "Look at that… Goodbye, Dragon's Roost. Old Grivensburg, here we come."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s46_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s46_t01_en.mp3"
+      }
+    },
+    "g1_p05_s46_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s46_k01_ru.mp3",
+      "text": "Вот за что люблю море. Вышел из порта — и ни одна баба не знает, где тебя искать.\n\nХотя с той кальмарихой не сработало.",
+      "scene": 46,
+      "step": 420,
+      "filename": {
+        "ru": "g1_p05_s46_k01_ru.mp3",
+        "en": "g1_p05_s46_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вот за что люблю море. Вышел из порта — и ни одна баба не знает, где тебя искать.\n\nХотя с той кальмарихой не сработало.",
+        "en": "That’s what I love about the sea. Soon as you clear the harbour, not a woman alive knows where to find you.\n\nDidn’t work with that squid woman, mind."
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s46_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s46_k01_en.mp3"
+      }
+    },
+    "g1_p05_s47_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s47_t01_ru.mp3",
+      "text": "Вечером здесь было значительно приятнее.\n\nА кто-нибудь, пока на закат любовались, видел, где у нас шлюпка?",
+      "scene": 47,
+      "step": 540,
+      "filename": {
+        "ru": "g1_p05_s47_t01_ru.mp3",
+        "en": "g1_p05_s47_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вечером здесь было значительно приятнее.\n\nА кто-нибудь, пока на закат любовались, видел, где у нас шлюпка?",
+        "en": "It was a damn sight nicer out here at sunset.\n\nWhile we were all admiring the sunset, did anyone happen to spot a lifeboat?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s47_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s47_t01_en.mp3"
+      }
+    },
+    "g1_p05_s47_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s47_t02_ru.mp3",
+      "text": "Погодите. Это волна так ударила?",
+      "scene": 47,
+      "step": 610,
+      "filename": {
+        "ru": "g1_p05_s47_t02_ru.mp3",
+        "en": "g1_p05_s47_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Погодите. Это волна так ударила?",
+        "en": "Hang on. Was that a wave?"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s47_t02_ru.mp3",
+        "en": "spirit/en/g1_p05_s47_t02_en.mp3"
+      }
+    },
+    "g1_p05_s47_t03": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s47_t03_ru.mp3",
+      "text": "Какая нахрен волна! Капита-а-ан! Полундра! Или что у вас там орут?!",
+      "scene": 47,
+      "step": 670,
+      "filename": {
+        "ru": "g1_p05_s47_t03_ru.mp3",
+        "en": "g1_p05_s47_t03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Какая нахрен волна! Капита-а-ан! Полундра! Или что у вас там орут?!",
+        "en": "Like hell that was a wave! Captain! All hands on deck! Or whatever it is you yell!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s47_t03_ru.mp3",
+        "en": "spirit/en/g1_p05_s47_t03_en.mp3"
+      }
+    },
+    "g1_p05_s48_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s48_t01_ru.mp3",
+      "text": "Ни хрена себе!\n\nКей, скажи, что для тебя это обычный вечер в море.",
+      "scene": 48,
+      "step": 780,
+      "filename": {
+        "ru": "g1_p05_s48_t01_ru.mp3",
+        "en": "g1_p05_s48_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ни хрена себе!\n\nКей, скажи, что для тебя это обычный вечер в море.",
+        "en": "Holy shit!\n\nKey, please tell me this is a normal night at sea for you."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s48_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s48_t01_en.mp3"
+      }
+    },
+    "g1_p05_s48_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s48_k01_ru.mp3",
+      "text": "Самый обычный. Лишь бы только не последний.\n\nНе ссым, салаги! Всем отойти от бортов, а то утащит!",
+      "scene": 48,
+      "step": 820,
+      "filename": {
+        "ru": "g1_p05_s48_k01_ru.mp3",
+        "en": "g1_p05_s48_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Самый обычный. Лишь бы только не последний.\n\nНе ссым, салаги! Всем отойти от бортов, а то утащит!",
+        "en": "Oh, perfectly normal. Just hope it’s not my last.\n\nNo pissing yourselves, you lot! Get clear of the rails, before it drags you over!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s48_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s48_k01_en.mp3"
+      }
+    },
+    "g1_p05_s51_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s51_k01_ru.mp3",
+      "text": "Ребята! Мне нужно время на подготовку!\n\nЗаймитесь щупальцами! А дальше я сам!",
+      "scene": 51,
+      "step": 930,
+      "filename": {
+        "ru": "g1_p05_s51_k01_ru.mp3",
+        "en": "g1_p05_s51_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ребята! Мне нужно время на подготовку!\n\nЗаймитесь щупальцами! А дальше я сам!",
+        "en": "Crew! Buy me a little time!\n\nYou take the tentacles! I’ll handle the rest!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s51_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s51_k01_en.mp3"
+      }
+    },
+    "g1_p05_s49_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s49_k01_ru.mp3",
+      "text": "Сейчас она проснётся.",
+      "scene": 49,
+      "step": 1050,
+      "filename": {
+        "ru": "g1_p05_s49_k01_ru.mp3",
+        "en": "g1_p05_s49_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Сейчас она проснётся.",
+        "en": "She’s about to wake up."
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s49_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s49_k01_en.mp3"
+      }
+    },
+    "g1_p05_s49_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s49_t01_ru.mp3",
+      "text": "В смысле? «ОНА»?!",
+      "scene": 49,
+      "step": 1080,
+      "filename": {
+        "ru": "g1_p05_s49_t01_ru.mp3",
+        "en": "g1_p05_s49_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "В смысле? «ОНА»?!",
+        "en": "What do you mean? SHE?!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s49_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s49_t01_en.mp3"
+      }
+    },
+    "g1_p05_s49_k02": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s49_k02_ru.mp3",
+      "text": "Ну же, родная! Спаси дурака ещё разок!",
+      "scene": 49,
+      "step": 1130,
+      "filename": {
+        "ru": "g1_p05_s49_k02_ru.mp3",
+        "en": "g1_p05_s49_k02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну же, родная! Спаси дурака ещё разок!",
+        "en": "Come on, sweetheart! Save this old fool one more time!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s49_k02_ru.mp3",
+        "en": "captain_key/en/g1_p05_s49_k02_en.mp3"
+      }
+    },
+    "g1_p05_s50_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s50_t01_ru.mp3",
+      "text": "У корабля акулья пасть?\n\nЯ же говорил, что у мужика пунктик на эту тему. Я просто не понимал, насколько. Но как я рад, что это оказалось правдой.",
+      "scene": 50,
+      "step": 1230,
+      "filename": {
+        "ru": "g1_p05_s50_t01_ru.mp3",
+        "en": "g1_p05_s50_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "У корабля акулья пасть?\n\nЯ же говорил, что у мужика пунктик на эту тему. Я просто не понимал, насколько. Но как я рад, что это оказалось правдой.",
+        "en": "Is that a shark's mouth on the ship?\n\nTold you the man had a thing for sharks. Didn't know how much of a thing. Never been so glad to be right, though."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s50_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s50_t01_en.mp3"
+      }
+    },
+    "g1_p05_s50_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s50_k01_ru.mp3",
+      "text": "А ну, родная, покажи ему, где раки зимуют!\n\nОгонь!",
+      "scene": 50,
+      "step": 1300,
+      "filename": {
+        "ru": "g1_p05_s50_k01_ru.mp3",
+        "en": "g1_p05_s50_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А ну, родная, покажи ему, где раки зимуют!\n\nОгонь!",
+        "en": "Go on, sweetheart! Give him something to tell his grandkids!\n\nFire!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s50_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s50_k01_en.mp3"
+      },
+      "visual": {
+        "scene": 50.1,
+        "atWords": {
+          "ru": "Огонь",
+          "en": "Fire!"
+        },
+        "lastPhrase": true,
+        "share": {
+          "ru": 0.88,
+          "en": 0.9254
+        }
+      }
+    },
+    "g1_p05_s52_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s52_k01_ru.mp3",
+      "text": "Мать моя русалка… Это ещё что такое?!",
+      "scene": 52,
+      "step": 1550,
+      "filename": {
+        "ru": "g1_p05_s52_k01_ru.mp3",
+        "en": "g1_p05_s52_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Мать моя русалка… Это ещё что такое?!",
+        "en": "Mother of mermaids… What the hell is that?!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s52_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s52_k01_en.mp3"
+      }
+    },
+    "g1_p05_s52_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p05_s52_t01_ru.mp3",
+      "text": "Без понятия, куда ведёт эта дыра. Зато я примерно представляю, через какую мы выйдем, если он нас сожрёт. Я за первую!",
+      "scene": 52,
+      "step": 1580,
+      "filename": {
+        "ru": "g1_p05_s52_t01_ru.mp3",
+        "en": "g1_p05_s52_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Без понятия, куда ведёт эта дыра. Зато я примерно представляю, через какую мы выйдем, если он нас сожрёт. Я за первую!",
+        "en": "No idea where that hole goes. But if he swallows us, I know damn well which hole we're coming out of. I'll take the first one!"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p05_s52_t01_ru.mp3",
+        "en": "spirit/en/g1_p05_s52_t01_en.mp3"
+      }
+    },
+    "g1_p05_s52_k02": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s52_k02_ru.mp3",
+      "text": "Лево руля! Держитесь, ребята!\n\nДавай, родимая! Греби!",
+      "scene": 52,
+      "step": 1610,
+      "filename": {
+        "ru": "g1_p05_s52_k02_ru.mp3",
+        "en": "g1_p05_s52_k02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Лево руля! Держитесь, ребята!\n\nДавай, родимая! Греби!",
+        "en": "Hard to port! Hang on, crew!\n\nCome on, sweetheart! Swim!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s52_k02_ru.mp3",
+        "en": "captain_key/en/g1_p05_s52_k02_en.mp3"
+      }
+    },
+    "g1_p05_s53_k01": {
+      "speaker": "Капитан Кей",
+      "file": "captain_key/ru/g1_p05_s53_k01_ru.mp3",
+      "text": "Крейсер мне в бухту!",
+      "scene": 53,
+      "step": 1760,
+      "filename": {
+        "ru": "g1_p05_s53_k01_ru.mp3",
+        "en": "g1_p05_s53_k01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Крейсер мне в бухту!",
+        "en": "Ram a cruiser up my stern!"
+      },
+      "files": {
+        "ru": "captain_key/ru/g1_p05_s53_k01_ru.mp3",
+        "en": "captain_key/en/g1_p05_s53_k01_en.mp3"
+      }
+    },
+    "g1_hub_bank_a01": {
+      "speaker": "Маг Амед, банкир",
+      "file": "magamed/ru/g1_hub_bank_a01_ru.mp3",
+      "text": "Заходите, дорогие, заходите! Маг… Амед.\n\nДрузья зовут меня просто Мага.\n\nА должники — господин Магамед!",
+      "direction": "Любое открытие банка",
+      "filename": {
+        "ru": "g1_hub_bank_a01_ru.mp3",
+        "en": "g1_hub_bank_a01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Заходите, дорогие, заходите! Маг… Амед.\n\nДрузья зовут меня просто Мага.\n\nА должники — господин Магамед!",
+        "en": "Come in, my dears, come in! Mag… Amed.\n\nMy friends just call me Maga.\n\nIf you owe me money, it’s Mister Magamed!"
+      },
+      "files": {
+        "ru": "magamed/ru/g1_hub_bank_a01_ru.mp3",
+        "en": "magamed/en/g1_hub_bank_a01_en.mp3"
+      }
+    },
+    "g1_hub_bank_a02": {
+      "speaker": "Маг Амед, банкир",
+      "file": "magamed/ru/g1_hub_bank_a02_ru.mp3",
+      "text": "О-о, знакомый звон!\n\nА, и вы с ним! Ну проходите, оба!",
+      "direction": "Любое открытие банка",
+      "filename": {
+        "ru": "g1_hub_bank_a02_ru.mp3",
+        "en": "g1_hub_bank_a02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О-о, знакомый звон!\n\nА, и вы с ним! Ну проходите, оба!",
+        "en": "Oh, I’d know that jingle anywhere!\n\nAnd look who it brought along! Well, come on in, both of you!"
+      },
+      "files": {
+        "ru": "magamed/ru/g1_hub_bank_a02_ru.mp3",
+        "en": "magamed/en/g1_hub_bank_a02_en.mp3"
+      }
+    },
+    "g1_hub_bank_a03": {
+      "speaker": "Маг Амед, банкир",
+      "file": "magamed/ru/g1_hub_bank_a03_ru.mp3",
+      "text": "К Джулиусу собрались? Оставьте хоть часть денег у меня.\n\nВ смысле? Только посмотреть?\n\nЯ у него как-то спросил, который час.\n\nЧасы, кстати, хорошие.",
+      "direction": "Любое открытие банка",
+      "filename": {
+        "ru": "g1_hub_bank_a03_ru.mp3",
+        "en": "g1_hub_bank_a03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "К Джулиусу собрались? Оставьте хоть часть денег у меня.\n\nВ смысле? Только посмотреть?\n\nЯ у него как-то спросил, который час.\n\nЧасы, кстати, хорошие.",
+        "en": "Off to see Julius? Leave a little of your money with me, at least.\n\nWhat do you mean? Just browsing?\n\nI asked him for the time once.\n\nLovely watch, by the way."
+      },
+      "files": {
+        "ru": "magamed/ru/g1_hub_bank_a03_ru.mp3",
+        "en": "magamed/en/g1_hub_bank_a03_en.mp3"
+      }
+    },
+    "g1_hub_bank_a04": {
+      "speaker": "Маг Амед, банкир",
+      "file": "magamed/ru/g1_hub_bank_a04_ru.mp3",
+      "text": "Ну что, дорогие, снять хотите или… положить?\n\nПоложить!\n\nОй. Это я за вас ответил. Извините.",
+      "direction": "Любое открытие банка",
+      "filename": {
+        "ru": "g1_hub_bank_a04_ru.mp3",
+        "en": "g1_hub_bank_a04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, дорогие, снять хотите или… положить?\n\nПоложить!\n\nОй. Это я за вас ответил. Извините.",
+        "en": "Now then, my dears. Taking money out, or… putting some in?\n\nPutting some in!\n\nOh. That was me answering for you. Sorry."
+      },
+      "files": {
+        "ru": "magamed/ru/g1_hub_bank_a04_ru.mp3",
+        "en": "magamed/en/g1_hub_bank_a04_en.mp3"
+      }
+    },
+    "g1_hub_shop_j01": {
+      "speaker": "Джулиус, кот-купец",
+      "file": "julian/ru/g1_hub_shop_j01_ru.mp3",
+      "text": "Мур-р, какие котятки! За зельем?\n\nИли просто пришли на красоту посмотреть?",
+      "direction": "Повторный вход в лавку после знакомства",
+      "filename": {
+        "ru": "g1_hub_shop_j01_ru.mp3",
+        "en": "g1_hub_shop_j01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Мур-р, какие котятки! За зельем?\n\nИли просто пришли на красоту посмотреть?",
+        "en": "Mrrr, look at you, kittens! Here for a potion?\n\nOr did you just come to admire the view?"
+      },
+      "files": {
+        "ru": "julian/ru/g1_hub_shop_j01_ru.mp3",
+        "en": "julian/en/g1_hub_shop_j01_en.mp3"
+      }
+    },
+    "g1_hub_shop_j02": {
+      "speaker": "Джулиус, кот-купец",
+      "file": "julian/ru/g1_hub_shop_j02_ru.mp3",
+      "text": "Примеряй, котёнок.\n\nТолько кровь с рук сначала вытри.",
+      "direction": "Повторный вход в лавку после знакомства",
+      "filename": {
+        "ru": "g1_hub_shop_j02_ru.mp3",
+        "en": "g1_hub_shop_j02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Примеряй, котёнок.\n\nТолько кровь с рук сначала вытри.",
+        "en": "Try it on, kitten.\n\nJust wipe the blood off your hands first."
+      },
+      "files": {
+        "ru": "julian/ru/g1_hub_shop_j02_ru.mp3",
+        "en": "julian/en/g1_hub_shop_j02_en.mp3"
+      }
+    },
+    "g1_hub_shop_j03": {
+      "speaker": "Джулиус, кот-купец",
+      "file": "julian/ru/g1_hub_shop_j03_ru.mp3",
+      "text": "Котятки, у кого лапки дрожат — зелье ищем глазами. Я сам подам.",
+      "direction": "Повторный вход в лавку после знакомства",
+      "filename": {
+        "ru": "g1_hub_shop_j03_ru.mp3",
+        "en": "g1_hub_shop_j03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Котятки, у кого лапки дрожат — зелье ищем глазами. Я сам подам.",
+        "en": "Kittens, if your paws are shaking, just point to the potion. I'll fetch it."
+      },
+      "files": {
+        "ru": "julian/ru/g1_hub_shop_j03_ru.mp3",
+        "en": "julian/en/g1_hub_shop_j03_en.mp3"
+      }
+    },
+    "g1_combat_spook_s01": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "summon",
+      "filename": {
+        "ru": "g1_combat_spook_s01_ru.mp3",
+        "en": "g1_combat_spook_s01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Только свистни — он появится!",
+        "en": "Just whistle — and there he is!"
+      },
+      "text": "Только свистни — он появится!",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s01_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s01_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s01_ru.mp3"
+    },
+    "g1_combat_spook_s02": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "summon",
+      "filename": {
+        "ru": "g1_combat_spook_s02_ru.mp3",
+        "en": "g1_combat_spook_s02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Йо-хеллоу!",
+        "en": "Yo-hello!"
+      },
+      "text": "Йо-хеллоу!",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s02_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s02_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s02_ru.mp3"
+    },
+    "g1_combat_spook_s03": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "summon",
+      "filename": {
+        "ru": "g1_combat_spook_s03_ru.mp3",
+        "en": "g1_combat_spook_s03_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Это Мистер Спук!",
+        "en": "It’s Mister Spook!"
+      },
+      "text": "Это Мистер Спук!",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s03_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s03_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s03_ru.mp3"
+    },
+    "g1_combat_spook_s04": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "zero_hp",
+      "filename": {
+        "ru": "g1_combat_spook_s04_ru.mp3",
+        "en": "g1_combat_spook_s04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ребята, катка сильно потная для меня. Удачи вам! Я пошёл зализывать раны.",
+        "en": "Guys, this fight’s a little too sweaty for me. Good luck! I’m off to lick my wounds."
+      },
+      "text": "Ребята, катка сильно потная для меня. Удачи вам! Я пошёл зализывать раны.",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s04_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s04_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s04_ru.mp3"
+    },
+    "g1_combat_spook_s05": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "zero_hp",
+      "filename": {
+        "ru": "g1_combat_spook_s05_ru.mp3",
+        "en": "g1_combat_spook_s05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Всё, я сдулся. Дальше сами!",
+        "en": "Okay, I’m spent. You’ve got it from here!"
+      },
+      "text": "Всё, я сдулся. Дальше сами!",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s05_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s05_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s05_ru.mp3"
+    },
+    "g1_combat_spook_s06": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "battle_end",
+      "filename": {
+        "ru": "g1_combat_spook_s06_ru.mp3",
+        "en": "g1_combat_spook_s06_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну вот и всё, ребятки.",
+        "en": "Well, that’s that, gang."
+      },
+      "text": "Ну вот и всё, ребятки.",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s06_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s06_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s06_ru.mp3"
+    },
+    "g1_combat_spook_s07": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "battle_end",
+      "filename": {
+        "ru": "g1_combat_spook_s07_ru.mp3",
+        "en": "g1_combat_spook_s07_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Спасибо за катку!",
+        "en": "Thanks for the run!"
+      },
+      "text": "Спасибо за катку!",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s07_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s07_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s07_ru.mp3"
+    },
+    "g1_combat_spook_s08": {
+      "speaker": "Мистер Спук",
+      "combatEvent": "battle_end",
+      "filename": {
+        "ru": "g1_combat_spook_s08_ru.mp3",
+        "en": "g1_combat_spook_s08_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Вы зовите, если чё.",
+        "en": "Gimme a shout if you need me."
+      },
+      "text": "Вы зовите, если чё.",
+      "files": {
+        "ru": "spook/ru/g1_combat_spook_s08_ru.mp3",
+        "en": "spook/en/g1_combat_spook_s08_en.mp3"
+      },
+      "file": "spook/ru/g1_combat_spook_s08_ru.mp3"
+    },
+    "g1_p03_s19x_t01": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s19x_t01_ru.mp3",
+      "text": "Ну что, я бы на вашем месте снял комнату в «Яйцах дракона». Выспитесь да и раны затянутся.\n\nЕсли кто заболел — лучше сразу в храм. Если помер — туда же. Только тушку сами отнесите.",
+      "scene": 58,
+      "step": 120,
+      "filename": {
+        "ru": "g1_p03_s19x_t01_ru.mp3",
+        "en": "g1_p03_s19x_t01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, я бы на вашем месте снял комнату в «Яйцах дракона». Выспитесь да и раны затянутся.\n\nЕсли кто заболел — лучше сразу в храм. Если помер — туда же. Только тушку сами отнесите.",
+        "en": "Well, if I were you, I’d get a room at the Dragon’s Eggs. Get some sleep and let those wounds heal up.\n\nAnyone sick? Best head straight to the temple. Anyone dead? Same place. You’ll have to lug the carcass there yourselves."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s19x_t01_ru.mp3",
+        "en": "spirit/en/g1_p03_s19x_t01_en.mp3"
+      },
+      "when": "partyNoPriest"
+    },
+    "g1_p03_s19x_t02": {
+      "speaker": "Рассказчик",
+      "file": "spirit/ru/g1_p03_s19x_t02_ru.mp3",
+      "text": "Ну что, я бы на вашем месте снял комнату в «Яйцах дракона». Выспитесь и раны затянутся.\n\nА жрецу по дороге стоит заглянуть в храм восполнить веру. Я после такой канализации тоже кое в чём засомневался.\n\nИ если кто заболел — берите с собой, там вылечат. Тушки павших тоже берите. Воскресят.",
+      "scene": 58,
+      "step": 120,
+      "filename": {
+        "ru": "g1_p03_s19x_t02_ru.mp3",
+        "en": "g1_p03_s19x_t02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Ну что, я бы на вашем месте снял комнату в «Яйцах дракона». Выспитесь и раны затянутся.\n\nА жрецу по дороге стоит заглянуть в храм восполнить веру. Я после такой канализации тоже кое в чём засомневался.\n\nИ если кто заболел — берите с собой, там вылечат. Тушки павших тоже берите. Воскресят.",
+        "en": "Well, if I were you, I’d get a room at the Dragon’s Eggs. Get some sleep and let those wounds heal up.\n\nYour priest might want to stop by the temple on the way and get a little faith back. After that sewer, I’ve got a few doubts myself.\n\nAnd if anyone’s sick, take them along. The priests can cure them. Bring the carcasses, too. They’ll raise those."
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p03_s19x_t02_ru.mp3",
+        "en": "spirit/en/g1_p03_s19x_t02_en.mp3"
+      },
+      "when": "partyPriest"
+    },
+    "g1_p02_s12_g04": {
+      "speaker": "Стражник",
+      "file": "soldier/ru/g1_p02_s12_g04_ru.mp3",
+      "text": "Стаю ищете? За окраиной держитесь лесной тропы.\n\nИ по одному туда не суйтесь.\n\nРазберётесь с волками — возвращайтесь сюда. По двадцать пять рубасов каждому.\n\nЕсли вернётесь.",
+      "scene": 12,
+      "step": 1480,
+      "filename": {
+        "ru": "g1_p02_s12_g04_ru.mp3",
+        "en": "g1_p02_s12_g04_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Стаю ищете? За окраиной держитесь лесной тропы.\n\nИ по одному туда не суйтесь.\n\nРазберётесь с волками — возвращайтесь сюда. По двадцать пять рубасов каждому.\n\nЕсли вернётесь.",
+        "en": "After the pack, are you? Take the forest trail out of town. Stay on it.\n\nAnd don’t go in there one at a time.\n\nOnce you’ve dealt with the wolves, come back here. Twenty-five rubas each.\n\nIf you make it back."
+      },
+      "files": {
+        "ru": "soldier/ru/g1_p02_s12_g04_ru.mp3",
+        "en": "soldier/en/g1_p02_s12_g04_en.mp3"
+      }
+    },
+    "g1_p02_s11_t02": {
+      "speaker": "Рассказчик",
+      "scene": 11,
+      "text": "Так, по поводу крыс давайте у стражи спросим, где спуск.",
+      "subtitles": {
+        "ru": "Так, по поводу крыс давайте у стражи спросим, где спуск.",
+        "en": "Right, about those rats. Let's ask the guard how we get down there."
+      },
+      "filename": {
+        "ru": "g1_p02_s11_t02_ru.mp3",
+        "en": "g1_p02_s11_t02_en.mp3"
+      },
+      "files": {
+        "ru": "spirit/ru/g1_p02_s11_t02_ru.mp3",
+        "en": "spirit/en/g1_p02_s11_t02_en.mp3"
+      },
+      "file": "spirit/ru/g1_p02_s11_t02_ru.mp3",
+      "step": 920
+    }
+  },
+  "skipSteps": [
+    [
+      1,
+      131
+    ],
+    [
+      1,
+      134
+    ],
+    [
+      12,
+      1050
+    ],
+    [
+      22,
+      1360
+    ],
+    [
+      50,
+      1301
+    ]
+  ],
+  "greetings": {
+    "bank": {
+      "scene": "hub_bank",
+      "on": "location.open",
+      "location": "bank",
+      "scope": "campaign_save",
+      "pool": [
+        "g1_hub_bank_a01",
+        "g1_hub_bank_a02",
+        "g1_hub_bank_a03",
+        "g1_hub_bank_a04"
+      ],
+      "strategy": "random_unplayed",
+      "noImmediateRepeat": true,
+      "oneClipPerVisit": true,
+      "persistAcrossReload": true,
+      "firstVisitClip": "g1_hub_bank_a01",
+      "consumeFirstClipFromBag": true,
+      "refill": false,
+      "maxPlaysPerClip": 1,
+      "onExhausted": "silent",
+      "sharedAcrossLanguages": true,
+      "historyKey": "playedGreetingIds.bank"
+    },
+    "shop": {
+      "scene": "hub_shop",
+      "on": "location.open",
+      "location": "shop",
+      "scope": "campaign_save",
+      "pool": [
+        "g1_hub_shop_j01",
+        "g1_hub_shop_j02",
+        "g1_hub_shop_j03"
+      ],
+      "strategy": "random_unplayed",
+      "noImmediateRepeat": true,
+      "oneClipPerVisit": true,
+      "persistAcrossReload": true,
+      "firstVisitClip": "g1_p02_s11_j01",
+      "firstVisitHandledBy": "11",
+      "firstVisitSkipsPool": true,
+      "refill": false,
+      "maxPlaysPerClip": 1,
+      "onExhausted": "silent",
+      "sharedAcrossLanguages": true,
+      "historyKey": "playedGreetingIds.shop"
+    }
+  },
+  "revision": 34,
+  "languages": [
+    "ru",
+    "en"
+  ],
+  "spookCombat": {
+    "speaker": "S",
+    "selection": "random_per_event",
+    "avoidImmediateRepeat": true,
+    "oneClipPerEvent": true,
+    "sharedSelectionAcrossLanguages": true,
+    "skipOnReplayOrRestore": true,
+    "groups": {
+      "summon": {
+        "label": "При призыве",
+        "pool": [
+          "g1_combat_spook_s01",
+          "g1_combat_spook_s02",
+          "g1_combat_spook_s03"
+        ]
+      },
+      "zero_hp": {
+        "label": "Когда у Спука заканчиваются HP",
+        "pool": [
+          "g1_combat_spook_s04",
+          "g1_combat_spook_s05"
+        ]
+      },
+      "battle_end": {
+        "label": "Когда бой закончен и Спук уходит",
+        "pool": [
+          "g1_combat_spook_s06",
+          "g1_combat_spook_s07",
+          "g1_combat_spook_s08"
+        ]
+      }
+    },
+    "rules": [
+      "Призыв — только при фактическом появлении спутника в бою. Получение реликвии в сцене 29 само по себе не призыв.",
+      "Ноль HP — один раз при переходе призванного Спука с HP > 0 на HP ≤ 0. Если Спук выбыл, в конце боя прощание не играть.",
+      "Окончание боя — только если Спук ещё на поле и действительно уходит. Без призыва в этом бою все три события молчат."
+    ]
+  },
+  "refreshAudio": [
+    "g1_p02_s12_t01",
+    "g1_p02_s12_g04",
+    "g1_p03_s19x_t01",
+    "g1_p03_s19x_t02"
+  ],
+  "unreleasedVoiceFolders": [
+    "spirit/en"
+  ]
+}
