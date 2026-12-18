@@ -45,7 +45,7 @@
  // may have an opaque origin, so only that parent window receives '*' replies.
  function embeddingOrigin(){
   const actual=location.ancestorOrigins?.[0];
-  if(actual)return actual;
+  if(actual)return /^(?:file|content):/.test(actual)?'null':actual;
   try{return new URL(document.referrer).origin;}catch{return 'null';}
  }
  const origin=embeddingOrigin();

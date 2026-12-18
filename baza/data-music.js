@@ -15,6 +15,128 @@
 // обязаны кодироваться, иначе файл не найдётся. Этим занимается soundUrl().
 // ═══════════════════════════════════════════════════════════
 
+    // HF41 · Optional spectral ducking from Music Player v10.
+    window.GBAdaptive = (function () {
+    'use strict';
+    const step=(v,min,max)=>typeof v==='number' && Number.isFinite(v) ? Math.max(min,Math.min(max,Math.round(v))) : -3;
+    function options(st){
+      return {enabled:st?.enabled===true, cap:-step(-(st?.cap??3),-6,-1), threshold:step(st?.threshold,-8,2),release:st?.release==='fast'?'fast':'slow'};
+    }
+    function createAdaptiveMusic(ctx, input, voice, output, silence){
+ const centers=[100,220,480,1050,2300,5100,11000];
+ const clip=(x,a,b)=>Math.min(b,Math.max(a,x)), ramp=(x,a,b)=>clip((x-a)/(b-a),0,1);
+ const attack=.022, fast=.10, slow=.47;
+ let enabled=false,cap=3,threshold=-3,release=slow,timer;
+ let cuts=centers.map(()=>0);
+ const eq=centers.map(hz=>{const n=ctx.createBiquadFilter();n.type='peaking';n.frequency.value=Math.min(hz,ctx.sampleRate*.45);n.Q.value=1.22;n.gain.value=0;return n});
+ let previous=input;for(const n of eq){previous.connect(n);previous=n}previous.connect(output);
+ function stereoAnalysers(src,size){
+   const split=ctx.createChannelSplitter(2);src.connect(split);
+   return [0,1].map(i=>{const a=ctx.createAnalyser();a.fftSize=size;split.connect(a,i);a.connect(silence);return a});
+ }
+ function measure(src,hz){
+   if(hz){const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=Math.min(hz,ctx.sampleRate*.45);filter.Q.value=1.22;src.connect(filter);src=filter}
+   // A ChannelSplitter fills a missing channel with zeros, rather than duplicating mono.
+   // The explicit stereo adapter makes mono and dual-mono equal at the detector.
+   const stereo=ctx.createGain();stereo.channelCount=2;stereo.channelCountMode='explicit';stereo.channelInterpretation='speakers';src.connect(stereo);
+   return stereoAnalysers(stereo,2048).map(a=>[a,new Float32Array(a.fftSize)]);
+ }
+ const vFull=measure(voice),vd=centers.map(hz=>measure(voice,hz)),md=centers.map(hz=>measure(input,hz));
+ const meter=ctx.createGain();meter.channelCount=2;meter.channelCountMode="explicit";meter.channelInterpretation="speakers";input.connect(meter);
+ const spectrum=stereoAnalysers(meter,4096);spectrum.forEach(a=>a.smoothingTimeConstant=.69);
+ const freq=spectrum.map(a=>new Float32Array(a.frequencyBinCount));
+ function level(pairs){
+   let sum=0,n=0;for(const [a,x] of pairs){a.getFloatTimeDomainData(x);for(const y of x)sum+=y*y;n+=x.length}
+   return 10*Math.log10(sum/n+1e-13)
+ }
+ function targetGains(v,m,total,threshold,cap){
+   const gate=ramp(total,-57,-43),floor=Math.max(-64,total-35);
+   const raw=v.map((x,i)=>cap*gate*ramp(x,floor,floor+14)*ramp(m[i]-x-threshold,0,10));
+   const sum=raw.reduce((a,b)=>a+b,0),mult=sum>cap*1.65?cap*1.65/sum:1;
+   return raw.map(x=>-x*mult);
+ }
+ function set(i,db,tau=undefined){
+   const p=eq[i].gain,now=ctx.currentTime,old=cuts[i];
+   if(tau===undefined&&Math.abs(old-db)<.05 && (db!==0||old===0))return;
+   if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(now);else p.cancelScheduledValues(now);
+   p.setTargetAtTime(db,now,tau??(db<old?attack:release));cuts[i]=db;
+ }
+ function tick(){
+   if(!enabled)return;
+   const total=level(vFull);
+   const aim=total< -57?centers.map(()=>0):targetGains(vd.map(level),md.map(level),total,threshold,cap);
+   aim.forEach((v,i)=>set(i,v));
+ }
+ function response(hzs,dbs,amp,phase){
+   dbs.fill(0);for(const n of eq){n.getFrequencyResponse(hzs,amp,phase);for(let i=0;i<hzs.length;i++)dbs[i]+=20*Math.log10(Math.max(1e-8,amp[i]||1e-8))}
+ }
+ function readSpectrum(hzs,dbs){
+   spectrum.forEach((a,i)=>a.getFloatFrequencyData(freq[i]));const unit=spectrum[0].fftSize/ctx.sampleRate;
+   for(let i=0;i<hzs.length;i++){
+     const b=hzs[i]*unit,l=Math.floor(b),z=b-l,ri=Math.min(l+1,freq[0].length-1),li=Math.min(l,freq[0].length-1);let p=0;
+     for(const arr of freq)p+=(1-z)*10**(Math.max(-110,arr[li])/10)+z*10**(Math.max(-110,arr[ri])/10);
+     dbs[i]=10*Math.log10(p*.5+1e-11);
+   }
+ }
+ let active=false;
+ function start(){active=true;if(enabled&&timer==null)timer=setInterval(tick,24)}
+ function stop(){active=false;clearInterval(timer);timer=null;cuts.forEach((_,i)=>set(i,0,.025))}
+ return {eq, targetGains, readSpectrum,response,maxFrequency:Math.min(18000,ctx.sampleRate*.45),start,stop,
+  configure(values){
+   const was=enabled,newRelease=values.release==='fast'?fast:slow,oldRelease=release;
+   enabled=!!values.enabled;threshold=clip(+values.threshold,-8,2);cap=clip(+values.cap,1,6);release=newRelease;
+   if(was&&!enabled)cuts.forEach((_,i)=>set(i,0,.035));
+   if(enabled&&oldRelease!==release)cuts.forEach((v,i)=>set(i,v,v<eq[i].gain.value?attack:release));
+   if(!enabled){clearInterval(timer);timer=null}else if(active){start();tick()}
+  }
+ };
+}
+
+    // Don't construct the detector bank for listeners who leave it off.
+    function insert(ctx, input, voice, output, silence) {
+      const bypass=ctx.createGain();
+      input.connect(bypass).connect(output);
+      let settings=options(), active=false, processor=null, unavailable=false;
+      function init() {
+        if(processor||unavailable)return processor;
+        const send=ctx.createGain();send.gain.value=0;
+        try{
+          const fx=createAdaptiveMusic(ctx,input,voice,send,silence);
+          fx.configure(settings);
+          if(active)fx.start();
+          send.connect(output);
+          bypass.gain.value=0;send.gain.value=1;
+          processor=fx;
+        }catch(e){
+          unavailable=true;bypass.gain.value=1;send.gain.value=0;
+          console.warn('GB adaptive mixer unavailable',e);
+        }
+        return processor;
+      }
+      let hz,cut,power,amps,phases;
+      return {
+        configure(value){
+          settings=options(value);
+          if(processor)processor.configure(settings);
+          else if(settings.enabled)init();
+        },
+        start(){active=true;processor?.start()},
+        stop(){active=false;processor?.stop()},
+        spectrum(){
+          const fx=init();if(!fx)return null;
+          if(!hz){
+            hz=Float32Array.from({length:128},(_,i)=>50*Math.pow(fx.maxFrequency/50,i/127));
+            [cut,power,amps,phases]=Array.from({length:4},()=>new Float32Array(128));
+          }
+          fx.response(hz,cut,amps,phases);
+          fx.readSpectrum(hz,power);
+          return {max:fx.maxFrequency,cut,power};
+        }
+      };
+    }
+    return {options,insert};
+    })();
+
     window.musicDB = {
         base: 'sounds/',
 
@@ -409,7 +531,7 @@
         var R = {kind:null,list:[],idx:-1,playing:false,commandId:'',sceneKey:'',
             volume:opts.volume == null ? 0.6 : opts.volume,position:0,startedAt:now(),overlay:null};
         var commandNo=0,timer=null,clockVersion=0,lastOverlayTrack='';
-        var speechEnabled=true,speechDepth=7,durations=new Map(),measurements=new Map();
+        var adaptive=window.GBAdaptive.options(),speechEnabled=true,speechDepth=7,durations=new Map(),measurements=new Map();
         function durationOf(track,cb){
             if(durations.has(track)){cb(durations.get(track));return;}
             if(measurements.has(track)){measurements.get(track).push(cb);return;}
@@ -444,7 +566,7 @@
         }
         function publish(resetClock){
             send({track:R.list[R.idx]||'',kind:R.kind||'peace',playing:!!R.playing,
-                volume:R.volume,speechEnabled:speechEnabled,speechDepth:speechDepth,commandId:R.commandId,sceneKey:R.sceneKey,position:R.position,startedAt:R.startedAt,
+                volume:R.volume,speechEnabled:speechEnabled,speechDepth:speechDepth,adaptive:{...adaptive},commandId:R.commandId,sceneKey:R.sceneKey,position:R.position,startedAt:R.startedAt,
                 overlay:R.overlay?Object.assign({},R.overlay,{track:R.overlay.list[R.overlay.idx]}):false,at:now()});
             if(resetClock!==false)rearm();
         }
@@ -499,7 +621,8 @@
         };
         R.setSpeech=function(enabled){speechEnabled=!!enabled;publish(false);};
         R.setSpeechDepth=function(value){if(Number.isFinite(Number(value))){speechDepth=Math.min(15,Math.max(3,Number(value)));publish(false);}};
-        R.restoreSpeech=function(st){speechEnabled=st?.speechEnabled!==false;speechDepth=Math.min(15,Math.max(3,Number(st?.speechDepth)||7));};
+        R.setAdaptive=function(value){adaptive=window.GBAdaptive.options({...adaptive,...value});publish(false);};
+        R.restoreSpeech=function(st){adaptive=window.GBAdaptive.options(st?.adaptive);speechEnabled=st?.speechEnabled!==false;speechDepth=Math.min(15,Math.max(3,Number(st?.speechDepth)||7));};
         R.next=function(){var c=R.overlay||R;if(!c.list.length)return;command();c.idx=(c.idx+1)%c.list.length;resetTrack();R.playing=true;publish();};
         R.prev=function(){var c=R.overlay||R;if(!c.list.length)return;command();c.idx=(c.idx-1+c.list.length)%c.list.length;resetTrack();R.playing=true;publish();};
         R.shuffle=function(){var c=R.overlay||R;if(c.list.length<2)return;command();c.idx=(c.idx+1+Math.floor((opts.rng||Math.random)()*(c.list.length-1)))%c.list.length;resetTrack();R.playing=true;publish();};
@@ -545,7 +668,7 @@
         };
         R.stopClock=function(){clockVersion++;if(timer){clearTimeout(timer);timer=null;}};
         R.state=function(){var c=R.overlay||R,track=c.list[c.idx]||'',duration=durations.get(track)||0;return {title:titleOf(track),position:Math.min(duration||Infinity,offset(c,R.playing)),duration:duration,
-            seekable:duration>0&&!R.overlay?.performance,speechEnabled:speechEnabled,speechDepth:speechDepth,kind:R.overlay?'inspiring':R.kind,playing:R.playing,volume:R.volume,track:c.list[c.idx]||'',count:c.list.length,overlay:!!R.overlay};};
+            seekable:duration>0&&!R.overlay?.performance,speechEnabled:speechEnabled,speechDepth:speechDepth,adaptive:{...adaptive},kind:R.overlay?'inspiring':R.kind,playing:R.playing,volume:R.volume,track:c.list[c.idx]||'',count:c.list.length,overlay:!!R.overlay};};
         return R;
     };
 

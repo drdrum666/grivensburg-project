@@ -55,6 +55,7 @@ function loadTexture(key,path,direct=false){
  const urls=[url];
  const backup=url.replace('https://drdrum666.github.io/grivensburg-project/','https://raw.githubusercontent.com/drdrum666/grivensburg-project/main/');
  if(backup!==url)urls.push(backup);
+ for(const src of [...urls]){const old=global.gbOldArt?.(src);if(old&&!urls.includes(old))urls.push(old)}
  const pending=new Promise(resolve=>{
   let index=0,timer,settled=false;
   const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);im.onload=im.onerror=null;

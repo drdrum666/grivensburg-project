@@ -34,7 +34,7 @@
             drow: {
                 warrior_female: 2, warrior_male: 2,
                 mage_female: 2,
-                priest_female: 2
+                priest_female: 2, bard_male: 2
             },
             /* Сверено со списком файлов в репозитории, а не на глаз. */
             orc: {
@@ -96,6 +96,14 @@
     };
 
     /* Путь к портрету. Вернёт '' — значит картинки нет, показывать нечего. */
+    window.gbPortraitNumber = function (race,cls,gender,n) {
+        if(race==='drow'){
+            if(cls==='priest' && gender==='female' && n===2)return 4;
+            if(cls==='priest' && gender==='male')return 2;
+            if(cls==='mage' && gender==='male')return 3;
+        }
+        return n;
+    };
     window.heroArt = function (p) {
         p = p || {};
         var db = window.heroesDB;
@@ -117,9 +125,9 @@
            добавьте её в `has` ниже, и откат перестанет срабатывать. */
         if (db.has.indexOf(where) < 0) where = 'client';
 
-        if(where==='client' && cls==='priest' && gender==='female' && race==='drow' && n===2)n=4;
-        return (window.GITHUB_URL || '') + db.base + where + '/' + race + '/'
-             + cls + '_' + gender + '_' + race + '_base_' + n + '.png';
+        if(where==='client')n=window.gbPortraitNumber(race,cls,gender,n);
+        var path=db.base+where+'/'+race+'/'+cls+'_'+gender+'_'+race+'_base_'+n+(race==='drow'&&where==='client'?'.webp':'.png');
+        return (window.GITHUB_URL||'')+(window.gbArtPath?window.gbArtPath(path):path);
     };
 
     /* Все варианты героя — для выбора при создании персонажа. */

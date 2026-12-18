@@ -1874,7 +1874,7 @@
       "text": "Ой, да это же челопёс!",
       "scene": 28,
       "step": 4780,
-      "direction": "Вернули мячик",
+      "direction": "Спук открыл лицо, когда герои вернулись с мячиком. До обмена, один раз.",
       "filename": {
         "ru": "g1_p03_s28_t01_ru.mp3",
         "en": "g1_p03_s28_t01_en.mp3"
@@ -3615,6 +3615,127 @@
         "ru": "magamed/ru/g1_hub_bank_a05_ru.mp3",
         "en": "magamed/en/g1_hub_bank_a05_en.mp3"
       }
+    },
+    "g1_p02_s10_t06": {
+      "speaker": "Дух Удачи",
+      "file": "spirit/ru/g1_p02_s10_t06_ru.mp3",
+      "text": "А! И факел хоть один возьмите!\n\nВсё. Теперь ТОЧНО молчу.",
+      "files": {
+        "ru": "spirit/ru/g1_p02_s10_t06_ru.mp3",
+        "en": "spirit/en/g1_p02_s10_t06_en.mp3"
+      },
+      "filename": {
+        "ru": "g1_p02_s10_t06_ru.mp3",
+        "en": "g1_p02_s10_t06_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А! И факел хоть один возьмите!\n\nВсё. Теперь ТОЧНО молчу.",
+        "en": "Oh! And grab at least one torch!\n\nRight. I'll shut up now. For REAL this time."
+      },
+      "direction": "Сразу после T05 «Молчу, молчу», до выбора задания. Пропустить, если у кого-то в сумке или экипировке уже есть факел. Только один раз за кампанию.",
+      "scene": 10,
+      "step": 360
+    },
+    "g1_p03_s21_t05": {
+      "speaker": "Дух Удачи",
+      "file": "spirit/ru/g1_p03_s21_t05_ru.mp3",
+      "text": "А ну-ка, подними факел повыше…\n\nО-о-о, ребят, гляньте! Светлячки!\n\nА чего они все по два?..",
+      "files": {
+        "ru": "spirit/ru/g1_p03_s21_t05_ru.mp3",
+        "en": "spirit/en/g1_p03_s21_t05_en.mp3"
+      },
+      "filename": {
+        "ru": "g1_p03_s21_t05_ru.mp3",
+        "en": "g1_p03_s21_t05_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А ну-ка, подними факел повыше…\n\nО-о-о, ребят, гляньте! Светлячки!\n\nА чего они все по два?..",
+        "en": "Hold that torch up a bit…\n\nOh, look at that! Fireflies!\n\nHow come they’re all in pairs?"
+      },
+      "direction": "Первый подход, у одного из героев факел в руке. Три секунды шагов после 21/T03. Только T05, без T06.",
+      "scene": 21,
+      "step": 1080,
+      "when": "forestTorchLit"
+    },
+    "g1_p03_s21_t06": {
+      "speaker": "Дух Удачи",
+      "file": "spirit/ru/g1_p03_s21_t06_ru.mp3",
+      "text": "Блин… Темно, как у тёмного эльфа в заднице.\n\nНу я ж вам говорил — купите факел!\n\nВы чё, всей толпой два рубасика зажопили, что ли?",
+      "files": {
+        "ru": "spirit/ru/g1_p03_s21_t06_ru.mp3",
+        "en": "spirit/en/g1_p03_s21_t06_en.mp3"
+      },
+      "filename": {
+        "ru": "g1_p03_s21_t06_ru.mp3",
+        "en": "g1_p03_s21_t06_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Блин… Темно, как у тёмного эльфа в заднице.\n\nНу я ж вам говорил — купите факел!\n\nВы чё, всей толпой два рубасика зажопили, что ли?",
+        "en": "Bloody hell… It’s as dark as the inside of a dark elf’s arse.\n\nI told you to buy a torch!\n\nNot one of you tight-arses could part with two lousy coins?"
+      },
+      "direction": "Первый подход, никто не несёт зажжённый факел. Только T06, без T05.",
+      "scene": 21,
+      "step": 1080,
+      "when": "forestTorchDark",
+      "shortEnd": {
+        "ru": 4.76
+      }
+    },
+    "g1_p03_s23_t06": {
+      "speaker": "Дух Удачи",
+      "file": "spirit/ru/g1_p03_s23_t06_ru.mp3",
+      "text": "А-а-а… Так вот что мы должны были найти.\n\nВместо той, в колодце.",
+      "files": {
+        "ru": "spirit/ru/g1_p03_s23_t06_ru.mp3",
+        "en": "spirit/en/g1_p03_s23_t06_en.mp3"
+      },
+      "filename": {
+        "ru": "g1_p03_s23_t06_ru.mp3",
+        "en": "g1_p03_s23_t06_en.mp3"
+      },
+      "subtitles": {
+        "ru": "А-а-а… Так вот что мы должны были найти.\n\nВместо той, в колодце.",
+        "en": "Ohhh… So THIS is what we were supposed to find.\n\nInstead of the woman in the well."
+      },
+      "direction": "Жену уже нашли в колодце и дело закрыли арестом или взяткой до первого осмотра скелета. После 23/M01 вместо M02 и T03 либо T04. Дальше обсуждение и вой.",
+      "scene": 23,
+      "step": 1800
+    },
+    "g1_hub_tavern_o02": {
+      "speaker": "Трактирщик-орк",
+      "file": "barman/ru/g1_hub_tavern_o02_ru.mp3",
+      "text": "О-о-о! С возвращением!\n\nА ну-ка… Сколько за дверь вышло, столько и зашло!\n\nИ заметьте — ЗАШЛО!\n\nНу что, не пора ли отмыться да отдохнуть?\n\n«Яйца дракона» к вашим услугам, приключенцы!",
+      "files": {
+        "ru": "barman/ru/g1_hub_tavern_o02_ru.mp3",
+        "en": "barman/en/g1_hub_tavern_o02_en.mp3"
+      },
+      "filename": {
+        "ru": "g1_hub_tavern_o02_ru.mp3",
+        "en": "g1_hub_tavern_o02_en.mp3"
+      },
+      "subtitles": {
+        "ru": "О-о-о! С возвращением!\n\nА ну-ка… Сколько за дверь вышло, столько и зашло!\n\nИ заметьте — ЗАШЛО!\n\nНу что, не пора ли отмыться да отдохнуть?\n\n«Яйца дракона» к вашим услугам, приключенцы!",
+        "en": "Ooooh! Welcome back!\n\nHang on… Just as many of you walked in as walked out!\n\nAnd I do mean WALKED!\n\nSo, how about a hot bath and a soft bed?\n\nThe Dragon’s Eggs, at your service, adventurers!"
+      },
+      "direction": "Один раз при первом настоящем возвращении в таверну после выхода из сцены 9. Состав героев тот же, все в сознании и пришли сами. Спутников не считать. Если кого-то несут, состав изменился или герой один — пропустить шутку. Не запускать на знакомстве, повторном рендере или восстановлении. O01 оставляем бесплатной ночёвке."
+    },
+    "g1_hub_tavern_o01": {
+      "speaker": "Трактирщик-орк",
+      "file": "barman/ru/g1_hub_tavern_o01_ru.mp3",
+      "text": "Чего притихли? На ночлег не наскребли?\n\nЭх, ладно. Раз уж вы за наш город взялись, первая ночь за мой счёт.\n\nА со второй, герои, вы у меня опять постояльцы!",
+      "files": {
+        "ru": "barman/ru/g1_hub_tavern_o01_ru.mp3",
+        "en": "barman/en/g1_hub_tavern_o01_en.mp3"
+      },
+      "filename": {
+        "ru": "g1_hub_tavern_o01_ru.mp3",
+        "en": "g1_hub_tavern_o01_en.mp3"
+      },
+      "subtitles": {
+        "ru": "Чего притихли? На ночлег не наскребли?\n\nЭх, ладно. Раз уж вы за наш город взялись, первая ночь за мой счёт.\n\nА со второй, герои, вы у меня опять постояльцы!",
+        "en": "Gone quiet, have you? Can’t scrape together enough for a bed?\n\nAh, all right. Since you’re helping our town, the first night’s on me.\n\nCome tomorrow, heroes, you’re paying guests again!"
+      },
+      "direction": "Когда оформлена бесплатная первая ночёвка: денег в общаке не хватило и выбрали подарок. Один раз на завершение ночёвки. Не на обычном входе и не при оплате."
     }
   },
   "skipSteps": [
@@ -3711,7 +3832,7 @@
       "historyKey": "playedGreetingIds.shop"
     }
   },
-  "revision": 36,
+  "revision": 41,
   "languages": [
     "ru",
     "en"
@@ -3755,10 +3876,17 @@
     ]
   },
   "refreshAudio": [
-    "g1_p02_s12_t01",
+    "g1_hub_tavern_o01",
+    "g1_hub_tavern_o02",
+    "g1_p02_s10_t06",
     "g1_p02_s12_g04",
+    "g1_p02_s12_t01",
     "g1_p03_s19x_t01",
-    "g1_p03_s19x_t02"
+    "g1_p03_s19x_t02",
+    "g1_p03_s21_t05",
+    "g1_p03_s21_t06",
+    "g1_p03_s23_t06",
+    "g1_p03_s28_s01"
   ],
   "unreleasedVoiceFolders": [
     "spirit/en"

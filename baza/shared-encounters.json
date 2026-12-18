@@ -1433,7 +1433,7 @@
         {
           "key": "rat_king",
           "count": 1,
-          "hp": 69,
+          "hp": 64,
           "atk": 5,
           "init": 1,
           "heal": 0,
@@ -1461,7 +1461,7 @@
         },
         {
           "key": "fat_rat",
-          "count": 6,
+          "count": 5,
           "hp": 12,
           "atk": 2,
           "init": 0,

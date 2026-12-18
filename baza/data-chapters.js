@@ -95,8 +95,8 @@
 
                 // ── РАЗВИЛКА 1: доска объявлений ───────────────────────
                 { id: 'sc_desk', name: "8. Доска объявлений ⭐РАЗВИЛКА", kind: 'story',
-                  img: 'assets/chapters/chapter_1/scene_7_desk.jpg',
-                  stream_file: 'assets/chapters/chapter_1/scene_7_desk.jpg',
+                  img: 'assets/chapters/chapter_1/ch1_s010_board.webp',
+                  stream_file: 'assets/chapters/chapter_1/ch1_s010_board.webp',
                   gm_text: "ТРИ ЗАКАЗА: гигантские крысы (просто), волки в лесу (опасно), пропавшая жена Графа Рафаэля (награда 20 монет). Пройти надо всё — это порядок, а не выбор навсегда. Логично начать с крыс.",
                   next: [
                       { to: 'sc_shaterochka', label: '🐀 Крысы — сначала за снаряжением' },

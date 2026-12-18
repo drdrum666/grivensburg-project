@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF40'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF42-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -902,31 +902,31 @@ function resolveDefense(p) {
    ========================================================================== */
 
 var EFFECT_ICONS = {
-    presence:  'assets/gear/spells/near.png',
-    intercept: 'assets/gear/spells/already_catch.png',
-    stealth:   'assets/gear/spells/shadowpng.png',
-    frostbite: 'assets/gear/spells/icebolt.png',
-    stun: 'assets/gear/spells/stun.png',
-    disorientation: 'assets/gear/spells/devils_groove.png',
-    ready:     'assets/gear/spells/ready.png',
-    hamstring: 'assets/gear/spells/immobilized.png',
-    hunterMark: 'assets/gear/spells/target.png',
-    burn:      'assets/gear/spells/burn.png',
-    deep_wound: 'assets/gear/spells/deep_wound.png',
-    infected_wound: 'assets/gear/spells/infected_wound.png',
-    sickness: 'assets/gear/spells/sickness.png',
-    hangover:  'assets/gear/spells/hangover .png',
-    fury:      'assets/gear/spells/banditos_fury.png',
-    howl:      'assets/gear/spells/wolf_howl.png',
+    presence:  'assets/gear/spells/near.webp',
+    intercept: 'assets/gear/spells/already_catch.webp',
+    stealth:   'assets/gear/spells/shadowpng.webp',
+    frostbite: 'assets/gear/spells/icebolt.webp',
+    stun: 'assets/gear/spells/stun.webp',
+    disorientation: 'assets/gear/spells/devils_groove.webp',
+    ready:     'assets/gear/spells/ready.webp',
+    hamstring: 'assets/gear/spells/immobilized.webp',
+    hunterMark: 'assets/gear/spells/target.webp',
+    burn:      'assets/gear/spells/burn.webp',
+    deep_wound: 'assets/gear/spells/deep_wound.webp',
+    infected_wound: 'assets/gear/spells/infected_wound.webp',
+    sickness: 'assets/gear/spells/sickness.webp',
+    hangover:  'assets/gear/spells/hangover .webp',
+    fury:      'assets/gear/spells/banditos_fury.webp',
+    howl:      'assets/gear/spells/wolf_howl.webp',
     king:      'assets/icons/rat_king_icon.png',
     giant:     'assets/icons/bossbandit_icon.png',
-    fear:      'assets/gear/spells/wolf_howl.png',
-    surrounded: 'assets/gear/spells/surrounded.png',
-    shield:     'assets/gear/spells/total_defense.png',
-    drunk:      'assets/gear/spells/drunked.png',
+    fear:      'assets/gear/spells/wolf_howl.webp',
+    surrounded: 'assets/gear/spells/surrounded.webp',
+    shield:     'assets/gear/spells/total_defense.webp',
+    drunk:      'assets/gear/spells/drunked.webp',
     /* Молитвы жреца — картинки автора. */
-    god_protection: 'assets/gear/spells/holly_deff.png',
-    god_wisdom:     'assets/gear/spells/holly_arcane.png'
+    god_protection: 'assets/gear/spells/holly_deff.webp',
+    god_wisdom:     'assets/gear/spells/holly_arcane.webp'
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1561,7 +1561,7 @@ function deriveEnemyEffects(enemy, world) {
         if (!left || !enemyAlive(enemy)) return;
         var spook=owner.companionKey==='spook';
         debuffs.push({id:spook?'spookPresence':'presence',counter:left,ownerId:mark.by,
-            icon:spook?'assets/gear/relic/relic_spook.png':EFFECT_ICONS.presence,
+            icon:spook?'assets/gear/relic/relic_spook.webp':EFFECT_ICONS.presence,
             name:'Присутствие · '+(owner.name || (spook?'Мистер Спук':'Разбойник'))});
     });
 
@@ -3158,11 +3158,11 @@ var SONG_BONUS  = 2;      /* своим +2 к броску */
 var SONG_MALUS  = 2;      /* врагам −2 к броску */
 
 var SONGS = {
-    inspiring_riff: {name:'Бодрящий фон',target:'allies',icon:'assets/gear/spells/inspiring_riff_buff.png'},
+    inspiring_riff: {name:'Бодрящий фон',target:'allies',icon:'assets/gear/spells/inspiring_riff_buff.webp'},
     groovy_riff:  { name: 'Качевый риф',      target: 'allies',
-                    atk:  SONG_BONUS, def: SONG_BONUS, icon: 'assets/gear/spells/groovy_riff.png' },
+                    atk:  SONG_BONUS, def: SONG_BONUS, icon: 'assets/gear/spells/groovy_riff.webp' },
     funeral_march:{ name: 'Колкая подъёбочка', target: 'enemies',
-                    atk: -SONG_MALUS, def: -SONG_MALUS, icon: 'assets/gear/spells/diss_track.png' }
+                    atk: -SONG_MALUS, def: -SONG_MALUS, icon: 'assets/gear/spells/diss_track.webp' }
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -5361,12 +5361,12 @@ function consumesSecondAction(item) {
    that commit; simulation supplies its seeded RNG explicitly. */
 var CLASS_PASSIVE_CHANCE=.10;
 var CLASS_PASSIVES={
- hell_flex:{name:'Адский флекс',icon:'assets/gear/spells/devils_groove.png',text:'Обычное музыкальное попадание: 10% дезориентировать на один следующий собственный ход. Последующий урон снимает эффект; наложивший удар — нет. Заклинания не запускают.'},
- riven_wound:{name:'Рваная рана',icon:'assets/gear/spells/laceration.png',text:'Попадание разбойника: 10% наложить кровотечение на три собственных хода цели. Каждый тик — 3% её максимального HP с округлением вверх. Полный блок предотвращает рану. Повторное наложение возможно только после окончания предыдущей раны.'},
- tactical_superiority:{name:'Тактическое превосходство',icon:'assets/gear/spells/tactical_superiority.png',text:'После обычного хода: одна проверка 10% за раунд на дополнительный обычный выстрел в конце раунда. Только выстрел; действия, эффекты, перехваты и откаты не обновляются.'},
- impenetrable:{name:'Непробиваемый',icon:'assets/gear/spells/impenetrable.png',text:'Со щитом есть шанс 10% полностью заблокировать прямой физический удар, включая критический, и его физические эффекты. Магический урон и урон от уже наложенных эффектов проходят. Магические эффекты удара проверяются отдельно.'},
- mastery_sign:{name:'Признак мастерства',icon:'assets/gear/spells/mastery.png',text:'Обычный успешный выстрел: 10% получить +5 Арканы (шкала 0–100). Заклинания и фокусы не запускают. Другие источники Арканы сохраняются.'},
- true_faith:{name:'Истинная вера',icon:'assets/gear/spells/true_faith.png',text:'Обычный успешный выстрел: 10% получить +5 Веры (шкала 0–100). Молитвы, лечение и заклинания не запускают. Другие источники Веры сохраняются.'}
+ hell_flex:{name:'Адский флекс',icon:'assets/gear/spells/devils_groove.webp',text:'Обычное музыкальное попадание: 10% дезориентировать на один следующий собственный ход. Последующий урон снимает эффект; наложивший удар — нет. Заклинания не запускают.'},
+ riven_wound:{name:'Рваная рана',icon:'assets/gear/spells/laceration.webp',text:'Попадание разбойника: 10% наложить кровотечение на три собственных хода цели. Каждый тик — 3% её максимального HP с округлением вверх. Полный блок предотвращает рану. Повторное наложение возможно только после окончания предыдущей раны.'},
+ tactical_superiority:{name:'Тактическое превосходство',icon:'assets/gear/spells/tactical_superiority.webp',text:'После обычного хода: одна проверка 10% за раунд на дополнительный обычный выстрел в конце раунда. Только выстрел; действия, эффекты, перехваты и откаты не обновляются.'},
+ impenetrable:{name:'Непробиваемый',icon:'assets/gear/spells/impenetrable.webp',text:'Со щитом есть шанс 10% полностью заблокировать прямой физический удар, включая критический, и его физические эффекты. Магический урон и урон от уже наложенных эффектов проходят. Магические эффекты удара проверяются отдельно.'},
+ mastery_sign:{name:'Признак мастерства',icon:'assets/gear/spells/mastery.webp',text:'Обычный успешный выстрел: 10% получить +5 Арканы (шкала 0–100). Заклинания и фокусы не запускают. Другие источники Арканы сохраняются.'},
+ true_faith:{name:'Истинная вера',icon:'assets/gear/spells/true_faith.webp',text:'Обычный успешный выстрел: 10% получить +5 Веры (шкала 0–100). Молитвы, лечение и заклинания не запускают. Другие источники Веры сохраняются.'}
 };
 function passiveHands(p){return Object.assign({},p || {},(p || {}).slots || {});}
 function isMusicalWeapon(p){return !!bardInstrument(p);}
