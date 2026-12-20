@@ -22,7 +22,7 @@ function data(env){
   let art=card.el?.querySelector('.enemy-bg-img,.base-character')?.getAttribute('src')||card.art;
   if(art&&!/^(?:https?:|data:|blob:|file:)/.test(art))art=env.asset(art);
   units.set(card.id,{
-   id:card.id,record,model,role,enemy,name:String(name),art,cls:detail.isRogue?'rogue':card.cls,dir:enemy?-1:1,
+   id:card.id,record,model,role,enemy,stats:detail.stats?.total,attack:enemy?rules?.enemyAttackPower?.(record,state.battleNo):null,name:String(name),art,cls:detail.isRogue?'rogue':card.cls,dir:enemy?-1:1,
    scale:model?a.scale(model)||1:1,contact,phase,nextTo:null,target:enemy?typed('player',record.retargetIntent?.targetId||record.aggroTargetId):typed('enemy',record.targetId),
    hp, maxHP:Math.max(1,Number(card.maxHP)||hp),mp:Number(record.mp)||0,maxMP:Number(card.maxMP)||0,
    init:Number(enemy?record.init:card.init)||0,resource:card.resourceKind,resourceMax:card.maxResource,

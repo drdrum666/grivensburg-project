@@ -1,5 +1,5 @@
 {
-  "build": "FIX33.1-R16.4-A1-HF42-TEST",
+  "build": "FIX33.1-R16.4-A1-HF43-TEST",
   "files": {
     "action-director.js": {
       "bytes": 92276,
@@ -10,28 +10,32 @@
       "sha256": "85590d9083a1c03fb1607f00ef52053e50a0c5f62b56729235c672ada928a6d7"
     },
     "action-field.js": {
-      "bytes": 14294,
-      "sha256": "179524f395007eef710785e783c8abd45dc8e098f7941f1ae7d38f4307ee519e"
+      "bytes": 22355,
+      "sha256": "b22c0eb4cfa195aaddc012a196e1da2286e50997cfd9f439d00badfd83505eb7"
     },
     "action-heroes.js": {
       "bytes": 456552,
       "sha256": "e2f492884ec728f90ae806da3dece9504e128dfaf6e5ba4dd0fb68c12e79ec74"
     },
     "action-layout.js": {
-      "bytes": 7018,
-      "sha256": "4e9c017f1f8f901ca628744582c20bb0486af7fd336b8227a12cd73c95b2f3f2"
+      "bytes": 7111,
+      "sha256": "66262ddb218dd44c18a94f65b08ac99cda3384092e4ebf5aa79e9b3d4802142d"
     },
     "action-ui.js": {
       "bytes": 8945,
       "sha256": "e7c827e7c76d8921837e5d705beb4ff2ec25f9c572d571485962ac6a9be3d6e9"
     },
+    "action-v17.js": {
+      "bytes": 24439156,
+      "sha256": "89e32c318bff6d94d1bc408aa2b971f2971a20c50063dbd39dca9ab15e784d35"
+    },
     "app-panels.js": {
-      "bytes": 23561,
-      "sha256": "8270d6a7770dd2c5f64c54412503359c48b519edfbb7d16f2648764bb9a4fcd0"
+      "bytes": 23894,
+      "sha256": "17d98e7804de54d99551d9d65180e6a8fa13bf34d844c9a09d5fe20410bac6e3"
     },
     "assets.js": {
-      "bytes": 12640,
-      "sha256": "bea1483fcd0d3d887607010f8a288f1c7a89915c9c824d8415415f604dc48497"
+      "bytes": 12727,
+      "sha256": "dfc265bf40b7f3cfe3666cc014c2da1e07936c570ae4a1b4d518e2fe5f106c36"
     },
     "card-fractures.js": {
       "bytes": 12819,
@@ -42,8 +46,8 @@
       "sha256": "870287616ac8f208403a45bfb11670f6039fed36534900502164de95180b275c"
     },
     "chapter-story.json": {
-      "bytes": 223218,
-      "sha256": "359d1ddec36f0313541bc9d80c4a105be11a42173104b326c4e9e2d6e08ebbc1"
+      "bytes": 191752,
+      "sha256": "e82d29e4886dbb712fd57deb511283b8e31906f532cb53f6ed03832d71095b1c"
     },
     "chapter-voices.js": {
       "bytes": 5721,
@@ -59,7 +63,7 @@
     },
     "combat-rules.js": {
       "bytes": 373168,
-      "sha256": "5f89f705875fa6372f2af5e1eeff88025967a1a1e8d72cefa5722e763c56ec00"
+      "sha256": "af6b9b143a3f5095244bf84236468e133b24b643df3f5008354358f06f49d734"
     },
     "creatures.json": {
       "bytes": 2841,
@@ -103,7 +107,7 @@
     },
     "data-items.js": {
       "bytes": 24790,
-      "sha256": "b8d7db6c7593e7837acdcbad0d97587891ec6faa35a98d47499a35411b0f6450"
+      "sha256": "dbaec7cd682867efc176150ad8b230053dc6b1fd1be1ad7a75179e94f819c6af"
     },
     "data-music.js": {
       "bytes": 58848,
@@ -150,12 +154,12 @@
       "sha256": "37459f37b138a0c917e68fca383c4bf5d6cecff866db62b9869094774b3b7a40"
     },
     "gm-layout.js": {
-      "bytes": 16490,
-      "sha256": "4128e8867c9c67a5aa0bffb0f36cfb1cd968d06a3f3716d41d913ede8cbc8cdf"
+      "bytes": 21680,
+      "sha256": "bd313aa0fcc41f5fa87c269e9dfebfddd6ac806bff9e4ad6f0042936816a74dc"
     },
     "grivensburg-voices.json": {
-      "bytes": 211421,
-      "sha256": "e242fc6038c69bb07de2d554091fd5e28a74d1e1eee25144fa2497369080f8be"
+      "bytes": 184108,
+      "sha256": "e4d3ea0e3917103375f6d984265354d0d78365c7d6e6132de761d06f832101c4"
     },
     "item-transfers.js": {
       "bytes": 11280,
@@ -191,15 +195,15 @@
     },
     "simulation-model.js": {
       "bytes": 711835,
-      "sha256": "bc718681ab64de4c3a360642917eb3136fbeadf8b6fa1fe2a0255295056609a4"
+      "sha256": "ffe095008877add1572579cb47d608af4cadee27679597514332b644bd51db04"
     },
     "stream-layout.js": {
-      "bytes": 4176,
-      "sha256": "edabd3754a2aee8cf1ef6a64183327cf8f8b15216cda64d4a89b6a1caa7d8b97"
+      "bytes": 4329,
+      "sha256": "f2c2c5dd0fabf6ab499d8130b188883c8164bb5ff8553c08969503c99c5f264e"
     },
     "ui-en.js": {
-      "bytes": 743119,
-      "sha256": "1a1fd5540d7a0119c76b7feaa4e9d9627bc61cef7577a62f00b56767f8b462ea"
+      "bytes": 743130,
+      "sha256": "85060e2cf4f46d5cd59a88095f740b89a4241c3abb06e230ffd8fa7ce12d0af6"
     },
     "ui-language.js": {
       "bytes": 4958,
@@ -236,23 +240,23 @@
   },
   "tableSha256": "735db073f6a336d31b69136044d14a599636faa83479564d0062d47af557c116",
   "sources": {
-    "client.html": "d48bf9989363e237e5ecf7ed9f28501378e7d088bf6f517f2b447849002da301",
-    "server.html": "185aa3fd3aebcbe7811d57c160a2041e87e48bfa79d15af87c4ea3b23d757ab6",
-    "streamer.html": "e8b9673cf1e9468eb99c1b4a46fddfa58cf19e78b539a973cab49ed429e7b9a9"
+    "client.html": "c19078d3b9637d6b96f1450272dc7eaa988dc2a311f494421499793524a2b074",
+    "server.html": "d785802b374098c96bf0c9043f5607dc3c0a46855f86e5acdca2c9b108f8c9cd",
+    "streamer.html": "6a45783c658abf219cbc7ea0e7df7a2e47d9b20edfb6700b3abd453cf45935b2"
   },
-  "signature": "6cf180b1775e5279df4e187b415b59524c870d6965777117ada377869a2f4fed",
+  "signature": "4accbc9472f6aa541cffe9765d6f8942e72846906504f59b5660ffaec3f42cc1",
   "pages": {
     "client.html": {
-      "bytes": 2844577,
-      "sha256": "67fb8c8808a75c253aeb93c7d3b3c5ce8b31956d2ffc5770d07133e9c2d5af77"
+      "bytes": 2852250,
+      "sha256": "a7b014f9f1b2fe979785deae0edfd3d1b640d3969c39b801c1226a313a26b8bf"
     },
     "server.html": {
-      "bytes": 3818829,
-      "sha256": "2821c46c1f98f3e9ecf7cceb94ec8ed48bb7077cf9f7c29666f99f5ee332f949"
+      "bytes": 3860794,
+      "sha256": "1bc14a71fbbc01ce1c98099b463923cbf7bc26c8ba96c9e992c452392236d05b"
     },
     "streamer.html": {
-      "bytes": 3185047,
-      "sha256": "d32c3baad81bb4fb602651feb5b44cf7d4d609a73260d41aaf523cf15ac1d4e8"
+      "bytes": 3219186,
+      "sha256": "ef1792f55efcfa6286f9792258842e6200a221b3fbd9c288fd4f83badf8d2553"
     }
   },
   "embedded": {

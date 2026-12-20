@@ -4,7 +4,7 @@
  function layout({root,area,size=80,heroSize=100,enemySize=100,queueSize=100,mobile=false}){
   if(!root||!area)return null;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
-  const common=.40+.60*clamp(size,0,100)/100;
+  const common=1;
   const fraction=clamp(size,0,100)/100, gap=22*(1-fraction);
   const specs=[['party-layer','.player-wrapper',heroSize],['queue-layer','.queue-card',queueSize],['enemies-layer','.enemy-card',enemySize]];
   const rows=[];
@@ -41,6 +41,9 @@
    const fitH=height/rows.reduce((sum,r)=>sum+r.h*r.requested,0);
    fit=Math.min(1/(1-.82*fraction),fitW,fitH);
   }
+  // HF43. A crowded row could cancel a user's scale change during auto-fit.
+  // The bound still applies to all rows, so the slider cannot cause overflow.
+  fit*=.50+.50*fraction;
   const scales={};
   for(const r of rows){
    const scale=r.requested*fit;scales[r.id]=scale;

@@ -5,32 +5,44 @@
   const rail=(key,title,text)=>['#gm-mobile-nav [data-nav="'+key+'"]',title,text];
   const heroes=['#playersList|.top-zone','Карточки героев','Здесь видна вся партия. Нажми на портрет, чтобы изменить здоровье, ману, золото или классовый ресурс героя.'];
   const enemies=['#enemiesList|#battleZone','Карточки врагов','Следи за целью, эффектами и здоровьем каждого врага. Кнопки под карточкой меняют его HP.'];
-  const queue=['#queueList|#battleZone','Очередь хода','Здесь виден порядок по инициативе. Нажми на карточку того, кто уже походил, чтобы убрать её из очереди этого раунда.'];
-  const personal=['#gm-battle-dock section:first-child|#gm-pc-personal','Твой герой','Здесь ведущий играет за своего героя. Можно атаковать, использовать способность, открыть сумку и завершить ход.'];
-  const battle=['#gm-battle-dock section:last-child|.battle-hud-container','Управление боем','ДЛЯ ПЕРВОЙ ПАРТИИ РЕКОМЕНДУЕМ ВКЛЮЧИТЬ ВСЕ ЧЕТЫРЕ АВТОРЕЖИМА. Сейчас покажу каждый переключатель.'];
-  const automatic=[
-  [
-    "#gm-battle-dock [data-source=autoAtkToggle]|#autoAtkToggle",
-    "Автоатака",
-    "Когда наступает ход врага, он атакует сам. В ручном режиме нажми «Атака врага»."
-  ],
-  [
-    "#gm-battle-dock [data-source=autoDefToggle]|#autoDefToggle",
-    "Автозащита",
-    "Игра бросает защиту за врага. Если выключить, ведущий делает это кнопкой «Защита врага»."
-  ],
-  [
-    "#gm-battle-dock [data-source=autoInterceptBtnBattle]|#autoInterceptBtnBattle",
-    "Автоперехват",
-    "Объявления о перехвате закрываются сами. Игрок по-прежнему бросает за героя. Вручную закрывай каждую плашку нажатием."
-  ],
-  [
-    "#gm-battle-dock [data-source=autoShowBtnBattle]|#autoShowBtnBattle",
-    "Автопоказ",
-    "Итоги бросков уходят с экрана сами. Это не пропускает ход героя. Вручную нажми «Закрыть итог»."
-  ]
-];
-  const groups={
+  const L=(ru,en)=>()=>window.GBLocale?.language==='en'?en:ru;
+  const ctl=key=>'#gm-battle-dock [data-source="'+key+'"]|#'+key;
+  const panel=sel=>'#gm-battle-dock '+sel+'|#gm-pc-personal '+sel;
+  const cmd=key=>panel('[data-command="'+key+'"]');
+  const auto=(id,ru,en,ruHint,enHint)=>[ctl(id),el=>{
+    const on=el.getAttribute('aria-pressed')==='true';
+    return L(ru+' · '+(on?'ВКЛ':'ВЫКЛ'),en+' · '+(on?'ON':'OFF'))();
+   },el=>{
+    if(id==='autoInterceptBtnBattle'&&el.disabled)return L('В «Тактике» и «Экшне» перехват показывается автоматически. Ручной режим доступен только в классическом бою.','Tactics and Action show interceptions automatically. Manual control is available in Classic combat.')();
+    return L(ruHint,enHint)();
+   }];
+  const area='#gm-battle-dock section:last-child|#autoAtkToggle|.battle-hud-container';
+  const queue=['#queueList|#battleZone',L('Очередь хода','Turn order'),L('Сначала проверьте, кто должен бросить кубик или закрыть итог. Если ход завис, нажмите на портрет бойца в очереди. Он исчезнет из очереди и пропустит этот ход.','First check who needs to roll or close a result. If a turn gets stuck, tap the combatant’s portrait in the queue to remove it and skip that turn.')];
+  const battle=[area,L('Управление боем','Battle controls'),L('Здесь вы управляете врагами, инициативой и раундами. При первом бое покажем кнопки и авторежимы.','Manage enemies, initiative and rounds here. The first battle introduces actions and automatic modes.')];
+  const personal=[panel('.gm-personal-actions'),L('Твой герой','Your hero'),L('Здесь вы управляете своим героем.','Control your own hero here.')];
+  const combat43=[L('Первый бой','First battle'),
+    [area,L('Автоматизация','Automatic modes'),el=>{
+      const locked=document.getElementById('autoInterceptBtnBattle')?.disabled;
+      return locked?L('ДЛЯ ПЕРВОГО БОЯ РЕКОМЕНДУЕМ ВКЛЮЧИТЬ ВСЕ ДОСТУПНЫЕ АВТОРЕЖИМЫ. Перехват уже показывается автоматически.','FOR YOUR FIRST BATTLE, TURN ON ALL AVAILABLE AUTOMATIC MODES. Interceptions are already shown automatically.')():
+        L('ДЛЯ ПЕРВОГО БОЯ РЕКОМЕНДУЕМ ВКЛЮЧИТЬ ВСЕ ЧЕТЫРЕ. Автопоказ включён по умолчанию, остальные три режима вы включаете сами.','FOR YOUR FIRST BATTLE, TURN ON ALL FOUR. Auto-show is on by default. You control the other three modes.')();
+    }],
+    auto('autoAtkToggle','Автоатака','Auto-attack','Враги атакуют в свой ход сами. Вручную нажимайте «Атака врага».','Enemies attack on their own turns. In manual mode press Enemy attack.'),
+    auto('autoDefToggle','Автозащита','Auto-defense','Игра бросает защиту за врага. Вручную нажимайте «Защита врага».','The game rolls enemy defense. In manual mode press Enemy defense.'),
+    auto('autoShowBtnBattle','Автопоказ','Auto-show','Итоги бросков закрываются сами. Вручную нажимайте «Закрыть итог». Это не пропускает ход.','Roll results clear automatically. In manual mode press Close result. This does not skip a turn.'),
+    auto('autoInterceptBtnBattle','Автоперехват','Auto-intercept','В классическом бою объявление о перехвате закрывается само. Вручную нажимайте «Закрыть итог». За героя бросает игрок.','In Classic combat the interception notice closes automatically. Otherwise press Close result. Players roll for their heroes.'),
+    queue,
+    [cmd('attack'),L('Атака','Attack'),L('В свой ход нажмите «Удар». Сначала выберите цель, затем сделайте бросок.','On your turn press Attack. Choose a target and then roll.')],
+    ['#enemiesList|#battleZone',L('Выбор цели','Select a target'),L('В окне атаки найдите врага по имени и номеру. Если враг перехватил героя, обычным ударом можно бить только его.','Match the enemy’s name and number in the attack window. After an interception, a normal attack can only target the interceptor.')],
+    [cmd('magic')+'|'+cmd('relic'),L('Магия и реликвии','Magic and relics'),L('Здесь появляются надетые заклинания и реликвии. Нажмите на значок, чтобы их использовать.','Equipped spells and relics appear here. Tap an icon to use it.')],
+    [panel('.gm-skill-actions:has(button)'),L('Способности','Abilities'),L('Здесь находятся приёмы вашего класса. Проверьте затраты и время перезарядки перед применением.','Check your class abilities, costs and cooldowns here.')],
+    [panel('.gb43-main'),L('Основное действие','Main action'),L('Зелёная лампочка означает, что у героя осталось основное действие, например удар. После траты она гаснет.','Green means you have a main action left, such as an attack. It goes dark once used.')],
+    [panel('.gb43-extra'),L('Дополнительное действие','Extra action'),L('Оранжевая лампочка гаснет, когда вы расходуете дополнительное действие, например на зелье или смену оружия.','Orange means you have an extra action left. Drinking a potion or changing weapons spends it.')],
+    [cmd('end-turn'),L('Закончить ход','End turn'),L('Передайте ход следующему бойцу. Оставшиеся действия в этом ходу пропадут.','Pass to the next combatant. Unused actions on this turn are lost.')],
+    [cmd('wait-turn'),L('Подождать','Wait'),L('Перенесите свой ход в конец очереди один раз за раунд. При «Глухой обороне» ждать нельзя.','Move your turn to the end of the queue once per round. You cannot wait in Full Defense.')]
+  ];
+  const equip43=[L('После лавки','After shopping'),
+    ['#gm-mobile-nav [data-nav="client"]|button[onclick="openGmClient()"]',L('Снаряжение','Equipment'),L('Откройте «Клиент» и наденьте купленные вещи. Остальным игрокам напомните сделать то же самое.','Open Client and equip the gear you bought. Remind the other players to do the same.')]];
+  const groups={combat43,equip43,
    nav:['Пульт ведущего',
     rail('dashboard','Дашборд','Здесь начинается партия. На дашборде собраны герои, городские заведения и управление комнатой.'),
     rail('story','История','Открой эту вкладку, чтобы вести главу. Ты выбираешь путь партии и показываешь сцены игрокам.'),
@@ -46,7 +58,7 @@
     ['.top-zone .zone-header-row','Управление партией','Меняй игровой день, здоровье и золото сразу у всей группы.'],
     ['#gm-dashboard-dock section:first-child','Город и отдых','Отсюда открываются магазин, таверна, церковь и банк. Здесь же можно устроить привал.'],
     ['#gm-dashboard-dock section:last-child','Комната','Открой своего героя, настройки экрана, дайсы или музыкальный плеер.']],
-   battle:['Бой',battle,...automatic,heroes,enemies,queue,personal],
+   battle:['Бой',battle,heroes,enemies,personal],
    story:['История',
     ['#streamChapterList|#storyLayout [data-a=desk-nav]','Выбор сцены','Выбери эпизод для предпросмотра. Кнопка «Вести партию отсюда» перенесёт в него всю группу.'],
     ['#streamSceneText|#startPanel','Чтение главы','Здесь появляются текст, реплика ведущего и варианты выбора. Стрелки листают слайды, кнопка озвучки управляет записью.'],
@@ -55,7 +67,7 @@
    broadcast:['Стример',
     ['.gb-app-panel[aria-label^="Стример"] iframe','Экран зрителей','Здесь ты видишь трансляцию своей комнаты. В эфир попадают открытая сцена, игровые карточки и результаты.'],
     ['#gm-mobile-nav [data-nav=settings]|.gb-app-panel[aria-label^="Стример"] header','Управление показом','Вернись к пульту, чтобы изменить вид трансляции или переключить сцену.']],
-   pc:['Обзор ПК',battle,...automatic,heroes,queue,enemies,personal]
+   pc:['Обзор ПК',battle,heroes,enemies,personal]
   };
   return GrivensburgGuide(groups);
  }

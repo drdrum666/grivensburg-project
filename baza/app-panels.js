@@ -35,6 +35,8 @@
  function appUrl(file,params={}){
   if(!['streamer.html','client.html'].includes(file))throw Error('Unknown game panel');
   const u=new URL(file,appBase);
+  if(file==='streamer.html')u.searchParams.set('roost','4');
+  if(file==='streamer.html')u.searchParams.set('story','43');
   u.searchParams.set('build',document.querySelector('meta[name=grivensburg-build]')?.content||'current');
   for(const[k,v]of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));
   if(w.GBLocale)u.searchParams.set('lang',w.GBLocale.language);
@@ -349,8 +351,9 @@ window.GrivensburgGuide = function (groups, onDisable) {
     rememberScroll(el);el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
    }
    const [,title,description]=steps[index];
-   dialog.querySelector('.gm-guide-progress').textContent=caption+' · '+(index+1)+' из '+steps.length;
-   dialog.querySelector('h2').textContent=title;dialog.querySelector('p').textContent=description;
+   const lessonText=v=>typeof v==='function'?v(el):v;
+   dialog.querySelector('.gm-guide-progress').textContent=lessonText(caption)+' · '+(index+1)+(window.GBLocale?.language==='en'?' of ':' из ')+steps.length;
+   dialog.querySelector('h2').textContent=lessonText(title);dialog.querySelector('p').textContent=lessonText(description);
    next.textContent=index+1===steps.length?'Завершить':'Дальше';place();
   }
   function advance(){if(index+1>=steps.length){finish();return;}progress(++index);render();}
@@ -369,5 +372,5 @@ window.GrivensburgGuide = function (groups, onDisable) {
   window.visualViewport?.addEventListener('resize',schedule);render();return true;
  }
  return {bind,show,disable,suspend(){active?.close();},reset(){globalOff=false;try{localStorage.removeItem(allKey);}catch{}if(!key)return;active?.close();state={};save();},
-  get screen(){return active?.screen;},get disabled(){return optedOut()||!!read().disabled;}};
+  done(screen){return !key||state.disabled||state[screen]==='done'||globalOff;},get screen(){return active?.screen;},get disabled(){return optedOut()||!!read().disabled;}};
 };

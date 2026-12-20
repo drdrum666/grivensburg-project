@@ -318,3 +318,190 @@ function frame(now){
 document.addEventListener('visibilitychange',()=>{if(active){if(document.hidden)cancel();else draw()}});
 w.GBActionField={init,set,draw,cancel,play,special,direct,get active(){return active}};
 })(window);
+
+;// HF43 · V17. The new renderer never gets a database handle. Keep the HF42
+// renderer for unrepresented moves and for devices unable to boot V17.
+(function(w){
+'use strict';
+const legacy=w.GBActionField,src='baza/action-v17.js?v=c75db723e489';
+let env,stage,active=false,frame,viewer=null,loading=null,source='',rev=0,current=null,lastKey='',lastSnap=null,firstPaint=0,queued=null;
+let broken=false,legacyBusy=false,defer=0,pendingSpecial=null;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const settings=()=>({muted:env.muted(),volume:env.volume(),tv:new URLSearchParams(location.search).has('tv')||matchMedia('(pointer:coarse)').matches});
+function options(){
+ const game=env.state(),s=w.GBFieldLayout.snapshot(env);
+ s.queue=Object.values(game.queue||[]);s.fieldKey=game.room+'/'+game.battleNo;
+ s.size=Number(env.settings?.().fighterSize)||100;
+ for(const u of s.units.values())if(!u.enemy)u.mp=env.playersMp?.('player',u.id.slice(7),u.mp)??u.mp;
+ return s
+}
+function setStage(on){
+ stage.hidden=!on;
+ stage.parentNode.classList.toggle('gb-action-active',on);
+ document.body.classList.toggle('gb-battle-action',on)
+}
+function useLegacy(){
+ if(!active)return;
+ if(!legacy.active)legacy.set(true);
+ if(frame)frame.style.visibility='hidden';stage.dataset.version='42';
+ setStage(true);legacy.draw()
+}
+function ready(){
+ if(!viewer||!viewer.ready||!active||broken||legacyBusy)return;
+ if(legacy.active){legacy.set(false);setStage(true)}
+ frame.style.visibility='visible';
+ stage.dataset.version='17';stage.removeAttribute('data-hint');
+}
+function fail(error){
+ if(broken)return;broken=true;
+ console.warn('Экшн · резерв HF42',error);
+ viewer?.stop();viewer=null;frame?.remove();frame=null;
+ stage.dataset.version='42';
+ stage.dataset.hint='V17 недоступен · резервный показ HF42';
+ if(active)try{useLegacy()}catch(_){env.fallback()}
+}
+function loadFile(url){
+ return new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');
+  tag.charset='utf-8';tag.async=true;tag.src=url;
+  let done=false;const finish=ok=>{
+   if(done)return;done=true;clearTimeout(timer);tag.remove();
+   ok?resolve():reject(Error('Не загружено поле V17'))
+  };
+  const timer=setTimeout(()=>finish(false),45000);
+  tag.onload=()=>finish(!!source);tag.onerror=()=>finish(false);
+  document.head.append(tag)
+ })
+}
+w.GrivensburgV17Source=(version,html)=>{if(version==='c75db723e489')source=html};
+async function boot(){
+ if(!source){
+  try{if(!['http:','https:','file:'].includes(location.protocol))throw Error('external viewer');await loadFile(new URL(src,location.href).href)}
+  catch(e){
+   if(w.ASSET_MODE==='offline'||location.hostname==='drdrum666.github.io')throw e;
+   await loadFile('https://drdrum666.github.io/grivensburg-project/'+src)
+  }
+ }
+ if(!active||broken)return;
+ const f=frame=document.createElement('iframe');
+ f.tabIndex=-1;f.title='Экшн';f.setAttribute('aria-hidden','true');
+ f.style.cssText='border:0;display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;background:#100e13';
+ f.allow='autoplay';f.srcdoc=source;stage.append(f);
+ const until=performance.now()+40000;
+ while(f===frame&&performance.now()<until&&!f.contentWindow?.GBViewer)await delay(35);
+ if(f!==frame)return;
+ if(!f.contentWindow?.GBViewer)throw Error('Поле V17 не готово');
+ viewer=f.contentWindow.GBViewer;
+ viewer.onError(reason=>setTimeout(()=>{if(frame===f)fail(reason)},0));
+ if(!active)return;
+ lastKey='';draw()
+}
+function launch(){
+ if(loading||viewer||broken)return;
+ loading=boot().catch(fail).finally(()=>{loading=null})
+}
+function cancel(){
+ rev++;clearTimeout(defer);clearTimeout(firstPaint);pendingSpecial=null;queued=null;
+ current=null;legacyBusy=false;lastKey='';lastSnap=null;
+ viewer?.flush(true);legacy.cancel();
+}
+function set(on){
+ if(active===!!on)return;
+ active=!!on;
+ if(!active){
+  cancel();viewer?.stop();legacy.set(false);setStage(false);
+  stage.removeAttribute('data-version');stage.removeAttribute('data-hint');return
+ }
+ setStage(true);
+ if(!viewer&&!broken){
+  stage.dataset.hint='Экшн · загрузка V17…';
+  // While the separate V17 bundle is in flight, the room is still playable.
+  defer=setTimeout(()=>{if(active&&(!viewer||!viewer.ready))useLegacy()},900);
+  launch()
+ }
+ draw()
+}
+function reveal(){
+ if(!active||!viewer||broken)return;
+ if(!viewer.ready){firstPaint=setTimeout(reveal,48);return}
+ ready();
+ if(pendingSpecial){const item=pendingSpecial;pendingSpecial=null;if(performance.now()-item.at<1800)special(item.ev)}
+}
+function draw(){
+ if(!active||!env.visible())return;
+ if(broken){useLegacy();return}
+ if(legacy.active)legacy.draw();
+ if(!viewer)return;
+ const snap=options();
+ // State can reach the viewer just before a resolution. Hold the original
+ // location briefly when a new contact appears, then apply a non-animated
+ // contact even if this was an administrative edit, not an attack.
+ if(lastSnap&&lastSnap.fieldKey===snap.fieldKey&&!current&&
+   [...snap.units].some(([id,u])=>u.contact&&lastSnap.units.get(id)?.contact!==u.contact)){
+    const pending=snap.fieldKey;
+    snap.deferContacts=true;
+    setTimeout(()=>{if(active&&lastSnap?.fieldKey===pending&&snap===lastSnap&&!current&&!viewer?.active){lastKey='';draw()}},950)
+ }
+ const key=JSON.stringify([snap.fieldKey,snap.round,snap.size,snap.queue,[...snap.units.values()].map(u=>[u.id,u.name,u.model,u.hp,u.mp,u.maxHP,u.maxMP,u.role,u.contact,u.target,u.init,u.effects,u.phase,u.record.slots,u.record.wolfHunt,u.record.resourcePools,u.record.resource,u.record.power,u.resourceMax,u.record.rage,u.record.faith,u.record.mood,u.record.arcana,u.record.statuses,u.record.drunk,u.stats])]);
+ if(key===lastKey){viewer.sound(settings());return}
+ if(lastSnap&&lastSnap.fieldKey!==snap.fieldKey)cancel();
+ lastSnap=snap;lastKey=key;
+ viewer.sync(snap,settings());clearTimeout(firstPaint);reveal()
+}
+async function waitReady(r,max){
+ const until=performance.now()+max;
+ while(active&&rev===r&&!broken&&performance.now()<until&&(!viewer?.ready||viewer?.active))await delay(22);
+ return active&&rev===r&&viewer?.ready&&!viewer.active
+}
+async function play(ev,impact){
+ if(!active||!env.visible())return false;
+ const r=rev;
+ draw();
+ const p=ev.presentation,targets=p?.targets||[],sent=new Set();
+ const apply=index=>{
+  if(rev!==r||!targets[index]||sent.has(index))return;
+  sent.add(index);impact(p,targets[index]);
+ };
+ try{
+  if(await waitReady(r,viewer?4500:2600)){
+   const ticket=current={};
+   ready();
+   const ok=await viewer.play(ev,lastSnap,apply);
+   if(current===ticket)current=null;
+   if(rev!==r)return true;
+   if(ok||sent.size){targets.forEach((_,i)=>apply(i));return true}
+  }
+  if(!active||rev!==r)return true;
+  if(!env.visible())return false;
+  // Only moves that the film has no pose for use the previous shot.
+  legacyBusy=true;useLegacy();
+  return await legacy.play(ev,impact)
+ }finally{
+  if(r===rev){
+   legacyBusy=false;current=null;lastKey='';
+   if(active)draw()
+  }
+ }
+}
+function special(ev){
+ if(!active||!env.visible()||ev.restored||!ev.stage)return;
+ draw();
+ if(!viewer?.ready){if(broken)return legacy.special(ev);pendingSpecial={ev,at:performance.now()};return}
+ if(ev.stage==='attempt')viewer.eyes(ev,lastSnap);
+ if(ev.type==='wolf'&&ev.stage==='leap'||ev.stage==='miss'&&!ev.playerMove){
+  const r=rev;waitReady(r,1200).then(async ok=>{
+   if(ok)await viewer.play(ev,lastSnap,()=>{});
+   if(active&&r===rev){lastKey='';draw()}
+  }).catch(e=>console.warn('V17 · перехват',e))
+ }
+}
+w.GBActionField={
+ init(opts){env=opts;stage=document.getElementById('action-field');legacy.init(opts)},
+ set,draw,cancel,special,play,
+ suspend(){cancel();viewer?.stop()},
+ direct(...args){if(viewer?.ready&&!legacyBusy)viewer.extra(...args);else if(legacy.active)legacy.direct(...args)},
+ get active(){return active},
+ get version(){return stage?.dataset.version||''}
+};
+document.addEventListener('visibilitychange',()=>{if(!active)return;if(document.hidden){cancel();viewer?.stop()}else draw()});
+})(window)

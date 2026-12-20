@@ -73,7 +73,7 @@
 (function (w) {
     var ONLINE = 'https://drdrum666.github.io/grivensburg-project/';
     var OFFLINE = '';            /* пусто = рядом с html: site/assets/... */
-    var KEY = 'grivensburg_assets_39';
+    var KEY = (w.location && w.location.protocol === 'file:') ? 'grivensburg_assets_hf42_portable' : 'grivensburg_assets_39';
 
     function read() {
         try {
