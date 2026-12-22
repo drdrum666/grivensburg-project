@@ -1,0 +1,93 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bowman",
+  "move": "stun",
+  "label": "Адский флекс",
+  "id": "flex",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.stun",
+  "renderer": [
+    "danceUnit",
+    "continueDancing",
+    "stylizeDance",
+    "danceFX"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "loopFrom": 7,
+  "loopLength": 54,
+  "samples": [
+    [
+      7,
+      "guard"
+    ],
+    [
+      11,
+      "ready"
+    ],
+    [
+      15,
+      "idle"
+    ],
+    [
+      20,
+      "guard"
+    ],
+    [
+      24,
+      "guard"
+    ],
+    [
+      27,
+      "idle"
+    ],
+    [
+      32,
+      "hurt"
+    ],
+    [
+      37,
+      "guard"
+    ],
+    [
+      41,
+      "ready"
+    ],
+    [
+      45,
+      "idle"
+    ],
+    [
+      50,
+      "guard"
+    ],
+    [
+      54,
+      "idle"
+    ],
+    [
+      59,
+      "hurt"
+    ],
+    [
+      63,
+      "guard"
+    ]
+  ],
+  "poses": {
+    "guard": "b_bowman_guard",
+    "ready": "b_bowman_ready",
+    "idle": "b_bowman_idle",
+    "hurt": "b_bowman_hurt"
+  },
+  "textures": {
+    "b_bowman_guard": "../block/battle46/guard.webp",
+    "b_bowman_ready": "../attack/battle46/ready.webp",
+    "b_bowman_idle": "../idle/battle46/idle.webp",
+    "b_bowman_hurt": "../hit/battle46/hurt.webp"
+  }
+}

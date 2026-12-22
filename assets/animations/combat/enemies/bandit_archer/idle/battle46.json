@@ -1,0 +1,24 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bowman",
+  "move": "idle",
+  "label": "Стойка",
+  "id": "idle",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "Ожидание между действиями",
+  "renderer": [
+    "unitAt",
+    "breathe"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "poses": {
+    "idle": "b_bowman_idle"
+  },
+  "textures": {
+    "b_bowman_idle": "battle46/idle.webp"
+  }
+}

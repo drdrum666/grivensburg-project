@@ -1,0 +1,27 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "trap",
+  "label": "Попадание в капкан",
+  "id": "trap",
+  "action": null,
+  "event": "trap",
+  "viewerId": null,
+  "cue": "fx.interrupted && actor.lock",
+  "renderer": [
+    "pieces",
+    "extra",
+    "Flourish.draw",
+    "sigil"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "overlay": true,
+  "poses": {
+    "idle": "b_direwolf_idle"
+  },
+  "textures": {
+    "b_direwolf_idle": "../idle/battle46/idle.webp"
+  }
+}

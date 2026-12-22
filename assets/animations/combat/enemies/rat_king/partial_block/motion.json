@@ -1,0 +1,44 @@
+{
+  "move": "partial_block",
+  "legacy": "@partial",
+  "poster": "growl",
+  "poses": [
+    "idle",
+    "alert",
+    "brace",
+    "anger",
+    "growl",
+    "roar",
+    "howl"
+  ],
+  "id": "partial",
+  "label": "Частичный блок",
+  "loop": false,
+  "length": 81,
+  "startX": 1340,
+  "events": [
+    {
+      "at": 40,
+      "text": "Частичный блок",
+      "kind": "partial"
+    },
+    {
+      "at": 46,
+      "text": "Рёв",
+      "kind": "rage"
+    }
+  ],
+  "frames": [
+    [0,"idle",1340,0,0,0,""],
+    [28,"alert",1340,0,0,18,""],
+    [35,"brace",1340,0,0,28,""],
+    [40,"anger",1340,0,0,20,"partial"],
+    [41,"anger",1340,0,0,20,""],
+    [43,"growl",1340,0,0,21,""],
+    [46,"roar",1340,0,0,22,""],
+    [54,"howl",1340,0,0,23,""],
+    [58,"growl",1340,0,0,24,""],
+    [62,"anger",1340,0,0,20,""],
+    [66,"idle",1340,0,0,0,""]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "attack_critical",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Критическая атака",
+    "kind": "variant",
+    "action": "attack",
+    "event": "melee",
+    "viewerId": "normal",
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "strikeFX"
+    ],
+    "fx": "strike",
+    "cue": "event.crit === true",
+    "variantOf": "attack"
+  },
+  "spec": {
+    "n": 78,
+    "marks": [
+      40
+    ],
+    "release": null,
+    "title": "Обычная атака",
+    "card": false
+  },
+  "modelFallback": true
+}

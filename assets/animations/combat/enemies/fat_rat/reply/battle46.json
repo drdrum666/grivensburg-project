@@ -1,0 +1,84 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "rat",
+  "move": "reply",
+  "label": "Ударить перехватчика",
+  "id": "reply",
+  "action": "attack",
+  "event": "melee",
+  "viewerId": "punch",
+  "cue": "s.reply",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "beastBeat",
+    "animalPose",
+    "biteAndRecoil",
+    "gallop"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "attackFrameRelativeToImpact",
+  "samples": [
+    [
+      -13,
+      "brake"
+    ],
+    [
+      -10,
+      "coil"
+    ],
+    [
+      -5,
+      "wind"
+    ],
+    [
+      -2,
+      "strike"
+    ],
+    [
+      4,
+      "follow"
+    ],
+    [
+      8,
+      "brake"
+    ],
+    [
+      12,
+      "alert"
+    ],
+    [
+      17,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "alert": "b_rat_alert",
+    "brake": "b_rat_brake",
+    "wind": "b_rat_wind",
+    "coil": "b_rat_coil",
+    "strike": "b_rat_strike",
+    "follow": "b_rat_follow",
+    "idle": "b_rat_idle",
+    "run1": "b_rat_run1",
+    "run2": "b_rat_run2",
+    "run3": "b_rat_run3",
+    "run4": "b_rat_run4"
+  },
+  "textures": {
+    "b_rat_alert": "../alert/battle46/alert.webp",
+    "b_rat_brake": "../dodge/battle46/brake.webp",
+    "b_rat_wind": "../attack/battle46/wind.webp",
+    "b_rat_coil": "../attack/battle46/coil.webp",
+    "b_rat_strike": "../attack/battle46/strike.webp",
+    "b_rat_follow": "../attack/battle46/follow.webp",
+    "b_rat_idle": "../idle/battle46/idle.webp",
+    "b_rat_run1": "../run/battle46/run1.webp",
+    "b_rat_run2": "../run/battle46/run2.webp",
+    "b_rat_run3": "../run/battle46/run3.webp",
+    "b_rat_run4": "../run/battle46/run4.webp"
+  }
+}

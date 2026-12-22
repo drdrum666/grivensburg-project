@@ -1,0 +1,26 @@
+{
+  "id": "death",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Смерть",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": "death",
+    "animationId": null,
+    "renderer": [
+      "gbTranslate",
+      "fallenActor",
+      "gbHeroDown"
+    ],
+    "cue": "hpAfter <= 0 && damage > 0"
+  },
+  "modelFallback": true,
+  "textures": {
+    "floor_priestF1": "floor_priestF1.webp",
+    "floor_priestF2": "floor_priestF2.webp",
+    "floor_priestM1": "floor_priestM1.webp"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "rat",
+  "move": "stun",
+  "label": "Адский флекс",
+  "id": "flex",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.stun",
+  "renderer": [
+    "beastBeat",
+    "danceFX",
+    "statuses"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "overlay": true,
+  "poses": {
+    "idle": "b_rat_idle"
+  },
+  "textures": {
+    "b_rat_idle": "../idle/battle46/idle.webp"
+  }
+}

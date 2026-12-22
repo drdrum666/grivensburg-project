@@ -1,0 +1,25 @@
+{
+  "id": "death",
+  "role": "archer",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Смерть",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": "death",
+    "animationId": null,
+    "renderer": [
+      "gbTranslate",
+      "fallenActor",
+      "gbHeroDown"
+    ],
+    "cue": "hpAfter <= 0 && damage > 0"
+  },
+  "modelFallback": true,
+  "textures": {
+    "floor_archerF1": "floor_archerF1.webp",
+    "floor_archerM1": "floor_archerM1.webp"
+  }
+}

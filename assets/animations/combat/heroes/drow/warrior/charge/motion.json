@@ -1,0 +1,26 @@
+{
+  "id": "charge",
+  "role": "warrior",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Рывок и агр",
+    "kind": "action",
+    "action": "charge",
+    "event": "shout",
+    "viewerId": "aggro",
+    "animationId": "aggro",
+    "renderer": [
+      "pieces",
+      "travel",
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "shout"
+    ],
+    "fx": "cry",
+    "ability": "mass_aggro",
+    "cue": "stride → shout при !fx.interrupted"
+  },
+  "base": "../aggro/motion.json"
+}

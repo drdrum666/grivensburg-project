@@ -1,0 +1,64 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bowman",
+  "move": "attack",
+  "label": "Выстрел",
+  "id": "attack",
+  "action": "attack",
+  "event": "arrow",
+  "viewerId": "shoot",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "frame",
+  "samples": [
+    [
+      0,
+      "idle"
+    ],
+    [
+      4,
+      "ready"
+    ],
+    [
+      10,
+      "draw"
+    ],
+    [
+      15,
+      "aim"
+    ],
+    [
+      "hit-6",
+      "release"
+    ],
+    [
+      "hit+5",
+      "ready"
+    ],
+    [
+      "hit+11",
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_bowman_idle",
+    "ready": "b_bowman_ready",
+    "draw": "b_bowman_draw",
+    "aim": "b_bowman_aim",
+    "release": "b_bowman_release"
+  },
+  "textures": {
+    "b_bowman_idle": "../idle/battle46/idle.webp",
+    "b_bowman_ready": "battle46/ready.webp",
+    "b_bowman_draw": "battle46/draw.webp",
+    "b_bowman_aim": "battle46/aim.webp",
+    "b_bowman_release": "battle46/release.webp"
+  }
+}

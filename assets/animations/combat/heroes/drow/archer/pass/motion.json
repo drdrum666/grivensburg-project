@@ -1,0 +1,20 @@
+{
+  "id": "pass",
+  "role": "archer",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Пропустить ход",
+    "kind": "action",
+    "action": "pass",
+    "event": "wait",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "pieces",
+      "idle"
+    ],
+    "durationMs": 840
+  },
+  "modelFallback": true
+}

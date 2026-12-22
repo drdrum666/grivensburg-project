@@ -1,0 +1,26 @@
+{
+  "id": "glance",
+  "role": "rogue",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Удар из тумана",
+    "kind": "reaction",
+    "action": "intercept",
+    "event": "intercept",
+    "viewerId": "exposed",
+    "animationId": "exposed",
+    "renderer": [
+      "pieces",
+      "buildEvent",
+      "gbAbility",
+      "mistCut44"
+    ],
+    "ability": "intercept",
+    "fx": "shadow",
+    "durationMs": 2050,
+    "cue": "event.glance === true",
+    "variantOf": "intercept"
+  },
+  "base": "../attack/motion.json"
+}

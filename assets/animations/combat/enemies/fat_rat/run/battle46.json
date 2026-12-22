@@ -1,0 +1,52 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "rat",
+  "move": "run",
+  "label": "Сближение",
+  "id": "stride",
+  "action": "stride",
+  "event": "move",
+  "viewerId": null,
+  "cue": "trail.path",
+  "durationMs": "max(530, 180 + 177 × steps)",
+  "renderer": [
+    "pieces",
+    "travel",
+    "runningUnit",
+    "gallop"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "stridePhase",
+  "samples": [
+    [
+      0,
+      "run1"
+    ],
+    [
+      0.2,
+      "run2"
+    ],
+    [
+      0.51,
+      "run3"
+    ],
+    [
+      0.79,
+      "run4"
+    ]
+  ],
+  "poses": {
+    "run1": "b_rat_run1",
+    "run2": "b_rat_run2",
+    "run3": "b_rat_run3",
+    "run4": "b_rat_run4"
+  },
+  "textures": {
+    "b_rat_run1": "battle46/run1.webp",
+    "b_rat_run2": "battle46/run2.webp",
+    "b_rat_run3": "battle46/run3.webp",
+    "b_rat_run4": "battle46/run4.webp"
+  }
+}

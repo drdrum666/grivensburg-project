@@ -1,0 +1,594 @@
+{
+  "actor": "rat",
+  "dir": "fat_rat",
+  "facing": -1,
+  "frameRate": 24,
+  "scale": {
+    "warrior": 1200,
+    "rat": 475
+  },
+  "rigFields": [
+    "pivotX",
+    "baseInset",
+    "scale",
+    "rotationCY",
+    "shadowRadius",
+    "shadowDX"
+  ],
+  "frameFields": [
+    "at",
+    "pose",
+    "x",
+    "h",
+    "angle",
+    "phaseIndex",
+    "fx"
+  ],
+  "guide": [
+    "Отсчёт с 0. Держать каждую строку frames до следующего at или конца length. При loop=false оставить последний кадр.",
+    "Координаты сцены. X вправо, h вверх от пола. Для старта в точке rootX прибавлять к ней x−startX. В ближнем бою сохранять конечное смещение.",
+    "Файл позы — poses[pose][tier] от папки врага. Берите исходные w и h из dims[pose]. Центр поворота (x,−h−rotationCY), угол в градусах по часовой стрелке.",
+    "От центра рисуйте WebP в (−pivotX*scale, rotationCY−(dims[pose][1]−baseInset)*scale), размер dims[pose]*scale.",
+    "Фаза из phases[phaseIndex]. events[].at и fx срабатывают один раз на входе в кадр. step и fall дают пыль, hit даёт вспышку. Урон считает игра.",
+    "Для @flex после спрайта в той же системе координат вызовите drawDizzy(ctx, {x,h,angle}, t, clip.length) из dizzy.mjs. t — текущий кадр с 0, x и h — координаты персонажа. Эффект не наносит урон.",
+    "В moves указаны ключи clips. Все пути отсчитываются от папки врага. Для firstAction передайте развёрнутый клип и его id."
+  ],
+  "dims": {
+    "idle": [
+      1509,
+      861
+    ],
+    "gather": [
+      696,
+      406
+    ],
+    "push": [
+      736,
+      438
+    ],
+    "stretch": [
+      763,
+      275
+    ],
+    "float": [
+      761,
+      357
+    ],
+    "reach": [
+      704,
+      403
+    ],
+    "contact": [
+      741,
+      454
+    ],
+    "support": [
+      736,
+      451
+    ],
+    "fold": [
+      803,
+      416
+    ],
+    "coil": [
+      733,
+      457
+    ],
+    "wind": [
+      677,
+      460
+    ],
+    "lift": [
+      709,
+      490
+    ],
+    "open": [
+      752,
+      378
+    ],
+    "snap": [
+      772,
+      391
+    ],
+    "catch": [
+      724,
+      491
+    ],
+    "land": [
+      756,
+      468
+    ],
+    "shock": [
+      1509,
+      861
+    ],
+    "tense": [
+      776,
+      393
+    ],
+    "sink": [
+      746,
+      389
+    ],
+    "dead": [
+      775,
+      331
+    ],
+    "alert": [
+      1509,
+      861
+    ],
+    "dodge": [
+      747,
+      328
+    ],
+    "whiff": [
+      857,
+      405
+    ],
+    "brace": [
+      1509,
+      861
+    ],
+    "hurt": [
+      532,
+      520
+    ],
+    "maw": [
+      756,
+      455
+    ],
+    "crush": [
+      761,
+      456
+    ],
+    "wince": [
+      1509,
+      861
+    ],
+    "grimace": [
+      1509,
+      861
+    ]
+  },
+  "rig": {
+    "idle": [
+      760,
+      4,
+      0.5581668625146886,
+      225,
+      364,
+      -37
+    ],
+    "gather": [
+      299,
+      5,
+      1.33,
+      282,
+      278,
+      -8
+    ],
+    "push": [
+      342,
+      5,
+      1.31,
+      311,
+      346,
+      33
+    ],
+    "stretch": [
+      358,
+      5,
+      1.439,
+      185,
+      405,
+      -4
+    ],
+    "float": [
+      323,
+      5,
+      1.413,
+      286,
+      396,
+      24
+    ],
+    "reach": [
+      317,
+      4,
+      1.347,
+      300,
+      365,
+      -10
+    ],
+    "contact": [
+      315,
+      5,
+      1.313,
+      319,
+      320,
+      -32
+    ],
+    "support": [
+      330,
+      4,
+      1.27,
+      311,
+      314,
+      -38
+    ],
+    "fold": [
+      341,
+      5,
+      1.25,
+      270,
+      291,
+      -50
+    ],
+    "coil": [
+      395,
+      7,
+      1.19,
+      198,
+      368,
+      -14
+    ],
+    "wind": [
+      325,
+      6,
+      1.134,
+      250,
+      342,
+      -6
+    ],
+    "lift": [
+      361,
+      6,
+      1.154,
+      300,
+      304,
+      46
+    ],
+    "open": [
+      352,
+      5,
+      1.31,
+      260,
+      389,
+      0
+    ],
+    "snap": [
+      362,
+      6,
+      1.345,
+      264,
+      403,
+      0
+    ],
+    "catch": [
+      309,
+      5,
+      1.2,
+      295,
+      325,
+      -63
+    ],
+    "land": [
+      376,
+      5,
+      1.177,
+      248,
+      357,
+      0
+    ],
+    "shock": [
+      760,
+      4,
+      0.5581668625146886,
+      225,
+      364,
+      -37
+    ],
+    "tense": [
+      423,
+      6,
+      1.142,
+      216,
+      379,
+      -35
+    ],
+    "sink": [
+      400,
+      6,
+      1.12,
+      202,
+      369,
+      -26
+    ],
+    "dead": [
+      382,
+      12,
+      1.18,
+      157,
+      427,
+      -18
+    ],
+    "alert": [
+      760,
+      4,
+      0.5581668625146886,
+      225,
+      364,
+      -37
+    ],
+    "dodge": [
+      371,
+      5,
+      1.2,
+      159,
+      392,
+      -22
+    ],
+    "whiff": [
+      445,
+      6,
+      1.09,
+      202,
+      361,
+      -20
+    ],
+    "brace": [
+      760,
+      4,
+      0.5581668625146886,
+      225,
+      364,
+      -37
+    ],
+    "hurt": [
+      237,
+      5,
+      1.26,
+      325,
+      273,
+      -24
+    ],
+    "maw": [
+      392,
+      6,
+      1.176,
+      300,
+      381,
+      -6
+    ],
+    "crush": [
+      402,
+      6,
+      1.176,
+      300,
+      381,
+      -6
+    ],
+    "wince": [
+      760,
+      4,
+      0.5581668625146886,
+      225,
+      364,
+      -37
+    ],
+    "grimace": [
+      760,
+      4,
+      0.5581668625146886,
+      225,
+      364,
+      -37
+    ]
+  },
+  "phases": [
+    "Стойка",
+    "Насторожилась",
+    "Толчок",
+    "Отрыв",
+    "Полёт",
+    "Приземление",
+    "Опора",
+    "Перенос веса",
+    "Группировка",
+    "Разбег",
+    "Торможение",
+    "Упор",
+    "Подготовка",
+    "Бросок",
+    "Укус",
+    "Возврат в стойку",
+    "Рядом с целью",
+    "Накопление силы",
+    "Критический укус",
+    "Промах",
+    "Угроза",
+    "Перед ударом",
+    "Удар",
+    "Отдача",
+    "Тяжёлый удар",
+    "Потеря опоры",
+    "Припала к земле",
+    "Подъём",
+    "Шаг вперёд",
+    "Уклонение",
+    "Пригнулась",
+    "Ушла под удар",
+    "Защита",
+    "Частичный блок",
+    "Полный блок",
+    "Снятие защиты",
+    "Головокружение",
+    "Вытянулась",
+    "Осела",
+    "Стоп-кадр"
+  ],
+  "schema": 2,
+  "sourceSchema": 1,
+  "source": "Grivensburg_Enemy_Motion_v1.html",
+  "textures": {
+    "512": {
+      "longSide": 512,
+      "quality": 82
+    },
+    "768": {
+      "longSide": 768,
+      "quality": 92
+    }
+  },
+  "poses": {
+    "idle": {
+      "512": "idle/512/idle.webp",
+      "768": "idle/768/idle.webp"
+    },
+    "alert": {
+      "512": "idle/512/alert.webp",
+      "768": "idle/768/alert.webp"
+    },
+    "gather": {
+      "512": "run/512/gather.webp",
+      "768": "run/768/gather.webp"
+    },
+    "push": {
+      "512": "run/512/push.webp",
+      "768": "run/768/push.webp"
+    },
+    "stretch": {
+      "512": "run/512/stretch.webp",
+      "768": "run/768/stretch.webp"
+    },
+    "float": {
+      "512": "run/512/float.webp",
+      "768": "run/768/float.webp"
+    },
+    "reach": {
+      "512": "run/512/reach.webp",
+      "768": "run/768/reach.webp"
+    },
+    "contact": {
+      "512": "run/512/contact.webp",
+      "768": "run/768/contact.webp"
+    },
+    "support": {
+      "512": "run/512/support.webp",
+      "768": "run/768/support.webp"
+    },
+    "fold": {
+      "512": "run/512/fold.webp",
+      "768": "run/768/fold.webp"
+    },
+    "brace": {
+      "512": "block/512/brace.webp",
+      "768": "block/768/brace.webp"
+    },
+    "coil": {
+      "512": "attack/512/coil.webp",
+      "768": "attack/768/coil.webp"
+    },
+    "dodge": {
+      "512": "dodge/512/dodge.webp",
+      "768": "dodge/768/dodge.webp"
+    },
+    "shock": {
+      "512": "hit/512/shock.webp",
+      "768": "hit/768/shock.webp"
+    },
+    "tense": {
+      "512": "hit/512/tense.webp",
+      "768": "hit/768/tense.webp"
+    },
+    "hurt": {
+      "512": "heavy_hit/512/hurt.webp",
+      "768": "heavy_hit/768/hurt.webp"
+    },
+    "land": {
+      "512": "attack/512/land.webp",
+      "768": "attack/768/land.webp"
+    },
+    "sink": {
+      "512": "death/512/sink.webp",
+      "768": "death/768/sink.webp"
+    },
+    "dead": {
+      "512": "death/512/dead.webp",
+      "768": "death/768/dead.webp"
+    },
+    "wince": {
+      "512": "stun/512/wince.webp",
+      "768": "stun/768/wince.webp"
+    },
+    "grimace": {
+      "512": "stun/512/grimace.webp",
+      "768": "stun/768/grimace.webp"
+    },
+    "wind": {
+      "512": "attack/512/wind.webp",
+      "768": "attack/768/wind.webp"
+    },
+    "lift": {
+      "512": "attack/512/lift.webp",
+      "768": "attack/768/lift.webp"
+    },
+    "open": {
+      "512": "attack/512/open.webp",
+      "768": "attack/768/open.webp"
+    },
+    "snap": {
+      "512": "attack/512/snap.webp",
+      "768": "attack/768/snap.webp"
+    },
+    "catch": {
+      "512": "attack/512/catch.webp",
+      "768": "attack/768/catch.webp"
+    },
+    "maw": {
+      "512": "critical/512/maw.webp",
+      "768": "critical/768/maw.webp"
+    },
+    "crush": {
+      "512": "critical/512/crush.webp",
+      "768": "critical/768/crush.webp"
+    },
+    "whiff": {
+      "512": "miss/512/whiff.webp",
+      "768": "miss/768/whiff.webp"
+    }
+  },
+  "clips": {
+    "@rest": "idle/motion.json",
+    "@run": "run/motion.json",
+    "punch": "attack/motion.json",
+    "@boost": "critical/motion.json",
+    "@empty": "miss/motion.json",
+    "@hit": "hit/motion.json",
+    "@crit": "heavy_hit/motion.json",
+    "@miss": "dodge/motion.json",
+    "@partial": "partial_block/motion.json",
+    "@block": "block/motion.json",
+    "@flex": "stun/motion.json",
+    "@dead": "death/motion.json"
+  },
+  "moves": {
+    "idle": "@rest",
+    "run": "@run",
+    "attack": "punch",
+    "critical": "@boost",
+    "miss": "@empty",
+    "hit": "@hit",
+    "heavy_hit": "@crit",
+    "dodge": "@miss",
+    "partial_block": "@partial",
+    "block": "@block",
+    "stun": "@flex",
+    "death": "@dead"
+  },
+  "attacks": [
+    "punch",
+    "@boost",
+    "@empty"
+  ]
+}

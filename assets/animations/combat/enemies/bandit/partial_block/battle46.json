@@ -1,0 +1,38 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bandit",
+  "move": "partial_block",
+  "label": "Частичная защита",
+  "id": "partial",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.defense === \"half\"",
+  "renderer": [
+    "unitAt",
+    "protectedPose",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -6,
+      "guard"
+    ],
+    [
+      13,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_bandit_idle",
+    "guard": "b_bandit_guard"
+  },
+  "textures": {
+    "b_bandit_idle": "../idle/battle46/idle.webp",
+    "b_bandit_guard": "../block/battle46/guard.webp"
+  }
+}

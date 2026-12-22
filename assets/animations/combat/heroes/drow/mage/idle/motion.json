@@ -1,0 +1,20 @@
+{
+  "id": "idle",
+  "role": "mage",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Стойка",
+    "kind": "pose",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "idle",
+      "heroBeat"
+    ],
+    "cue": "Ожидание между действиями"
+  },
+  "modelFallback": true
+}

@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "source": [
+    "HF45 4.6",
+    "Enemies Battle HD v2",
+    "Enemy Motion v1"
+  ],
+  "heroModels": "../../heroes/combat/drow/manifest.json",
+  "enemyModels": "../../enemies/combat/manifest.json",
+  "heroes": {
+    "drow": {
+      "warrior": "heroes/drow/warrior/actions.json",
+      "priest": "heroes/drow/priest/actions.json",
+      "archer": "heroes/drow/archer/actions.json",
+      "mage": "heroes/drow/mage/actions.json",
+      "rogue": "heroes/drow/rogue/actions.json",
+      "bard": "heroes/drow/bard/actions.json"
+    }
+  },
+  "enemies": {
+    "fat_rat": "enemies/fat_rat/actions.json",
+    "rat_king": "enemies/rat_king/actions.json",
+    "wolf": "enemies/wolf/actions.json",
+    "alfa_wolf": "enemies/alfa_wolf/actions.json",
+    "bandit": "enemies/bandit/actions.json",
+    "bandit_archer": "enemies/bandit_archer/actions.json",
+    "bandit_boss": "enemies/bandit_boss/actions.json"
+  },
+  "media": "media.json",
+  "sourceData": "shared/hf45/source.json"
+}

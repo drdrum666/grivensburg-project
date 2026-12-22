@@ -1,0 +1,24 @@
+{
+  "id": "reply",
+  "role": "rogue",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Ударить перехватчика",
+    "kind": "variant",
+    "action": "attack",
+    "event": "melee",
+    "viewerId": "exposed",
+    "animationId": "exposed",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "strikeFX"
+    ],
+    "fx": "shadow",
+    "cue": "s.reply",
+    "variantOf": "attack"
+  },
+  "base": "../attack/motion.json"
+}

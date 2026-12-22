@@ -1,0 +1,59 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "chief",
+  "move": "miss",
+  "label": "Промах атакующего",
+  "id": "attack_miss",
+  "action": "attack",
+  "event": "melee",
+  "viewerId": "punch",
+  "cue": "event.hit === false",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "attackFrameRelativeToImpact",
+  "samples": [
+    [
+      -13,
+      "wind"
+    ],
+    [
+      -4.1,
+      "guard"
+    ],
+    [
+      -2,
+      "strike"
+    ],
+    [
+      5,
+      "follow"
+    ],
+    [
+      17,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_chief_idle",
+    "wind": "b_chief_wind",
+    "guard": "b_chief_guard",
+    "strike": "b_chief_strike",
+    "follow": "b_chief_follow",
+    "run": "b_chief_run"
+  },
+  "textures": {
+    "b_chief_idle": "../idle/battle46/idle.webp",
+    "b_chief_wind": "../attack/battle46/wind.webp",
+    "b_chief_guard": "../block/battle46/guard.webp",
+    "b_chief_strike": "../attack/battle46/strike.webp",
+    "b_chief_follow": "../attack/battle46/follow.webp",
+    "b_chief_run": "../run/battle46/run.webp"
+  }
+}

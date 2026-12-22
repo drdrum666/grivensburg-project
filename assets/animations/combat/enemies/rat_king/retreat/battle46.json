@@ -1,0 +1,51 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "ratKing",
+  "move": "retreat",
+  "label": "Отступить",
+  "id": "retreat",
+  "action": "retreat",
+  "event": "move",
+  "viewerId": null,
+  "cue": "pieces → stride",
+  "renderer": [
+    "pieces",
+    "travel",
+    "runningUnit",
+    "gallop"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "stridePhase",
+  "samples": [
+    [
+      0,
+      "run1"
+    ],
+    [
+      0.23,
+      "run2"
+    ],
+    [
+      0.49,
+      "run3"
+    ],
+    [
+      0.72,
+      "run4"
+    ]
+  ],
+  "poses": {
+    "run1": "b_ratKing_run1",
+    "run2": "b_ratKing_run2",
+    "run3": "b_ratKing_run3",
+    "run4": "b_ratKing_run4"
+  },
+  "textures": {
+    "b_ratKing_run1": "../run/battle46/run1.webp",
+    "b_ratKing_run2": "../run/battle46/run2.webp",
+    "b_ratKing_run3": "../run/battle46/run3.webp",
+    "b_ratKing_run4": "../run/battle46/run4.webp"
+  }
+}

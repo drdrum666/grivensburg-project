@@ -1,0 +1,30 @@
+{
+  "move": "drop_ball",
+  "legacy": "@drop",
+  "poster": "idle",
+  "poses": [
+    "idle"
+  ],
+  "id": "drop",
+  "label": "Бросить мяч",
+  "loop": false,
+  "length": 9,
+  "startX": 939,
+  "events": [
+    {
+      "at": 2,
+      "text": "Выпустил мяч",
+      "kind": "drop"
+    },
+    {
+      "at": 6,
+      "text": "Отскок",
+      "kind": "bounce"
+    }
+  ],
+  "frames": [
+    [0,"idle",939,0,0,39,""],
+    [2,"idle",937,0,-0.77,40,""],
+    [6,"idle",939,0,0,41,""]
+  ]
+}

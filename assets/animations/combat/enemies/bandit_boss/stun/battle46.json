@@ -1,0 +1,95 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "chief",
+  "move": "stun",
+  "label": "Адский флекс",
+  "id": "flex",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.stun",
+  "renderer": [
+    "danceUnit",
+    "continueDancing",
+    "stylizeDance",
+    "danceFX"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "loopFrom": 7,
+  "loopLength": 54,
+  "samples": [
+    [
+      7,
+      "guard"
+    ],
+    [
+      11,
+      "idle"
+    ],
+    [
+      15,
+      "yell"
+    ],
+    [
+      20,
+      "guard"
+    ],
+    [
+      24,
+      "guard"
+    ],
+    [
+      27,
+      "wind"
+    ],
+    [
+      32,
+      "hurt"
+    ],
+    [
+      37,
+      "guard"
+    ],
+    [
+      41,
+      "idle"
+    ],
+    [
+      45,
+      "yell"
+    ],
+    [
+      50,
+      "guard"
+    ],
+    [
+      54,
+      "wind"
+    ],
+    [
+      59,
+      "hurt"
+    ],
+    [
+      63,
+      "guard"
+    ]
+  ],
+  "poses": {
+    "guard": "b_chief_guard",
+    "idle": "b_chief_idle",
+    "yell": "b_chief_yell",
+    "wind": "b_chief_wind",
+    "hurt": "b_chief_hurt"
+  },
+  "textures": {
+    "b_chief_guard": "../block/battle46/guard.webp",
+    "b_chief_idle": "../idle/battle46/idle.webp",
+    "b_chief_yell": "../roar/battle46/yell.webp",
+    "b_chief_wind": "../attack/battle46/wind.webp",
+    "b_chief_hurt": "../hit/battle46/hurt.webp"
+  }
+}

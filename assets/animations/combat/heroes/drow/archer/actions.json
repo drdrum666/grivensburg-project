@@ -1,0 +1,563 @@
+{
+  "type": "archer",
+  "label": "Лучник",
+  "models": [
+    "archer_female_drow_base_1",
+    "archer_male_drow_base_1"
+  ],
+  "modelManifest": "../../../../../heroes/combat/drow/manifest.json",
+  "actions": {
+    "attack": {
+      "label": "Выстрел",
+      "kind": "action",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "arrow",
+      "animationId": "arrow",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "motion": "attack/motion.json"
+    },
+    "attack_critical": {
+      "label": "Критическая атака",
+      "kind": "variant",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "bullseye",
+      "animationId": "bullseye",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "cue": "event.crit === true",
+      "motion": "attack_critical/motion.json"
+    },
+    "attack_miss": {
+      "label": "Промах атакующего",
+      "kind": "variant",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "arrow",
+      "animationId": "arrow",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "cue": "event.hit === false",
+      "variantOf": "attack",
+      "motion": "attack_miss/motion.json"
+    },
+    "idle": {
+      "label": "Стойка",
+      "kind": "pose",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "idle",
+        "heroBeat"
+      ],
+      "cue": "Ожидание между действиями",
+      "motion": "idle/motion.json"
+    },
+    "stride": {
+      "label": "Смена позиции",
+      "kind": "movement",
+      "action": "stride",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "aliases": [
+        "run"
+      ],
+      "cue": "trail.path",
+      "durationMs": "max(530, 180 + 224 × steps)",
+      "motion": "stride/motion.json"
+    },
+    "retreat": {
+      "label": "Отступить",
+      "kind": "movement",
+      "action": "retreat",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "relatedTrack": "retreat",
+      "safe": "!actor.safeUsed",
+      "motion": "retreat/motion.json"
+    },
+    "climb": {
+      "label": "Подняться",
+      "kind": "movement",
+      "action": "climb",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "motion": "climb/motion.json"
+    },
+    "descend": {
+      "label": "Спуститься",
+      "kind": "movement",
+      "action": "descend",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "motion": "descend/motion.json"
+    },
+    "pass": {
+      "label": "Пропустить ход",
+      "kind": "action",
+      "action": "pass",
+      "event": "wait",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "idle"
+      ],
+      "durationMs": 840,
+      "motion": "pass/motion.json"
+    },
+    "potion": {
+      "label": "Зелье здоровья",
+      "kind": "action",
+      "action": "potion",
+      "event": "heal",
+      "viewerId": "potionhp",
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "stockPotion",
+        "potionEffect"
+      ],
+      "fx": "potion",
+      "cue": "target === actor",
+      "motion": "potion/motion.json"
+    },
+    "hit": {
+      "label": "Получение урона",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.amount < 0",
+      "motion": "hit/motion.json"
+    },
+    "hit_critical": {
+      "label": "Получение критического урона",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.crit && event.amount < 0",
+      "aliases": [
+        "crit"
+      ],
+      "motion": "hit_critical/motion.json"
+    },
+    "miss": {
+      "label": "Уход от промаха",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.hit === false",
+      "outcome": "miss",
+      "motion": "miss/motion.json"
+    },
+    "dodge": {
+      "label": "Уклонение",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"dodge\"",
+      "outcome": "partial",
+      "motion": "dodge/motion.json"
+    },
+    "partial": {
+      "label": "Частичная защита",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"half\"",
+      "outcome": "partial",
+      "motion": "partial/motion.json"
+    },
+    "parry": {
+      "label": "Парирование",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"parry\"",
+      "outcome": "partial",
+      "motion": "parry/motion.json"
+    },
+    "guard_hit": {
+      "label": "Полный блок",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"block\"",
+      "outcome": "block",
+      "motion": "guard_hit/motion.json"
+    },
+    "death": {
+      "label": "Смерть",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": "death",
+      "animationId": null,
+      "renderer": [
+        "gbTranslate",
+        "fallenActor",
+        "gbHeroDown"
+      ],
+      "cue": "hpAfter <= 0 && damage > 0",
+      "motion": "death/motion.json"
+    },
+    "burn": {
+      "label": "Горение",
+      "kind": "status",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "makeSnap",
+        "statuses"
+      ],
+      "status": "burn",
+      "cue": "actor.burn && event.amount < 0",
+      "motion": "burn/motion.json"
+    },
+    "double": {
+      "label": "Две стрелы в цель",
+      "kind": "action",
+      "action": "double",
+      "event": "arrow",
+      "viewerId": "double",
+      "animationId": "double",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "gbArrowCues",
+        "gbArrowBars"
+      ],
+      "fx": "double",
+      "cue": "Два попадания рассчитываются раздельно. При гибели цели от первой стрелы — arrow.",
+      "singleViewerId": "arrow",
+      "motion": "double/motion.json"
+    },
+    "mark": {
+      "label": "Метка охотника",
+      "kind": "action",
+      "action": "mark",
+      "event": "status",
+      "viewerId": "mark",
+      "animationId": "mark",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "effects"
+      ],
+      "fx": "mark",
+      "ability": "hunter_mark",
+      "status": "hunterMark",
+      "motion": "mark/motion.json"
+    },
+    "tactical_superiority": {
+      "label": "Тактическое превосходство",
+      "kind": "passive",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "buildEvent",
+        "statuses"
+      ],
+      "proc": "tactical_superiority",
+      "trigger": "endTurn",
+      "relatedTrack": "bonus",
+      "cue": "Очередь получает bonusAttack",
+      "motion": "tactical_superiority/motion.json"
+    },
+    "bonus": {
+      "label": "Дополнительный выстрел",
+      "kind": "variant",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "arrow",
+      "animationId": "arrow",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "cue": "s.queue[0]?.bonusAttack",
+      "variantOf": "attack",
+      "relatedTrack": "bonus",
+      "motion": "bonus/motion.json"
+    },
+    "potionmp": {
+      "kind": "library",
+      "label": "Зелье маны",
+      "viewerId": "potionmp",
+      "renderer": [
+        "stockPotion",
+        "potionEffect"
+      ],
+      "motion": "potionmp/motion.json"
+    }
+  },
+  "tracks": {
+    "arrow": "attack/motion.json",
+    "bullseye": "attack_critical/motion.json",
+    "mark": "mark/motion.json",
+    "double": "double/motion.json",
+    "split": "split/motion.json",
+    "retreat": "atlas_retreat/motion.json",
+    "bonus": "atlas_bonus/motion.json"
+  },
+  "statuses": {
+    "burn": {
+      "label": "Горение",
+      "field": "burn",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "wolf_grip": {
+      "label": "Захват",
+      "field": "pinned",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "song": {
+      "label": "Качевый риф",
+      "field": "song",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "god_protection": {
+      "label": "Божья защита",
+      "field": "armor",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "fear": {
+      "label": "Вой",
+      "field": "howled",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    }
+  },
+  "library": {
+    "arrow": {
+      "animationId": "arrow",
+      "label": "Выстрел",
+      "ref": "A03",
+      "sourceFrames": 67,
+      "sourceMarks": [
+        36
+      ],
+      "release": null,
+      "moves": [
+        "attack",
+        "attack_miss",
+        "bonus"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "bullseye": {
+      "animationId": "bullseye",
+      "label": "Критический выстрел",
+      "ref": "A05",
+      "sourceFrames": 64,
+      "sourceMarks": [
+        31
+      ],
+      "release": null,
+      "moves": [
+        "attack_critical"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "mark": {
+      "animationId": "mark",
+      "label": "Метка охотника",
+      "ref": "A07",
+      "sourceFrames": 66,
+      "sourceMarks": [
+        37
+      ],
+      "release": null,
+      "moves": [
+        "mark"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "double": {
+      "animationId": "double",
+      "label": "Две стрелы в цель",
+      "ref": "A09",
+      "sourceFrames": 81,
+      "sourceMarks": [
+        33,
+        51
+      ],
+      "release": null,
+      "moves": [
+        "double"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "split": {
+      "animationId": "split",
+      "label": "Две цели",
+      "ref": "A10",
+      "sourceFrames": 81,
+      "sourceMarks": [
+        33,
+        51
+      ],
+      "release": null,
+      "moves": [],
+      "related": [],
+      "usage": "library"
+    },
+    "retreat": {
+      "animationId": "retreat",
+      "label": "Отойти без штрафа",
+      "ref": "A13",
+      "sourceFrames": 55,
+      "sourceMarks": [
+        21
+      ],
+      "release": null,
+      "moves": [],
+      "related": [
+        "retreat"
+      ],
+      "usage": "related"
+    },
+    "bonus": {
+      "animationId": "bonus",
+      "label": "Тактическое превосходство",
+      "ref": "A16",
+      "sourceFrames": 78,
+      "sourceMarks": [
+        47
+      ],
+      "release": null,
+      "moves": [],
+      "related": [
+        "tactical_superiority",
+        "bonus"
+      ],
+      "usage": "related"
+    }
+  }
+}

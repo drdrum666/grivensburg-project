@@ -1,0 +1,25 @@
+{
+  "id": "impenetrable",
+  "role": "warrior",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Непробиваемый",
+    "kind": "passive",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "buildEvent",
+      "statuses"
+    ],
+    "proc": "impenetrable",
+    "trigger": "damage",
+    "relatedTrack": "passive",
+    "cue": "Пассивный полный блок"
+  },
+  "related": "../passive/motion.json",
+  "modelFallback": true
+}

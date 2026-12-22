@@ -1,0 +1,26 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "maul",
+  "label": "Терзание",
+  "id": "maul",
+  "action": "jump",
+  "event": "melee",
+  "viewerId": "maul",
+  "cue": "actor.enraged && actor.pinnedTo",
+  "renderer": [
+    "beastBeat",
+    "standOver"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "poses": {
+    "pin": "b_direwolf_pin",
+    "maul": "b_direwolf_maul"
+  },
+  "textures": {
+    "b_direwolf_pin": "../hold/battle46/pin.webp",
+    "b_direwolf_maul": "battle46/maul.webp"
+  }
+}

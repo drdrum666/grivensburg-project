@@ -1,0 +1,84 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "ratKing",
+  "move": "critical",
+  "label": "Критическая атака",
+  "id": "attack_critical",
+  "action": "attack",
+  "event": "melee",
+  "viewerId": "punch",
+  "cue": "event.crit === true",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "beastBeat",
+    "animalPose",
+    "biteAndRecoil",
+    "gallop"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "attackFrameRelativeToImpact",
+  "samples": [
+    [
+      -13,
+      "brake"
+    ],
+    [
+      -10,
+      "wind"
+    ],
+    [
+      -7,
+      "coil"
+    ],
+    [
+      -1,
+      "strike"
+    ],
+    [
+      5,
+      "follow"
+    ],
+    [
+      10,
+      "brake"
+    ],
+    [
+      14,
+      "wind"
+    ],
+    [
+      18,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "alert": "b_ratKing_alert",
+    "brake": "b_ratKing_brake",
+    "wind": "b_ratKing_wind",
+    "coil": "b_ratKing_coil",
+    "strike": "b_ratKing_strike",
+    "follow": "b_ratKing_follow",
+    "idle": "b_ratKing_idle",
+    "run1": "b_ratKing_run1",
+    "run2": "b_ratKing_run2",
+    "run3": "b_ratKing_run3",
+    "run4": "b_ratKing_run4"
+  },
+  "textures": {
+    "b_ratKing_alert": "../alert/battle46/alert.webp",
+    "b_ratKing_brake": "../dodge/battle46/brake.webp",
+    "b_ratKing_wind": "../attack/battle46/wind.webp",
+    "b_ratKing_coil": "../attack/battle46/coil.webp",
+    "b_ratKing_strike": "../attack/battle46/strike.webp",
+    "b_ratKing_follow": "../attack/battle46/follow.webp",
+    "b_ratKing_idle": "../idle/battle46/idle.webp",
+    "b_ratKing_run1": "../run/battle46/run1.webp",
+    "b_ratKing_run2": "../run/battle46/run2.webp",
+    "b_ratKing_run3": "../run/battle46/run3.webp",
+    "b_ratKing_run4": "../run/battle46/run4.webp"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "move": "maul",
+  "legacy": "maul",
+  "poster": "maul",
+  "poses": [
+    "pin",
+    "maul"
+  ],
+  "id": "maul",
+  "label": "Терзание",
+  "loop": false,
+  "length": 45,
+  "startX": 167,
+  "events": [
+    {
+      "at": 7,
+      "text": "Укус",
+      "kind": "maul"
+    },
+    {
+      "at": 18,
+      "text": "Рывок",
+      "kind": "maulAgain"
+    }
+  ],
+  "targetTrack": [
+    [
+      0,
+      "prone",
+      -442,
+      0
+    ]
+  ],
+  "rageFrom": 0,
+  "next": "@hold",
+  "frames": [
+    [0,"pin",167,0,0,59,""],
+    [7,"maul",221,0,0,66,"maul"],
+    [8,"maul",221,0,0,66,""],
+    [12,"pin",180,0,0,67,""],
+    [18,"maul",221,0,0,66,"maul"],
+    [19,"maul",221,0,0,66,""],
+    [24,"pin",180,0,0,67,""],
+    [30,"pin",167,0,0,59,""]
+  ]
+}

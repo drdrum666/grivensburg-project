@@ -1,0 +1,21 @@
+{
+  "id": "hit",
+  "role": "warrior",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Получение урона",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbTranslate",
+      "applyImpactPose"
+    ],
+    "cue": "event.amount < 0"
+  },
+  "modelFallback": true
+}

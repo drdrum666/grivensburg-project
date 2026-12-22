@@ -1,0 +1,25 @@
+{
+  "id": "death",
+  "role": "rogue",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Смерть",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": "death",
+    "animationId": null,
+    "renderer": [
+      "gbTranslate",
+      "fallenActor",
+      "gbHeroDown"
+    ],
+    "cue": "hpAfter <= 0 && damage > 0"
+  },
+  "modelFallback": true,
+  "textures": {
+    "floor_rogueF1": "floor_rogueF1.webp",
+    "floor_rogueM1": "floor_rogueM1.webp"
+  }
+}

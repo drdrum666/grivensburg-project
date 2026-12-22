@@ -1,0 +1,22 @@
+{
+  "id": "burn",
+  "role": "archer",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Горение",
+    "kind": "status",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "makeSnap",
+      "statuses"
+    ],
+    "status": "burn",
+    "cue": "actor.burn && event.amount < 0"
+  },
+  "modelFallback": true
+}

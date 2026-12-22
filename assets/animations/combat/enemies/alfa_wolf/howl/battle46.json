@@ -1,0 +1,64 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "howl",
+  "label": "Устрашающий вой",
+  "id": "howl",
+  "action": "howl",
+  "event": "shout",
+  "viewerId": "howl",
+  "renderer": [
+    "beastBeat",
+    "beastEffects",
+    "wolfBanner",
+    "animalAudio"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "frame",
+  "samples": [
+    [
+      0,
+      "idle"
+    ],
+    [
+      3,
+      "coil"
+    ],
+    [
+      8,
+      "breath"
+    ],
+    [
+      13,
+      "howl"
+    ],
+    [
+      48,
+      "breath"
+    ],
+    [
+      54,
+      "alert"
+    ],
+    [
+      60,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_direwolf_idle",
+    "coil": "b_direwolf_coil",
+    "breath": "b_direwolf_breath",
+    "howl": "b_direwolf_howl",
+    "alert": "b_direwolf_alert"
+  },
+  "textures": {
+    "b_direwolf_idle": "../idle/battle46/idle.webp",
+    "b_direwolf_coil": "../attack/battle46/coil.webp",
+    "b_direwolf_breath": "battle46/breath.webp",
+    "b_direwolf_howl": "battle46/howl.webp",
+    "b_direwolf_alert": "../alert/battle46/alert.webp"
+  }
+}

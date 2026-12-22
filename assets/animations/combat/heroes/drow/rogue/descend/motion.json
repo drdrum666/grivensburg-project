@@ -1,0 +1,22 @@
+{
+  "id": "descend",
+  "role": "rogue",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Спуститься",
+    "kind": "movement",
+    "action": "descend",
+    "event": "move",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "pieces",
+      "travel",
+      "runningUnit"
+    ],
+    "variantOf": "stride",
+    "cue": "pieces → stride"
+  },
+  "modelFallback": true
+}

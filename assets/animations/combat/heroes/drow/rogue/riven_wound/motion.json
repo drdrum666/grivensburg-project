@@ -1,0 +1,25 @@
+{
+  "id": "riven_wound",
+  "role": "rogue",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Рваная рана",
+    "kind": "passive",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "buildEvent",
+      "statuses"
+    ],
+    "proc": "riven_wound",
+    "trigger": "damage",
+    "relatedTrack": "riven",
+    "cue": "Попадание без эффекта glance"
+  },
+  "related": "../riven/motion.json",
+  "modelFallback": true
+}

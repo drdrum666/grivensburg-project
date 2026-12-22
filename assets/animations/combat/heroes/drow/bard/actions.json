@@ -1,0 +1,526 @@
+{
+  "type": "bard",
+  "label": "Бард",
+  "models": [
+    "bard_female_drow_base_1",
+    "bard_male_drow_base_1",
+    "bard_male_drow_base_2"
+  ],
+  "modelManifest": "../../../../../heroes/combat/drow/manifest.json",
+  "actions": {
+    "attack": {
+      "label": "Удар по струнам",
+      "kind": "action",
+      "action": "attack",
+      "event": "magic",
+      "viewerId": "song",
+      "animationId": "song",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "effects"
+      ],
+      "fx": "bard",
+      "motion": "attack/motion.json"
+    },
+    "attack_critical": {
+      "label": "Критическая атака",
+      "kind": "variant",
+      "action": "attack",
+      "event": "magic",
+      "viewerId": "chord",
+      "animationId": "chord",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "effects"
+      ],
+      "fx": "bard",
+      "cue": "event.crit === true",
+      "motion": "attack_critical/motion.json"
+    },
+    "attack_miss": {
+      "label": "Промах атакующего",
+      "kind": "variant",
+      "action": "attack",
+      "event": "magic",
+      "viewerId": "song",
+      "animationId": "song",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "effects"
+      ],
+      "fx": "bard",
+      "cue": "event.hit === false",
+      "variantOf": "attack",
+      "motion": "attack_miss/motion.json"
+    },
+    "idle": {
+      "label": "Стойка",
+      "kind": "pose",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "idle",
+        "heroBeat"
+      ],
+      "cue": "Ожидание между действиями",
+      "motion": "idle/motion.json"
+    },
+    "stride": {
+      "label": "Смена позиции",
+      "kind": "movement",
+      "action": "stride",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "aliases": [
+        "run"
+      ],
+      "cue": "trail.path",
+      "durationMs": "max(530, 180 + 224 × steps)",
+      "motion": "stride/motion.json"
+    },
+    "retreat": {
+      "label": "Отступить",
+      "kind": "movement",
+      "action": "retreat",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "motion": "retreat/motion.json"
+    },
+    "climb": {
+      "label": "Подняться",
+      "kind": "movement",
+      "action": "climb",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "motion": "climb/motion.json"
+    },
+    "descend": {
+      "label": "Спуститься",
+      "kind": "movement",
+      "action": "descend",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "motion": "descend/motion.json"
+    },
+    "pass": {
+      "label": "Пропустить ход",
+      "kind": "action",
+      "action": "pass",
+      "event": "wait",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "idle"
+      ],
+      "durationMs": 840,
+      "motion": "pass/motion.json"
+    },
+    "potion": {
+      "label": "Зелье здоровья",
+      "kind": "action",
+      "action": "potion",
+      "event": "heal",
+      "viewerId": "potionhp",
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "stockPotion",
+        "potionEffect"
+      ],
+      "fx": "potion",
+      "cue": "target === actor",
+      "motion": "potion/motion.json"
+    },
+    "hit": {
+      "label": "Получение урона",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.amount < 0",
+      "motion": "hit/motion.json"
+    },
+    "hit_critical": {
+      "label": "Получение критического урона",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.crit && event.amount < 0",
+      "aliases": [
+        "crit"
+      ],
+      "motion": "hit_critical/motion.json"
+    },
+    "miss": {
+      "label": "Уход от промаха",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.hit === false",
+      "outcome": "miss",
+      "motion": "miss/motion.json"
+    },
+    "dodge": {
+      "label": "Уклонение",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"dodge\"",
+      "outcome": "partial",
+      "motion": "dodge/motion.json"
+    },
+    "partial": {
+      "label": "Частичная защита",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"half\"",
+      "outcome": "partial",
+      "motion": "partial/motion.json"
+    },
+    "parry": {
+      "label": "Парирование",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"parry\"",
+      "outcome": "partial",
+      "motion": "parry/motion.json"
+    },
+    "guard_hit": {
+      "label": "Полный блок",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"block\"",
+      "outcome": "block",
+      "motion": "guard_hit/motion.json"
+    },
+    "death": {
+      "label": "Смерть",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": "death",
+      "animationId": null,
+      "renderer": [
+        "gbTranslate",
+        "fallenActor",
+        "gbHeroDown"
+      ],
+      "cue": "hpAfter <= 0 && damage > 0",
+      "motion": "death/motion.json"
+    },
+    "burn": {
+      "label": "Горение",
+      "kind": "status",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "makeSnap",
+        "statuses"
+      ],
+      "status": "burn",
+      "cue": "actor.burn && event.amount < 0",
+      "motion": "burn/motion.json"
+    },
+    "song": {
+      "label": "Качевый риф",
+      "kind": "action",
+      "action": "song",
+      "event": "song",
+      "viewerId": "riff",
+      "animationId": "riff",
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "heroBeat",
+        "effects"
+      ],
+      "fx": "bardRiff",
+      "status": "song",
+      "aliases": [
+        "groovy_riff"
+      ],
+      "motion": "song/motion.json"
+    },
+    "hell_flex": {
+      "label": "Адский флекс",
+      "kind": "passive",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "buildEvent",
+        "statuses",
+        "danceUnit",
+        "danceFX"
+      ],
+      "proc": "hell_flex",
+      "trigger": "attack",
+      "relatedTrack": "dance",
+      "cue": "Дезориентация после попадания",
+      "motion": "hell_flex/motion.json"
+    },
+    "potionmp": {
+      "kind": "library",
+      "label": "Зелье маны",
+      "viewerId": "potionmp",
+      "renderer": [
+        "stockPotion",
+        "potionEffect"
+      ],
+      "motion": "potionmp/motion.json"
+    }
+  },
+  "tracks": {
+    "song": "attack/motion.json",
+    "chord": "attack_critical/motion.json",
+    "dance": "dance/motion.json",
+    "riff": "song/motion.json",
+    "taunt": "taunt/motion.json",
+    "anthem": "anthem/motion.json",
+    "fortune": "fortune/motion.json"
+  },
+  "statuses": {
+    "burn": {
+      "label": "Горение",
+      "field": "burn",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "wolf_grip": {
+      "label": "Захват",
+      "field": "pinned",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "song": {
+      "label": "Качевый риф",
+      "field": "song",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "god_protection": {
+      "label": "Божья защита",
+      "field": "armor",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "fear": {
+      "label": "Вой",
+      "field": "howled",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    }
+  },
+  "library": {
+    "song": {
+      "animationId": "song",
+      "label": "Музыкальная атака",
+      "ref": "B04",
+      "sourceFrames": 68,
+      "sourceMarks": [
+        33
+      ],
+      "release": null,
+      "moves": [
+        "attack",
+        "attack_miss"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "chord": {
+      "animationId": "chord",
+      "label": "Критический аккорд",
+      "ref": "B07",
+      "sourceFrames": 108,
+      "sourceMarks": [
+        73
+      ],
+      "release": null,
+      "moves": [
+        "attack_critical"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "dance": {
+      "animationId": "dance",
+      "label": "Адский флекс",
+      "ref": "B09",
+      "sourceFrames": 110,
+      "sourceMarks": [
+        35
+      ],
+      "release": null,
+      "moves": [],
+      "related": [
+        "hell_flex"
+      ],
+      "usage": "related"
+    },
+    "riff": {
+      "animationId": "riff",
+      "label": "Качевый риф",
+      "ref": "B12",
+      "sourceFrames": 118,
+      "sourceMarks": [
+        49,
+        64,
+        81
+      ],
+      "release": null,
+      "moves": [
+        "song"
+      ],
+      "related": [],
+      "usage": "active"
+    },
+    "taunt": {
+      "animationId": "taunt",
+      "label": "Колкая подъёбочка",
+      "ref": "B13",
+      "sourceFrames": 95,
+      "sourceMarks": [
+        53
+      ],
+      "release": null,
+      "moves": [],
+      "related": [],
+      "usage": "library"
+    },
+    "anthem": {
+      "animationId": "anthem",
+      "label": "Бодрящий фон",
+      "ref": "B16",
+      "sourceFrames": 111,
+      "sourceMarks": [
+        50,
+        66,
+        81
+      ],
+      "release": null,
+      "moves": [],
+      "related": [],
+      "usage": "library"
+    },
+    "fortune": {
+      "animationId": "fortune",
+      "label": "Госпожа Удача",
+      "ref": "B26",
+      "sourceFrames": 92,
+      "sourceMarks": [
+        54
+      ],
+      "release": null,
+      "moves": [],
+      "related": [],
+      "usage": "library"
+    }
+  }
+}

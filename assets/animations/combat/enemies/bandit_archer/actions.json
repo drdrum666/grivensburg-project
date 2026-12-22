@@ -1,0 +1,697 @@
+{
+  "schema": "grivensburg.enemy.actions.v1",
+  "type": "bowman",
+  "label": "Стрелок",
+  "rulesKey": "bandit_archer",
+  "model": "../../../../enemies/combat/bandit_archer.webp",
+  "motion": null,
+  "actions": {
+    "attack": {
+      "label": "Выстрел",
+      "kind": "action",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "shoot",
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "enemyPose",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "move": "attack",
+      "preferred": null,
+      "battle46": "attack/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "attack_critical": {
+      "label": "Критическая атака",
+      "kind": "variant",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "shoot",
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "enemyPose",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "cue": "event.crit === true",
+      "variantOf": "attack",
+      "move": "critical",
+      "preferred": null,
+      "battle46": "critical/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "attack_miss": {
+      "label": "Промах атакующего",
+      "kind": "variant",
+      "action": "attack",
+      "event": "arrow",
+      "viewerId": "shoot",
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbAbility",
+        "enemyPose",
+        "gbArrowCues"
+      ],
+      "fx": "arrow",
+      "cue": "event.hit === false",
+      "variantOf": "attack",
+      "move": "miss",
+      "preferred": null,
+      "battle46": "miss/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "idle": {
+      "label": "Стойка",
+      "kind": "pose",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "idle",
+        "enemyPose"
+      ],
+      "cue": "Ожидание между действиями",
+      "move": "idle",
+      "preferred": null,
+      "battle46": "idle/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "stride": {
+      "label": "Смена позиции",
+      "kind": "movement",
+      "action": "stride",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "aliases": [
+        "run"
+      ],
+      "cue": "trail.path",
+      "durationMs": "max(530, 180 + 177 × steps)",
+      "move": "run",
+      "preferred": null,
+      "battle46": "run/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "retreat": {
+      "label": "Отступить",
+      "kind": "movement",
+      "action": "retreat",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "move": "retreat",
+      "preferred": null,
+      "battle46": "retreat/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "climb": {
+      "label": "Подняться",
+      "kind": "movement",
+      "action": "climb",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "move": "climb",
+      "preferred": null,
+      "battle46": "climb/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "descend": {
+      "label": "Спуститься",
+      "kind": "movement",
+      "action": "descend",
+      "event": "move",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "travel",
+        "runningUnit"
+      ],
+      "variantOf": "stride",
+      "cue": "pieces → stride",
+      "move": "descend",
+      "preferred": null,
+      "battle46": "descend/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "pass": {
+      "label": "Пропустить ход",
+      "kind": "action",
+      "action": "pass",
+      "event": "wait",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "pieces",
+        "idle"
+      ],
+      "durationMs": 840,
+      "move": "pass",
+      "preferred": null,
+      "battle46": "pass/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "hit": {
+      "label": "Получение урона",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.amount < 0",
+      "move": "hit",
+      "preferred": null,
+      "battle46": "hit/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "hit_critical": {
+      "label": "Получение критического урона",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.crit && event.amount < 0",
+      "aliases": [
+        "crit"
+      ],
+      "move": "heavy_hit",
+      "preferred": null,
+      "battle46": "heavy_hit/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "miss": {
+      "label": "Уход от промаха",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.hit === false",
+      "outcome": "miss",
+      "move": "dodge",
+      "preferred": null,
+      "battle46": "dodge/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "dodge": {
+      "label": "Уклонение",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"dodge\"",
+      "outcome": "partial",
+      "move": "dodge_hit",
+      "preferred": null,
+      "battle46": "dodge_hit/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "partial": {
+      "label": "Частичная защита",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"half\"",
+      "outcome": "partial",
+      "move": "partial_block",
+      "preferred": null,
+      "battle46": "partial_block/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "parry": {
+      "label": "Парирование",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"parry\"",
+      "outcome": "partial",
+      "move": "parry",
+      "preferred": null,
+      "battle46": "parry/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "guard_hit": {
+      "label": "Полный блок",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "buildEvent",
+        "gbTranslate",
+        "applyImpactPose"
+      ],
+      "cue": "event.defense === \"block\"",
+      "outcome": "block",
+      "move": "block",
+      "preferred": null,
+      "battle46": "block/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "death": {
+      "label": "Смерть",
+      "kind": "reaction",
+      "action": null,
+      "event": null,
+      "viewerId": "death",
+      "animationId": null,
+      "renderer": [
+        "gbTranslate",
+        "fallenActor",
+        "enemyPose"
+      ],
+      "cue": "hpAfter <= 0 && damage > 0",
+      "move": "death",
+      "preferred": null,
+      "battle46": "death/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "burn": {
+      "label": "Горение",
+      "kind": "status",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "makeSnap",
+        "statuses"
+      ],
+      "status": "burn",
+      "cue": "actor.burn && event.amount < 0",
+      "move": "burn",
+      "preferred": null,
+      "battle46": "burn/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "trap": {
+      "label": "Попадание в капкан",
+      "kind": "reaction",
+      "action": null,
+      "event": "trap",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "pieces",
+        "sigil"
+      ],
+      "cue": "fx.interrupted && actor.lock",
+      "move": "trap",
+      "preferred": null,
+      "battle46": "trap/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "flex": {
+      "label": "Адский флекс",
+      "kind": "status",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "makeSnap",
+        "statuses"
+      ],
+      "status": "disorientation",
+      "proc": "hell_flex",
+      "cue": "actor.stun",
+      "move": "stun",
+      "preferred": null,
+      "battle46": "stun/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "bleed": {
+      "label": "Кровотечение",
+      "kind": "status",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "makeSnap",
+        "statuses"
+      ],
+      "status": "riven_wound_bleed",
+      "cue": "event.bleed === true",
+      "move": "bleed",
+      "preferred": null,
+      "battle46": "bleed/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "freeze": {
+      "label": "Приморозка",
+      "kind": "status",
+      "action": null,
+      "event": "status",
+      "viewerId": null,
+      "animationId": null,
+      "renderer": [
+        "Duel.resolve",
+        "makeSnap",
+        "statuses"
+      ],
+      "status": "frostbite",
+      "cue": "actor.frozen",
+      "move": "freeze",
+      "preferred": null,
+      "battle46": "freeze/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    }
+  },
+  "moves": {
+    "attack": {
+      "label": "Выстрел",
+      "id": "attack",
+      "preferred": null,
+      "battle46": "attack/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "critical": {
+      "label": "Критическая атака",
+      "id": "attack_critical",
+      "preferred": null,
+      "battle46": "critical/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "miss": {
+      "label": "Промах атакующего",
+      "id": "attack_miss",
+      "preferred": null,
+      "battle46": "miss/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "idle": {
+      "label": "Стойка",
+      "id": "idle",
+      "preferred": null,
+      "battle46": "idle/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "run": {
+      "label": "Смена позиции",
+      "id": "stride",
+      "preferred": null,
+      "battle46": "run/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "retreat": {
+      "label": "Отступить",
+      "id": "retreat",
+      "preferred": null,
+      "battle46": "retreat/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "climb": {
+      "label": "Подняться",
+      "id": "climb",
+      "preferred": null,
+      "battle46": "climb/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "descend": {
+      "label": "Спуститься",
+      "id": "descend",
+      "preferred": null,
+      "battle46": "descend/battle46.json",
+      "fallback": "idle/battle46.json",
+      "placeholder": true
+    },
+    "pass": {
+      "label": "Пропустить ход",
+      "id": "pass",
+      "preferred": null,
+      "battle46": "pass/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "hit": {
+      "label": "Получение урона",
+      "id": "hit",
+      "preferred": null,
+      "battle46": "hit/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "heavy_hit": {
+      "label": "Получение критического урона",
+      "id": "hit_critical",
+      "preferred": null,
+      "battle46": "heavy_hit/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "dodge": {
+      "label": "Уход от промаха",
+      "id": "miss",
+      "preferred": null,
+      "battle46": "dodge/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "dodge_hit": {
+      "label": "Уклонение",
+      "id": "dodge",
+      "preferred": null,
+      "battle46": "dodge_hit/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "partial_block": {
+      "label": "Частичная защита",
+      "id": "partial",
+      "preferred": null,
+      "battle46": "partial_block/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "parry": {
+      "label": "Парирование",
+      "id": "parry",
+      "preferred": null,
+      "battle46": "parry/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "block": {
+      "label": "Полный блок",
+      "id": "guard_hit",
+      "preferred": null,
+      "battle46": "block/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "death": {
+      "label": "Смерть",
+      "id": "death",
+      "preferred": null,
+      "battle46": "death/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "burn": {
+      "label": "Горение",
+      "id": "burn",
+      "preferred": null,
+      "battle46": "burn/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "trap": {
+      "label": "Попадание в капкан",
+      "id": "trap",
+      "preferred": null,
+      "battle46": "trap/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "stun": {
+      "label": "Адский флекс",
+      "id": "flex",
+      "preferred": null,
+      "battle46": "stun/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "bleed": {
+      "label": "Кровотечение",
+      "id": "bleed",
+      "preferred": null,
+      "battle46": "bleed/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    },
+    "freeze": {
+      "label": "Приморозка",
+      "id": "freeze",
+      "preferred": null,
+      "battle46": "freeze/battle46.json",
+      "fallback": null,
+      "placeholder": false
+    }
+  },
+  "statuses": {
+    "burn": {
+      "label": "Горение",
+      "field": "burn",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "frostbite": {
+      "label": "Приморозка",
+      "field": "frozen",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "hunterMark": {
+      "label": "Метка охотника",
+      "field": "hunted",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "disorientation": {
+      "label": "Адский флекс",
+      "field": "stun",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "presence": {
+      "label": "Присутствие",
+      "field": "mark",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "taunt": {
+      "label": "Агр",
+      "field": "forced",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "riven_wound_bleed": {
+      "label": "Рваная рана",
+      "field": "bleed",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    },
+    "fury": {
+      "label": "Ярость",
+      "field": "fury",
+      "renderer": [
+        "makeSnap",
+        "statuses"
+      ]
+    }
+  }
+}

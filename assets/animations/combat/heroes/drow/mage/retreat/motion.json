@@ -1,0 +1,22 @@
+{
+  "id": "retreat",
+  "role": "mage",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Отступить",
+    "kind": "movement",
+    "action": "retreat",
+    "event": "move",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "pieces",
+      "travel",
+      "runningUnit"
+    ],
+    "variantOf": "stride",
+    "cue": "pieces → stride"
+  },
+  "modelFallback": true
+}

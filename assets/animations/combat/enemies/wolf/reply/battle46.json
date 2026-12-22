@@ -1,0 +1,96 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "wolf",
+  "move": "reply",
+  "label": "Ударить перехватчика",
+  "id": "reply",
+  "action": "attack",
+  "event": "melee",
+  "viewerId": "punch",
+  "cue": "s.reply",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "beastBeat",
+    "animalPose",
+    "biteAndRecoil",
+    "gallop"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "attackFrameRelativeToImpact",
+  "samples": [
+    [
+      -13,
+      "brake"
+    ],
+    [
+      -10,
+      "coil"
+    ],
+    [
+      -6,
+      "wind"
+    ],
+    [
+      -3,
+      "strike"
+    ],
+    [
+      1.5,
+      "snap"
+    ],
+    [
+      3.5,
+      "clamp"
+    ],
+    [
+      6.5,
+      "follow"
+    ],
+    [
+      10,
+      "brake"
+    ],
+    [
+      14,
+      "alert"
+    ],
+    [
+      19,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "alert": "b_wolf_alert",
+    "brake": "b_wolf_brake",
+    "wind": "b_wolf_wind",
+    "coil": "b_wolf_coil",
+    "strike": "b_wolf_strike",
+    "follow": "b_wolf_follow",
+    "idle": "b_wolf_idle",
+    "snap": "b_wolf_snap",
+    "clamp": "b_wolf_clamp",
+    "run1": "b_wolf_run1",
+    "run2": "b_wolf_run2",
+    "run3": "b_wolf_run3",
+    "run4": "b_wolf_run4"
+  },
+  "textures": {
+    "b_wolf_alert": "../alert/battle46/alert.webp",
+    "b_wolf_brake": "../dodge/battle46/brake.webp",
+    "b_wolf_wind": "../attack/battle46/wind.webp",
+    "b_wolf_coil": "../attack/battle46/coil.webp",
+    "b_wolf_strike": "../attack/battle46/strike.webp",
+    "b_wolf_follow": "../attack/battle46/follow.webp",
+    "b_wolf_idle": "../idle/battle46/idle.webp",
+    "b_wolf_snap": "../attack/battle46/snap.webp",
+    "b_wolf_clamp": "../attack/battle46/clamp.webp",
+    "b_wolf_run1": "../run/battle46/run1.webp",
+    "b_wolf_run2": "../run/battle46/run2.webp",
+    "b_wolf_run3": "../run/battle46/run3.webp",
+    "b_wolf_run4": "../run/battle46/run4.webp"
+  }
+}

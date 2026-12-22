@@ -1,0 +1,65 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bandit",
+  "move": "reply",
+  "label": "Ударить перехватчика",
+  "id": "reply",
+  "action": "attack",
+  "event": "melee",
+  "viewerId": "punch",
+  "cue": "s.reply",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "attackFrameRelativeToImpact",
+  "samples": [
+    [
+      -13,
+      "wind"
+    ],
+    [
+      -2,
+      "strike"
+    ],
+    [
+      5,
+      "follow"
+    ],
+    [
+      12,
+      "guard"
+    ],
+    [
+      18,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_bandit_idle",
+    "wind": "b_bandit_wind",
+    "guard": "b_bandit_guard",
+    "strike": "b_bandit_strike",
+    "follow": "b_bandit_follow",
+    "run1": "b_bandit_run1",
+    "run2": "b_bandit_run2",
+    "run3": "b_bandit_run3",
+    "run4": "b_bandit_run4"
+  },
+  "textures": {
+    "b_bandit_idle": "../idle/battle46/idle.webp",
+    "b_bandit_wind": "../attack/battle46/wind.webp",
+    "b_bandit_guard": "../block/battle46/guard.webp",
+    "b_bandit_strike": "../attack/battle46/strike.webp",
+    "b_bandit_follow": "../attack/battle46/follow.webp",
+    "b_bandit_run1": "../run/battle46/run1.webp",
+    "b_bandit_run2": "../run/battle46/run2.webp",
+    "b_bandit_run3": "../run/battle46/run3.webp",
+    "b_bandit_run4": "../run/battle46/run4.webp"
+  }
+}

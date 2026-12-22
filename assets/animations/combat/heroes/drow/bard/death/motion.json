@@ -1,0 +1,26 @@
+{
+  "id": "death",
+  "role": "bard",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Смерть",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": "death",
+    "animationId": null,
+    "renderer": [
+      "gbTranslate",
+      "fallenActor",
+      "gbHeroDown"
+    ],
+    "cue": "hpAfter <= 0 && damage > 0"
+  },
+  "modelFallback": true,
+  "textures": {
+    "floor_bardF1": "floor_bardF1.webp",
+    "floor_bardM1": "floor_bardM1.webp",
+    "floor_bardM2": "floor_bardM2.webp"
+  }
+}

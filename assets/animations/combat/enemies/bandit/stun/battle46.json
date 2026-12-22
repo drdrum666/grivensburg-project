@@ -1,0 +1,97 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bandit",
+  "move": "stun",
+  "label": "Адский флекс",
+  "id": "flex",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.stun",
+  "renderer": [
+    "danceUnit",
+    "continueDancing",
+    "stylizeDance",
+    "danceFX"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "loopFrom": 7,
+  "loopLength": 54,
+  "samples": [
+    [
+      7,
+      "flex0"
+    ],
+    [
+      11,
+      "flex1"
+    ],
+    [
+      15,
+      "flex2"
+    ],
+    [
+      20,
+      "flex0"
+    ],
+    [
+      24,
+      "flex3"
+    ],
+    [
+      27,
+      "flex4"
+    ],
+    [
+      32,
+      "flex5"
+    ],
+    [
+      37,
+      "flex3"
+    ],
+    [
+      41,
+      "flex1"
+    ],
+    [
+      45,
+      "flex2"
+    ],
+    [
+      50,
+      "flex3"
+    ],
+    [
+      54,
+      "flex4"
+    ],
+    [
+      59,
+      "flex5"
+    ],
+    [
+      63,
+      "flex0"
+    ]
+  ],
+  "poses": {
+    "flex0": "b_flex0",
+    "flex1": "b_flex1",
+    "flex2": "b_flex2",
+    "flex3": "b_flex3",
+    "flex4": "b_flex4",
+    "flex5": "b_flex5"
+  },
+  "textures": {
+    "b_flex0": "battle46/flex0.webp",
+    "b_flex1": "battle46/flex1.webp",
+    "b_flex2": "battle46/flex2.webp",
+    "b_flex3": "battle46/flex3.webp",
+    "b_flex4": "battle46/flex4.webp",
+    "b_flex5": "battle46/flex5.webp"
+  }
+}

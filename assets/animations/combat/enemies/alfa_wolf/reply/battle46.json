@@ -1,0 +1,96 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "reply",
+  "label": "Ударить перехватчика",
+  "id": "reply",
+  "action": "attack",
+  "event": "melee",
+  "viewerId": "punch",
+  "cue": "s.reply",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "beastBeat",
+    "animalPose",
+    "biteAndRecoil",
+    "gallop"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "attackFrameRelativeToImpact",
+  "samples": [
+    [
+      -13,
+      "brake"
+    ],
+    [
+      -10,
+      "coil"
+    ],
+    [
+      -6,
+      "wind"
+    ],
+    [
+      -3,
+      "strike"
+    ],
+    [
+      1.5,
+      "snap"
+    ],
+    [
+      3.5,
+      "clamp"
+    ],
+    [
+      6.5,
+      "follow"
+    ],
+    [
+      10,
+      "brake"
+    ],
+    [
+      14,
+      "alert"
+    ],
+    [
+      19,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "alert": "b_direwolf_alert",
+    "brake": "b_direwolf_brake",
+    "wind": "b_direwolf_wind",
+    "coil": "b_direwolf_coil",
+    "strike": "b_direwolf_strike",
+    "follow": "b_direwolf_follow",
+    "idle": "b_direwolf_idle",
+    "snap": "b_direwolf_snap",
+    "clamp": "b_direwolf_clamp",
+    "run1": "b_direwolf_run1",
+    "run2": "b_direwolf_run2",
+    "run3": "b_direwolf_run3",
+    "run4": "b_direwolf_run4"
+  },
+  "textures": {
+    "b_direwolf_alert": "../alert/battle46/alert.webp",
+    "b_direwolf_brake": "../dodge/battle46/brake.webp",
+    "b_direwolf_wind": "../attack/battle46/wind.webp",
+    "b_direwolf_coil": "../attack/battle46/coil.webp",
+    "b_direwolf_strike": "../attack/battle46/strike.webp",
+    "b_direwolf_follow": "../attack/battle46/follow.webp",
+    "b_direwolf_idle": "../idle/battle46/idle.webp",
+    "b_direwolf_snap": "../attack/battle46/snap.webp",
+    "b_direwolf_clamp": "../attack/battle46/clamp.webp",
+    "b_direwolf_run1": "../run/battle46/run1.webp",
+    "b_direwolf_run2": "../run/battle46/run2.webp",
+    "b_direwolf_run3": "../run/battle46/run3.webp",
+    "b_direwolf_run4": "../run/battle46/run4.webp"
+  }
+}

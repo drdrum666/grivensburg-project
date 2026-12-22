@@ -1,0 +1,25 @@
+{
+  "id": "stride",
+  "role": "bard",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Смена позиции",
+    "kind": "movement",
+    "action": "stride",
+    "event": "move",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "pieces",
+      "travel",
+      "runningUnit"
+    ],
+    "aliases": [
+      "run"
+    ],
+    "cue": "trail.path",
+    "durationMs": "max(530, 180 + 224 × steps)"
+  },
+  "modelFallback": true
+}

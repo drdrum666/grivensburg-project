@@ -1,0 +1,35 @@
+{
+  "move": "dodge",
+  "legacy": "@miss",
+  "poster": "duck",
+  "poses": [
+    "idle",
+    "alert",
+    "dodge",
+    "duck",
+    "land"
+  ],
+  "id": "miss",
+  "label": "Уклонение",
+  "loop": false,
+  "length": 81,
+  "startX": 1340,
+  "events": [
+    {
+      "at": 40,
+      "text": "Уклонение",
+      "kind": "evade"
+    }
+  ],
+  "frames": [
+    [0,"idle",1340,0,0,0,""],
+    [28,"alert",1340,0,0,18,""],
+    [35,"dodge",1402,0,0,25,""],
+    [38,"duck",1436,0,0,26,""],
+    [40,"duck",1436,0,0,26,"evade"],
+    [41,"duck",1436,0,0,26,""],
+    [47,"land",1394,0,0,27,""],
+    [51,"alert",1340,0,0,2,""],
+    [56,"idle",1340,0,0,0,""]
+  ]
+}

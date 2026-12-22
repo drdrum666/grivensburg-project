@@ -1,0 +1,56 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "chief",
+  "move": "roar",
+  "label": "Ярость бандитов",
+  "id": "roar",
+  "action": "roar",
+  "event": "shout",
+  "viewerId": "shout",
+  "cue": "s.round >= 5 && !actor.roared && !actor.forced",
+  "renderer": [
+    "buildEvent",
+    "gbAbility",
+    "unitAt",
+    "enemyPose",
+    "shout"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "frame",
+  "samples": [
+    [
+      0,
+      "idle"
+    ],
+    [
+      5,
+      "wind"
+    ],
+    [
+      17,
+      "yell"
+    ],
+    [
+      46,
+      "guard"
+    ],
+    [
+      53,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_chief_idle",
+    "wind": "b_chief_wind",
+    "yell": "b_chief_yell",
+    "guard": "b_chief_guard"
+  },
+  "textures": {
+    "b_chief_idle": "../idle/battle46/idle.webp",
+    "b_chief_wind": "../attack/battle46/wind.webp",
+    "b_chief_yell": "battle46/yell.webp",
+    "b_chief_guard": "../block/battle46/guard.webp"
+  }
+}

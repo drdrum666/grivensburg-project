@@ -1,0 +1,20 @@
+{
+  "move": "idle",
+  "legacy": "@rest",
+  "poster": "idle",
+  "poses": [
+    "idle",
+    "alert"
+  ],
+  "id": "rest",
+  "label": "Стойка",
+  "loop": true,
+  "length": 60,
+  "startX": 514,
+  "events": [],
+  "frames": [
+    [0,"idle",514,0,0,0,""],
+    [22,"alert",514,0,0,1,""],
+    [32,"idle",514,0,0,0,""]
+  ]
+}

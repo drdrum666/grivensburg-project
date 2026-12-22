@@ -1,0 +1,25 @@
+{
+  "id": "tactical_superiority",
+  "role": "archer",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Тактическое превосходство",
+    "kind": "passive",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "buildEvent",
+      "statuses"
+    ],
+    "proc": "tactical_superiority",
+    "trigger": "endTurn",
+    "relatedTrack": "bonus",
+    "cue": "Очередь получает bonusAttack"
+  },
+  "related": "../atlas_bonus/motion.json",
+  "modelFallback": true
+}

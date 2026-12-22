@@ -1,0 +1,22 @@
+{
+  "id": "parry",
+  "role": "rogue",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Парирование",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbTranslate",
+      "applyImpactPose"
+    ],
+    "cue": "event.defense === \"parry\"",
+    "outcome": "partial"
+  },
+  "modelFallback": true
+}

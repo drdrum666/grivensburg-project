@@ -1,0 +1,22 @@
+{
+  "id": "guard_hit",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Полный блок",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbTranslate",
+      "applyImpactPose"
+    ],
+    "cue": "event.defense === \"block\"",
+    "outcome": "block"
+  },
+  "modelFallback": true
+}

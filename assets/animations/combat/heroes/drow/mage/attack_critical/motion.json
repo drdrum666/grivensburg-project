@@ -1,0 +1,23 @@
+{
+  "id": "attack_critical",
+  "role": "mage",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Критическая атака",
+    "kind": "variant",
+    "action": "attack",
+    "event": "magic",
+    "viewerId": "boltcrit",
+    "animationId": "firebolt",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "effects"
+    ],
+    "fx": "bolt",
+    "cue": "event.crit === true"
+  },
+  "base": "../attack/motion.json"
+}

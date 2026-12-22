@@ -1,0 +1,90 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "leap",
+  "label": "Прыжок",
+  "id": "jump",
+  "action": "jump",
+  "event": "jump",
+  "viewerId": "leap",
+  "cue": "actor.enraged && !actor.pinnedTo",
+  "renderer": [
+    "beastBeat",
+    "diveAt",
+    "standOver"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "frame",
+  "samples": [
+    [
+      0,
+      "idle"
+    ],
+    [
+      5,
+      "alert"
+    ],
+    [
+      10,
+      "brake"
+    ],
+    [
+      14,
+      "coil"
+    ],
+    [
+      21,
+      "run3"
+    ],
+    [
+      24,
+      "leap"
+    ],
+    [
+      36,
+      "run2"
+    ],
+    [
+      43,
+      "strike"
+    ],
+    [
+      50,
+      "dive"
+    ],
+    [
+      61,
+      "snap"
+    ]
+  ],
+  "poses": {
+    "idle": "b_direwolf_idle",
+    "alert": "b_direwolf_alert",
+    "brake": "b_direwolf_brake",
+    "coil": "b_direwolf_coil",
+    "run3": "b_direwolf_run3",
+    "leap": "b_direwolf_leap",
+    "run2": "b_direwolf_run2",
+    "strike": "b_direwolf_strike",
+    "dive": "b_direwolf_dive",
+    "snap": "b_direwolf_snap",
+    "follow": "b_direwolf_follow",
+    "pin": "b_direwolf_pin"
+  },
+  "textures": {
+    "b_direwolf_idle": "../idle/battle46/idle.webp",
+    "b_direwolf_alert": "../alert/battle46/alert.webp",
+    "b_direwolf_brake": "../dodge/battle46/brake.webp",
+    "b_direwolf_coil": "../attack/battle46/coil.webp",
+    "b_direwolf_run3": "../run/battle46/run3.webp",
+    "b_direwolf_leap": "battle46/leap.webp",
+    "b_direwolf_run2": "../run/battle46/run2.webp",
+    "b_direwolf_strike": "../attack/battle46/strike.webp",
+    "b_direwolf_dive": "battle46/dive.webp",
+    "b_direwolf_snap": "../attack/battle46/snap.webp",
+    "b_direwolf_follow": "../attack/battle46/follow.webp",
+    "b_direwolf_pin": "../hold/battle46/pin.webp"
+  }
+}

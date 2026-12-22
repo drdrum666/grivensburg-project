@@ -1,0 +1,38 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bowman",
+  "move": "dodge_hit",
+  "label": "Уклонение",
+  "id": "dodge",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.defense === \"dodge\"",
+  "renderer": [
+    "unitAt",
+    "protectedPose",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -6,
+      "guard"
+    ],
+    [
+      13,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_bowman_idle",
+    "guard": "b_bowman_guard"
+  },
+  "textures": {
+    "b_bowman_idle": "../idle/battle46/idle.webp",
+    "b_bowman_guard": "../block/battle46/guard.webp"
+  }
+}

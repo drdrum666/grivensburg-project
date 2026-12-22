@@ -1,0 +1,24 @@
+{
+  "id": "mastery_sign",
+  "role": "mage",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Признак мастерства",
+    "kind": "passive",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "buildEvent",
+      "statuses"
+    ],
+    "proc": "mastery_sign",
+    "trigger": "attack",
+    "relatedTrack": null,
+    "cue": "Попадание обычным разрядом"
+  },
+  "modelFallback": true
+}

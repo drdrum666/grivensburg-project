@@ -1,0 +1,38 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "chief",
+  "move": "dodge",
+  "label": "Уход от промаха",
+  "id": "miss",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.hit === false",
+  "renderer": [
+    "unitAt",
+    "enemyPose"
+  ],
+  "placeholder": true,
+  "fallback": "../block/battle46.json",
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -4,
+      "guard"
+    ],
+    [
+      10,
+      "idle"
+    ]
+  ],
+  "reason": "В HF45 главарь уходит от промаха в защитной позе guard.",
+  "poses": {
+    "idle": "b_chief_idle",
+    "guard": "b_chief_guard"
+  },
+  "textures": {
+    "b_chief_idle": "../idle/battle46/idle.webp",
+    "b_chief_guard": "../block/battle46/guard.webp"
+  }
+}

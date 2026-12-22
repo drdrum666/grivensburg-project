@@ -1,0 +1,28 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "release",
+  "label": "Освобождение",
+  "id": "release",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "Сброс pinnedTo при снятии захвата",
+  "renderer": [
+    "release",
+    "beastBeat"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "end": 11,
+  "poses": {
+    "pin": "b_direwolf_pin",
+    "idle": "b_direwolf_idle"
+  },
+  "textures": {
+    "b_direwolf_pin": "../hold/battle46/pin.webp",
+    "b_direwolf_idle": "../idle/battle46/idle.webp"
+  }
+}

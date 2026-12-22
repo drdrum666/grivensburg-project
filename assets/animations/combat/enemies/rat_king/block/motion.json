@@ -1,0 +1,31 @@
+{
+  "move": "block",
+  "legacy": "@block",
+  "poster": "brace",
+  "poses": [
+    "idle",
+    "alert",
+    "brace"
+  ],
+  "id": "block",
+  "label": "Полный блок",
+  "loop": false,
+  "length": 81,
+  "startX": 1340,
+  "events": [
+    {
+      "at": 40,
+      "text": "Полный блок",
+      "kind": "block"
+    }
+  ],
+  "frames": [
+    [0,"idle",1340,0,0,0,""],
+    [28,"alert",1340,0,0,18,""],
+    [35,"brace",1340,0,0,28,""],
+    [40,"brace",1340,0,0,29,"block"],
+    [41,"brace",1340,0,0,29,""],
+    [50,"alert",1340,0,0,30,""],
+    [56,"idle",1340,0,0,0,""]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "potionmp",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "kind": "library",
+    "label": "Зелье маны",
+    "viewerId": "potionmp",
+    "renderer": [
+      "stockPotion",
+      "potionEffect"
+    ]
+  },
+  "spec": {
+    "n": 75,
+    "marks": [
+      32
+    ],
+    "release": 18,
+    "title": "Зелье маны",
+    "card": false
+  },
+  "modelFallback": true
+}

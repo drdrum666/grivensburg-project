@@ -1,0 +1,45 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "ratKing",
+  "move": "hit",
+  "label": "Получение урона",
+  "id": "hit",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.amount < 0",
+  "renderer": [
+    "unitAt",
+    "applyImpactPose",
+    "beastBeat",
+    "animalPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      0,
+      "hurt"
+    ],
+    [
+      6,
+      "brake"
+    ],
+    [
+      12,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "hurt": "b_ratKing_hurt",
+    "brake": "b_ratKing_brake",
+    "idle": "b_ratKing_idle"
+  },
+  "textures": {
+    "b_ratKing_hurt": "battle46/hurt.webp",
+    "b_ratKing_brake": "../dodge/battle46/brake.webp",
+    "b_ratKing_idle": "../idle/battle46/idle.webp"
+  }
+}

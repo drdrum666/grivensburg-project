@@ -1,0 +1,27 @@
+{
+  "move": "alert",
+  "legacy": "@look",
+  "poster": "alert",
+  "poses": [
+    "idle",
+    "alert"
+  ],
+  "id": "look",
+  "label": "Насторожился",
+  "loop": false,
+  "length": 42,
+  "startX": 1340,
+  "events": [
+    {
+      "at": 7,
+      "text": "Насторожился",
+      "kind": "look"
+    }
+  ],
+  "frames": [
+    [0,"idle",1340,0,0,0,""],
+    [7,"alert",1340,0,0,1,""],
+    [29,"idle",1340,0,0,2,""],
+    [35,"idle",1340,0,0,0,""]
+  ]
+}

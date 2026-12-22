@@ -1,0 +1,24 @@
+{
+  "id": "attack_miss",
+  "role": "rogue",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Промах атакующего",
+    "kind": "variant",
+    "action": "attack",
+    "event": "melee",
+    "viewerId": "exposed",
+    "animationId": "exposed",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "strikeFX"
+    ],
+    "fx": "shadow",
+    "cue": "event.hit === false",
+    "variantOf": "attack"
+  },
+  "base": "../attack/motion.json"
+}

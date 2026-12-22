@@ -1,0 +1,39 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "rat",
+  "move": "parry",
+  "label": "Парирование",
+  "id": "parry",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.defense === \"parry\"",
+  "renderer": [
+    "unitAt",
+    "protectedPose",
+    "beastBeat",
+    "animalPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -6,
+      "wind"
+    ],
+    [
+      13,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_rat_idle",
+    "wind": "b_rat_wind"
+  },
+  "textures": {
+    "b_rat_idle": "../idle/battle46/idle.webp",
+    "b_rat_wind": "../attack/battle46/wind.webp"
+  }
+}

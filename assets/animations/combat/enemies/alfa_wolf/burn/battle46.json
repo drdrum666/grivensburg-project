@@ -1,0 +1,25 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "burn",
+  "label": "Горение",
+  "id": "burn",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.burn && event.amount < 0",
+  "renderer": [
+    "makeSnap",
+    "statuses"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "overlay": true,
+  "poses": {
+    "idle": "b_direwolf_idle"
+  },
+  "textures": {
+    "b_direwolf_idle": "../idle/battle46/idle.webp"
+  }
+}

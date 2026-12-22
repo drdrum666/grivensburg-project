@@ -1,0 +1,25 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bowman",
+  "move": "freeze",
+  "label": "Приморозка",
+  "id": "freeze",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.frozen",
+  "renderer": [
+    "makeSnap",
+    "statuses"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "overlay": true,
+  "poses": {
+    "idle": "b_bowman_idle"
+  },
+  "textures": {
+    "b_bowman_idle": "../idle/battle46/idle.webp"
+  }
+}

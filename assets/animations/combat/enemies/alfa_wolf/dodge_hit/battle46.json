@@ -1,0 +1,39 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "dodge_hit",
+  "label": "Уклонение",
+  "id": "dodge",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.defense === \"dodge\"",
+  "renderer": [
+    "unitAt",
+    "protectedPose",
+    "beastBeat",
+    "animalPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -6,
+      "wind"
+    ],
+    [
+      13,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_direwolf_idle",
+    "wind": "b_direwolf_wind"
+  },
+  "textures": {
+    "b_direwolf_idle": "../idle/battle46/idle.webp",
+    "b_direwolf_wind": "../attack/battle46/wind.webp"
+  }
+}

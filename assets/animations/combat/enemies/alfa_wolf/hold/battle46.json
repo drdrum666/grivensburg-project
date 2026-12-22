@@ -1,0 +1,24 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "hold",
+  "label": "Удержание",
+  "id": "hold",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "actor.pinnedTo",
+  "renderer": [
+    "beastBeat",
+    "standOver"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "poses": {
+    "pin": "b_direwolf_pin"
+  },
+  "textures": {
+    "b_direwolf_pin": "battle46/pin.webp"
+  }
+}

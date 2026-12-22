@@ -1,0 +1,38 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "direwolf",
+  "move": "death",
+  "label": "Смерть",
+  "id": "death",
+  "action": null,
+  "event": null,
+  "viewerId": "death",
+  "cue": "hpAfter <= 0 && damage > 0",
+  "renderer": [
+    "drawRemains",
+    "fallenActor",
+    "floorFrame"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterFall",
+  "samples": [
+    [
+      0,
+      "fall"
+    ],
+    [
+      23,
+      "down"
+    ]
+  ],
+  "poses": {
+    "fall": "b_direwolf_fall",
+    "down": "b_direwolf_down"
+  },
+  "textures": {
+    "b_direwolf_fall": "battle46/fall.webp",
+    "b_direwolf_down": "battle46/down.webp"
+  }
+}

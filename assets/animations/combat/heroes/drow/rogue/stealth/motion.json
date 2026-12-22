@@ -1,0 +1,22 @@
+{
+  "id": "stealth",
+  "role": "rogue",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Скрытность",
+    "kind": "status",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "makeSnap",
+      "travel",
+      "mistCut44"
+    ],
+    "status": "stealth",
+    "cue": "actor.hidden"
+  },
+  "modelFallback": true
+}

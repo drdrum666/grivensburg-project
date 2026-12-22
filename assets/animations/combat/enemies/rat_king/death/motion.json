@@ -1,0 +1,53 @@
+{
+  "move": "death",
+  "legacy": "@dead",
+  "poster": "dead",
+  "poses": [
+    "idle",
+    "anger",
+    "growl",
+    "roar",
+    "howl",
+    "spent",
+    "kneel",
+    "fall",
+    "dead"
+  ],
+  "id": "death",
+  "label": "Смерть",
+  "loop": false,
+  "length": 60,
+  "startX": 1340,
+  "events": [
+    {
+      "at": 6,
+      "text": "Удар",
+      "kind": "fatal"
+    },
+    {
+      "at": 12,
+      "text": "Рёв",
+      "kind": "rage"
+    },
+    {
+      "at": 41,
+      "text": "Стоп-кадр",
+      "kind": "hold"
+    }
+  ],
+  "frames": [
+    [0,"idle",1340,0,0,0,""],
+    [6,"anger",1340,0,0,20,"fatal"],
+    [7,"anger",1340,0,0,20,""],
+    [9,"growl",1340,0,0,21,""],
+    [12,"roar",1340,0,0,22,""],
+    [22,"howl",1340,0,0,23,""],
+    [24,"growl",1340,0,0,32,""],
+    [27,"spent",1340,0,0,33,""],
+    [32,"kneel",1340,0,0,34,"step"],
+    [33,"kneel",1340,0,0,34,""],
+    [37,"fall",1340,0,0,35,"fall"],
+    [38,"fall",1340,0,0,35,""],
+    [41,"dead",1340,0,0,36,""]
+  ]
+}

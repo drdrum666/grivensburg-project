@@ -1,0 +1,25 @@
+{
+  "id": "true_faith",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Истинная вера",
+    "kind": "passive",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "buildEvent",
+      "statuses"
+    ],
+    "proc": "true_faith",
+    "trigger": "staff",
+    "relatedTrack": "faith",
+    "cue": "Попадание разрядом посоха"
+  },
+  "related": "../faith/motion.json",
+  "modelFallback": true
+}

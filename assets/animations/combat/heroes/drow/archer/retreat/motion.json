@@ -1,0 +1,25 @@
+{
+  "id": "retreat",
+  "role": "archer",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Отступить",
+    "kind": "movement",
+    "action": "retreat",
+    "event": "move",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "pieces",
+      "travel",
+      "runningUnit"
+    ],
+    "variantOf": "stride",
+    "cue": "pieces → stride",
+    "relatedTrack": "retreat",
+    "safe": "!actor.safeUsed"
+  },
+  "related": "../atlas_retreat/motion.json",
+  "modelFallback": true
+}

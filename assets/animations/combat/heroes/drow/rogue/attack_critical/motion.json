@@ -1,0 +1,24 @@
+{
+  "id": "attack_critical",
+  "role": "rogue",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Критическая атака",
+    "kind": "variant",
+    "action": "attack",
+    "event": "melee",
+    "viewerId": "exposed",
+    "animationId": "exposed",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "strikeFX"
+    ],
+    "fx": "shadow",
+    "cue": "event.crit === true",
+    "variantOf": "attack"
+  },
+  "base": "../attack/motion.json"
+}

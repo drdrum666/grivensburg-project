@@ -1,0 +1,32 @@
+{
+  "id": "potion",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Зелье здоровья",
+    "kind": "action",
+    "action": "potion",
+    "event": "heal",
+    "viewerId": "potionhp",
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "stockPotion",
+      "potionEffect"
+    ],
+    "fx": "potion",
+    "cue": "target === actor"
+  },
+  "spec": {
+    "n": 75,
+    "marks": [
+      32
+    ],
+    "release": 18,
+    "title": "Зелье здоровья",
+    "card": false
+  },
+  "modelFallback": true
+}

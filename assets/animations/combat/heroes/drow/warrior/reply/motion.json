@@ -1,0 +1,24 @@
+{
+  "id": "reply",
+  "role": "warrior",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Ударить перехватчика",
+    "kind": "variant",
+    "action": "attack",
+    "event": "melee",
+    "viewerId": "normal",
+    "animationId": "normal",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "strikeFX"
+    ],
+    "fx": "strike",
+    "variantOf": "attack",
+    "cue": "s.reply"
+  },
+  "base": "../attack/motion.json"
+}

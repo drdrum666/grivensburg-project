@@ -1,0 +1,25 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "rat",
+  "move": "alert",
+  "label": "Настороженность",
+  "id": null,
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "renderer": [
+    "beastBeat",
+    "biteAndRecoil"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "poses": {
+    "alert": "b_rat_alert",
+    "idle": "b_rat_idle"
+  },
+  "textures": {
+    "b_rat_alert": "battle46/alert.webp",
+    "b_rat_idle": "../idle/battle46/idle.webp"
+  }
+}

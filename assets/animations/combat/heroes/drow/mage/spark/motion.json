@@ -1,0 +1,25 @@
+{
+  "id": "spark",
+  "role": "mage",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Огненная стрела",
+    "kind": "action",
+    "action": "spark",
+    "event": "fire",
+    "viewerId": "firebolt",
+    "animationId": "firebolt",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "effects"
+    ],
+    "fx": "fire",
+    "ability": "fire_arrow",
+    "spell": "trick_spark",
+    "status": "burn"
+  },
+  "base": "../attack/motion.json"
+}

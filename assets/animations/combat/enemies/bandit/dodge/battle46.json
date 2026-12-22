@@ -1,0 +1,37 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bandit",
+  "move": "dodge",
+  "label": "Уход от промаха",
+  "id": "miss",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.hit === false",
+  "renderer": [
+    "unitAt",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -4,
+      "dodge"
+    ],
+    [
+      10,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_bandit_idle",
+    "dodge": "b_bandit_dodge"
+  },
+  "textures": {
+    "b_bandit_idle": "../idle/battle46/idle.webp",
+    "b_bandit_dodge": "battle46/dodge.webp"
+  }
+}

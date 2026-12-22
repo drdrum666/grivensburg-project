@@ -1,0 +1,520 @@
+{
+  "actor": "ratKing",
+  "dir": "rat_king",
+  "facing": -1,
+  "frameRate": 24,
+  "scale": {
+    "warrior": 1200,
+    "ratKing": 1440
+  },
+  "rigFields": [
+    "pivotX",
+    "baseInset",
+    "scale",
+    "rotationCY",
+    "shadowRadius",
+    "shadowDX"
+  ],
+  "frameFields": [
+    "at",
+    "pose",
+    "x",
+    "h",
+    "angle",
+    "phaseIndex",
+    "fx"
+  ],
+  "guide": [
+    "Отсчёт с 0. Держать каждую строку frames до следующего at или конца length. При loop=false оставить последний кадр.",
+    "Координаты сцены. X вправо, h вверх от пола. Для старта в точке rootX прибавлять к ней x−startX. В ближнем бою сохранять конечное смещение.",
+    "Файл позы — poses[pose][tier] от папки врага. Берите исходные w и h из dims[pose]. Центр поворота (x,−h−rotationCY), угол в градусах по часовой стрелке.",
+    "От центра рисуйте WebP в (−pivotX*scale, rotationCY−(dims[pose][1]−baseInset)*scale), размер dims[pose]*scale.",
+    "Фаза из phases[phaseIndex]. events[].at и fx срабатывают один раз на входе в кадр. step и fall дают пыль, hit даёт вспышку. Урон считает игра.",
+    "Рост 1440 до макушки, без короны. При отрисовке idle вместо общего поворота используйте drawKingIdle(ctx, image, {x,h,angle}) из dizzy.mjs. Функция удерживает ноги на месте.",
+    "После спрайта @flex вызывайте drawKingDizzy(ctx, {x,h,angle}, t, clip.length) из dizzy.mjs. Время t отсчитывается с 0.",
+    "В moves указаны ключи clips. Все пути отсчитываются от папки врага. Для firstAction передайте развёрнутый клип и его id."
+  ],
+  "dims": {
+    "idle": [
+      1448,
+      1086
+    ],
+    "anger": [
+      609,
+      503
+    ],
+    "growl": [
+      601,
+      524
+    ],
+    "roar": [
+      597,
+      555
+    ],
+    "howl": [
+      563,
+      545
+    ],
+    "run1": [
+      705,
+      488
+    ],
+    "run2": [
+      648,
+      499
+    ],
+    "run3": [
+      695,
+      494
+    ],
+    "run4": [
+      669,
+      521
+    ],
+    "alert": [
+      629,
+      525
+    ],
+    "brace": [
+      589,
+      496
+    ],
+    "duck": [
+      657,
+      361
+    ],
+    "dodge": [
+      598,
+      536
+    ],
+    "spent": [
+      666,
+      577
+    ],
+    "kneel": [
+      667,
+      510
+    ],
+    "fall": [
+      692,
+      299
+    ],
+    "dead": [
+      739,
+      212
+    ],
+    "wind": [
+      600,
+      544
+    ],
+    "high": [
+      594,
+      559
+    ],
+    "strike": [
+      718,
+      457
+    ],
+    "follow": [
+      713,
+      378
+    ],
+    "crown": [
+      629,
+      556
+    ],
+    "smash": [
+      732,
+      508
+    ],
+    "land": [
+      682,
+      452
+    ]
+  },
+  "rig": {
+    "idle": [
+      724.5,
+      29,
+      1.5703380588876772,
+      649,
+      822,
+      -46
+    ],
+    "anger": [
+      287,
+      6,
+      3.29,
+      652,
+      827,
+      -43
+    ],
+    "growl": [
+      276,
+      6,
+      3.3,
+      677,
+      828,
+      -38
+    ],
+    "roar": [
+      285,
+      6,
+      3.345,
+      708,
+      821,
+      -36
+    ],
+    "howl": [
+      240,
+      6,
+      3.33,
+      706,
+      824,
+      -44
+    ],
+    "run1": [
+      356,
+      6,
+      3.17,
+      593,
+      883,
+      -30
+    ],
+    "run2": [
+      296,
+      6,
+      3.19,
+      603,
+      684,
+      -142
+    ],
+    "run3": [
+      337,
+      6,
+      3.185,
+      610,
+      844,
+      24
+    ],
+    "run4": [
+      309,
+      7,
+      3.206,
+      640,
+      664,
+      180
+    ],
+    "alert": [
+      319,
+      6,
+      3.315,
+      676,
+      804,
+      -42
+    ],
+    "brace": [
+      247,
+      6,
+      3.283,
+      640,
+      820,
+      -38
+    ],
+    "duck": [
+      284,
+      8,
+      3.33,
+      430,
+      758,
+      -32
+    ],
+    "dodge": [
+      236,
+      6,
+      3.266,
+      632,
+      700,
+      130
+    ],
+    "spent": [
+      349,
+      11,
+      2.77,
+      553,
+      782,
+      -44
+    ],
+    "kneel": [
+      334,
+      11,
+      2.81,
+      492,
+      845,
+      -126
+    ],
+    "fall": [
+      341,
+      9,
+      3.31,
+      358,
+      1011,
+      -123
+    ],
+    "dead": [
+      348,
+      13,
+      3.69,
+      275,
+      1266,
+      -28
+    ],
+    "wind": [
+      272,
+      7,
+      3.27,
+      660,
+      770,
+      -32
+    ],
+    "high": [
+      272,
+      6,
+      3.32,
+      705,
+      722,
+      -28
+    ],
+    "strike": [
+      380,
+      6,
+      3.37,
+      600,
+      845,
+      72
+    ],
+    "follow": [
+      354,
+      10,
+      3.45,
+      481,
+      828,
+      22
+    ],
+    "crown": [
+      299,
+      6,
+      3.31,
+      710,
+      813,
+      -31
+    ],
+    "smash": [
+      397,
+      6,
+      3.3,
+      585,
+      845,
+      56
+    ],
+    "land": [
+      341,
+      9,
+      3.3,
+      547,
+      902,
+      -60
+    ]
+  },
+  "phases": [
+    "Стойка",
+    "Прислушался",
+    "Возврат в стойку",
+    "Шаг",
+    "Опора",
+    "Торможение",
+    "Замах",
+    "Поднял лапу",
+    "Взмах",
+    "Удар лапой",
+    "Пронос лапы",
+    "Рядом с целью",
+    "Собрался",
+    "Замах двумя лапами",
+    "Рывок",
+    "Удар двумя лапами",
+    "Перенос веса",
+    "Промах",
+    "Угроза",
+    "Перед ударом",
+    "Сжал кулаки",
+    "Вскидывает голову",
+    "Рёв ярости",
+    "Рык",
+    "Опускает голову",
+    "Отклонился назад",
+    "Ушёл под удар",
+    "Подъём",
+    "Защита",
+    "Полный блок",
+    "Снял защиту",
+    "Оглушение",
+    "Последний рык",
+    "Обессилел",
+    "Упал на колени",
+    "Осел на локти",
+    "Стоп-кадр"
+  ],
+  "poseRenderer": {
+    "idle": {
+      "name": "drawKingIdle",
+      "module": "dizzy.mjs"
+    }
+  },
+  "schema": 2,
+  "sourceSchema": 1,
+  "source": "Grivensburg_Enemy_Motion_v1.html",
+  "textures": {
+    "512": {
+      "longSide": 512,
+      "quality": 82
+    },
+    "768": {
+      "longSide": 768,
+      "quality": 92
+    }
+  },
+  "poses": {
+    "idle": {
+      "512": "idle/512/idle.webp",
+      "768": "idle/768/idle.webp"
+    },
+    "alert": {
+      "512": "alert/512/alert.webp",
+      "768": "alert/768/alert.webp"
+    },
+    "run1": {
+      "512": "run/512/run1.webp",
+      "768": "run/768/run1.webp"
+    },
+    "run4": {
+      "512": "run/512/run4.webp",
+      "768": "run/768/run4.webp"
+    },
+    "run3": {
+      "512": "run/512/run3.webp",
+      "768": "run/768/run3.webp"
+    },
+    "run2": {
+      "512": "run/512/run2.webp",
+      "768": "run/768/run2.webp"
+    },
+    "brace": {
+      "512": "block/512/brace.webp",
+      "768": "block/768/brace.webp"
+    },
+    "dodge": {
+      "512": "dodge/512/dodge.webp",
+      "768": "dodge/768/dodge.webp"
+    },
+    "duck": {
+      "512": "dodge/512/duck.webp",
+      "768": "dodge/768/duck.webp"
+    },
+    "land": {
+      "512": "attack/512/land.webp",
+      "768": "attack/768/land.webp"
+    },
+    "anger": {
+      "512": "hit/512/anger.webp",
+      "768": "hit/768/anger.webp"
+    },
+    "growl": {
+      "512": "hit/512/growl.webp",
+      "768": "hit/768/growl.webp"
+    },
+    "roar": {
+      "512": "hit/512/roar.webp",
+      "768": "hit/768/roar.webp"
+    },
+    "howl": {
+      "512": "hit/512/howl.webp",
+      "768": "hit/768/howl.webp"
+    },
+    "spent": {
+      "512": "death/512/spent.webp",
+      "768": "death/768/spent.webp"
+    },
+    "kneel": {
+      "512": "death/512/kneel.webp",
+      "768": "death/768/kneel.webp"
+    },
+    "fall": {
+      "512": "death/512/fall.webp",
+      "768": "death/768/fall.webp"
+    },
+    "dead": {
+      "512": "death/512/dead.webp",
+      "768": "death/768/dead.webp"
+    },
+    "wind": {
+      "512": "attack/512/wind.webp",
+      "768": "attack/768/wind.webp"
+    },
+    "high": {
+      "512": "attack/512/high.webp",
+      "768": "attack/768/high.webp"
+    },
+    "strike": {
+      "512": "attack/512/strike.webp",
+      "768": "attack/768/strike.webp"
+    },
+    "follow": {
+      "512": "attack/512/follow.webp",
+      "768": "attack/768/follow.webp"
+    },
+    "crown": {
+      "512": "critical/512/crown.webp",
+      "768": "critical/768/crown.webp"
+    },
+    "smash": {
+      "512": "critical/512/smash.webp",
+      "768": "critical/768/smash.webp"
+    }
+  },
+  "clips": {
+    "@rest": "idle/motion.json",
+    "@look": "alert/motion.json",
+    "@run": "run/motion.json",
+    "punch": "attack/motion.json",
+    "@boost": "critical/motion.json",
+    "@empty": "miss/motion.json",
+    "@hit": "hit/motion.json",
+    "@crit": "heavy_hit/motion.json",
+    "@miss": "dodge/motion.json",
+    "@partial": "partial_block/motion.json",
+    "@block": "block/motion.json",
+    "@flex": "stun/motion.json",
+    "@dead": "death/motion.json"
+  },
+  "moves": {
+    "idle": "@rest",
+    "alert": "@look",
+    "run": "@run",
+    "attack": "punch",
+    "critical": "@boost",
+    "miss": "@empty",
+    "hit": "@hit",
+    "heavy_hit": "@crit",
+    "dodge": "@miss",
+    "partial_block": "@partial",
+    "block": "@block",
+    "stun": "@flex",
+    "death": "@dead"
+  },
+  "attacks": [
+    "punch",
+    "@boost",
+    "@empty"
+  ]
+}

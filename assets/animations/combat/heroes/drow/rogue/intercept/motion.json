@@ -1,0 +1,26 @@
+{
+  "id": "intercept",
+  "role": "rogue",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Перехват",
+    "kind": "reaction",
+    "action": "intercept",
+    "event": "intercept",
+    "viewerId": "exposed",
+    "animationId": "exposed",
+    "renderer": [
+      "pieces",
+      "buildEvent",
+      "gbAbility",
+      "gbEyes",
+      "heroBeat"
+    ],
+    "fx": "shadow",
+    "ability": "intercept",
+    "durationMs": 2050,
+    "cue": "!event.glance"
+  },
+  "base": "../attack/motion.json"
+}

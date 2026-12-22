@@ -1,0 +1,31 @@
+{
+  "id": "attack",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Обычная атака",
+    "kind": "action",
+    "action": "attack",
+    "event": "melee",
+    "viewerId": "normal",
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "heroBeat",
+      "strikeFX"
+    ],
+    "fx": "strike"
+  },
+  "spec": {
+    "n": 78,
+    "marks": [
+      40
+    ],
+    "release": null,
+    "title": "Обычная атака",
+    "card": false
+  },
+  "modelFallback": true
+}

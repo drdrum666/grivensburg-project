@@ -1,0 +1,38 @@
+{
+  "move": "death",
+  "legacy": "@dead",
+  "poster": "dead",
+  "poses": [
+    "idle",
+    "shock",
+    "tense",
+    "sink",
+    "dead"
+  ],
+  "id": "death",
+  "label": "Смерть",
+  "loop": false,
+  "length": 49,
+  "startX": 514,
+  "events": [
+    {
+      "at": 6,
+      "text": "Смертельный удар",
+      "kind": "fatal"
+    },
+    {
+      "at": 20,
+      "text": "Стоп-кадр",
+      "kind": "hold"
+    }
+  ],
+  "frames": [
+    [0,"idle",514,0,0,0,""],
+    [6,"shock",522,0,0,22,"fatal"],
+    [7,"shock",535,0,0,22,""],
+    [8,"shock",541,0,0,22,""],
+    [9,"tense",554,0,0,37,""],
+    [14,"sink",554,0,0,38,""],
+    [20,"dead",554,0,0,39,""]
+  ]
+}

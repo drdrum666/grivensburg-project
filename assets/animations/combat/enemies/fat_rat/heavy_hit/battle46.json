@@ -1,0 +1,45 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "rat",
+  "move": "heavy_hit",
+  "label": "Получение критического урона",
+  "id": "hit_critical",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.crit && event.amount < 0",
+  "renderer": [
+    "unitAt",
+    "applyImpactPose",
+    "beastBeat",
+    "animalPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      0,
+      "hurt"
+    ],
+    [
+      10,
+      "brake"
+    ],
+    [
+      17,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "hurt": "b_rat_hurt",
+    "brake": "b_rat_brake",
+    "idle": "b_rat_idle"
+  },
+  "textures": {
+    "b_rat_hurt": "../hit/battle46/hurt.webp",
+    "b_rat_brake": "../dodge/battle46/brake.webp",
+    "b_rat_idle": "../idle/battle46/idle.webp"
+  }
+}

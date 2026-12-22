@@ -1,0 +1,38 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "ratKing",
+  "move": "dodge",
+  "label": "Уход от промаха",
+  "id": "miss",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "event.hit === false",
+  "renderer": [
+    "unitAt",
+    "beastBeat",
+    "animalPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "framesAfterImpact",
+  "samples": [
+    [
+      -4,
+      "brake"
+    ],
+    [
+      10,
+      "idle"
+    ]
+  ],
+  "poses": {
+    "idle": "b_ratKing_idle",
+    "brake": "b_ratKing_brake"
+  },
+  "textures": {
+    "b_ratKing_idle": "../idle/battle46/idle.webp",
+    "b_ratKing_brake": "battle46/brake.webp"
+  }
+}

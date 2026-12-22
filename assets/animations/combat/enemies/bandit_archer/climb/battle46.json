@@ -1,0 +1,34 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "bowman",
+  "move": "climb",
+  "label": "Подняться",
+  "id": "climb",
+  "action": "climb",
+  "event": "move",
+  "viewerId": null,
+  "cue": "pieces → stride",
+  "renderer": [
+    "pieces",
+    "travel",
+    "runningUnit",
+    "enemyPose"
+  ],
+  "placeholder": true,
+  "fallback": "../idle/battle46.json",
+  "clock": "stridePhase",
+  "samples": [
+    [
+      0,
+      "idle"
+    ]
+  ],
+  "reason": "В HF45 стрелок движется в позе idle с подъёмом корпуса.",
+  "poses": {
+    "idle": "b_bowman_idle"
+  },
+  "textures": {
+    "b_bowman_idle": "../idle/battle46/idle.webp"
+  }
+}

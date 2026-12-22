@@ -1,0 +1,22 @@
+{
+  "id": "partial",
+  "role": "bard",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Частичная защита",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbTranslate",
+      "applyImpactPose"
+    ],
+    "cue": "event.defense === \"half\"",
+    "outcome": "partial"
+  },
+  "modelFallback": true
+}

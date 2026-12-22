@@ -1,0 +1,33 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "chief",
+  "move": "climb",
+  "label": "Подняться",
+  "id": "climb",
+  "action": "climb",
+  "event": "move",
+  "viewerId": null,
+  "cue": "pieces → stride",
+  "renderer": [
+    "pieces",
+    "travel",
+    "runningUnit",
+    "enemyPose"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "clock": "stridePhase",
+  "samples": [
+    [
+      0,
+      "run"
+    ]
+  ],
+  "poses": {
+    "run": "b_chief_run"
+  },
+  "textures": {
+    "b_chief_run": "../run/battle46/run.webp"
+  }
+}

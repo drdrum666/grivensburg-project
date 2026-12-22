@@ -1,0 +1,26 @@
+{
+  "id": "death",
+  "role": "warrior",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Смерть",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": "death",
+    "animationId": null,
+    "renderer": [
+      "gbTranslate",
+      "fallenActor",
+      "gbHeroDown"
+    ],
+    "cue": "hpAfter <= 0 && damage > 0"
+  },
+  "modelFallback": true,
+  "textures": {
+    "floor_warriorF1": "floor_warriorF1.webp",
+    "floor_warriorF2": "floor_warriorF2.webp",
+    "floor_warriorM1": "floor_warriorM1.webp"
+  }
+}

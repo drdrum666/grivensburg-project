@@ -1,0 +1,26 @@
+{
+  "id": "hit_critical",
+  "role": "warrior",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Получение критического урона",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbTranslate",
+      "applyImpactPose"
+    ],
+    "cue": "event.crit && event.amount < 0",
+    "aliases": [
+      "crit"
+    ],
+    "relatedTrack": "hard"
+  },
+  "related": "../hard/motion.json",
+  "modelFallback": true
+}

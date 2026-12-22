@@ -1,0 +1,25 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "wolf",
+  "move": "idle",
+  "label": "Стойка",
+  "id": "idle",
+  "action": null,
+  "event": null,
+  "viewerId": null,
+  "cue": "Ожидание между действиями",
+  "renderer": [
+    "unitAt",
+    "breathe",
+    "beastBeat"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "poses": {
+    "idle": "b_wolf_idle"
+  },
+  "textures": {
+    "b_wolf_idle": "battle46/idle.webp"
+  }
+}

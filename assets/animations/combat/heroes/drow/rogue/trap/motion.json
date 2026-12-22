@@ -1,0 +1,24 @@
+{
+  "id": "trap",
+  "role": "rogue",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Капкан",
+    "kind": "action",
+    "action": "trap",
+    "event": "trap",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "pieces",
+      "extra",
+      "Flourish.draw",
+      "sigil"
+    ],
+    "cue": "event.p",
+    "durationMs": 1540
+  },
+  "modelFallback": true
+}

@@ -1,0 +1,27 @@
+{
+  "id": "hell_flex",
+  "role": "bard",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Адский флекс",
+    "kind": "passive",
+    "action": null,
+    "event": "status",
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "Duel.resolve",
+      "buildEvent",
+      "statuses",
+      "danceUnit",
+      "danceFX"
+    ],
+    "proc": "hell_flex",
+    "trigger": "attack",
+    "relatedTrack": "dance",
+    "cue": "Дезориентация после попадания"
+  },
+  "related": "../dance/motion.json",
+  "modelFallback": true
+}

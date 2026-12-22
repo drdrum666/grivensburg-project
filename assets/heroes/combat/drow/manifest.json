@@ -1,0 +1,462 @@
+{
+  "race": "drow",
+  "source": "HF45 4.6",
+  "models": {
+    "bard_female_drow_base_1": {
+      "variant": "bardF1",
+      "role": "bard",
+      "file": "bard_female_drow_base_1.webp",
+      "width": 265,
+      "height": 592,
+      "pose": "bardF1",
+      "trackActor": "bardF1",
+      "placeholder": false,
+      "stature": {
+        "reference": "bardF-walk",
+        "px": 954,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.61588,
+        1.02303,
+        0.73206,
+        0.44168,
+        0.00149,
+        0.68395,
+        0.0748
+      ]
+    },
+    "bard_male_drow_base_1": {
+      "variant": "bardM1",
+      "role": "bard",
+      "file": "bard_male_drow_base_1.webp",
+      "width": 266,
+      "height": 592,
+      "pose": "bardM1",
+      "trackActor": "bardM1",
+      "placeholder": false,
+      "stature": {
+        "reference": "bardM-walk",
+        "px": 983,
+        "crown": 2,
+        "sole": 592,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.6128,
+        1.03343,
+        0.72749,
+        0.44802,
+        0.00074,
+        0.6656,
+        0.07117
+      ]
+    },
+    "bard_male_drow_base_2": {
+      "variant": "bardM2",
+      "role": "bard",
+      "file": "bard_male_drow_base_2.webp",
+      "width": 266,
+      "height": 592,
+      "pose": "bardM2",
+      "trackActor": "bardM2",
+      "placeholder": false,
+      "stature": {
+        "reference": "bardM2-walk",
+        "px": 983,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.60897,
+        1.03269,
+        0.72385,
+        0.44691,
+        0.00149,
+        0.65865,
+        0.07338
+      ]
+    },
+    "warrior_female_drow_base_1": {
+      "variant": "warriorF1",
+      "role": "warrior",
+      "file": "warrior_female_drow_base_1.webp",
+      "width": 306,
+      "height": 592,
+      "pose": "warriorF1",
+      "trackActor": "warriorF1",
+      "placeholder": false,
+      "stature": {
+        "reference": "warriorF1-walk",
+        "px": 954,
+        "crown": 0,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.4957,
+        1.00297,
+        1.01357,
+        0.71838,
+        0.00149,
+        0.54155,
+        0.08667
+      ]
+    },
+    "warrior_female_drow_base_2": {
+      "variant": "warriorF2",
+      "role": "warrior",
+      "file": "warrior_female_drow_base_2.webp",
+      "width": 311,
+      "height": 592,
+      "pose": "warriorF2",
+      "trackActor": "warriorF2",
+      "placeholder": false,
+      "stature": {
+        "reference": "warriorF2-walk",
+        "px": 882,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.49703,
+        0.95394,
+        1.03334,
+        0.7039,
+        0.00149,
+        0.54303,
+        0.0771
+      ]
+    },
+    "warrior_male_drow_base_1": {
+      "variant": "warriorM1",
+      "role": "warrior",
+      "file": "warrior_male_drow_base_1.webp",
+      "width": 316,
+      "height": 592,
+      "pose": "warriorM1",
+      "trackActor": "warriorM1",
+      "placeholder": false,
+      "stature": {
+        "reference": "warriorM1-walk",
+        "px": 983,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.4875,
+        1.00297,
+        0.98954,
+        0.71838,
+        0.00149,
+        0.525,
+        0.07926
+      ]
+    },
+    "rogue_female_drow_base_1": {
+      "variant": "rogueF1",
+      "role": "rogue",
+      "file": "rogue_female_drow_base_1.webp",
+      "width": 530,
+      "height": 552,
+      "pose": "rogueF1_0",
+      "trackActor": "rogueF1",
+      "placeholder": false,
+      "stature": {
+        "reference": "rogueF-walk",
+        "px": 918,
+        "crown": 1,
+        "sole": 550,
+        "canvas": 552,
+        "pose": 0.75
+      },
+      "sk": [
+        0.42983,
+        0.85,
+        0.87893,
+        0.10394,
+        0
+      ]
+    },
+    "rogue_male_drow_base_1": {
+      "variant": "rogueM1",
+      "role": "rogue",
+      "file": "rogue_male_drow_base_1.webp",
+      "width": 530,
+      "height": 553,
+      "pose": "rogueM1_0",
+      "trackActor": "rogueM1",
+      "placeholder": false,
+      "stature": {
+        "reference": "rogueM-walk",
+        "px": 983,
+        "crown": 1,
+        "sole": 552,
+        "canvas": 553,
+        "pose": 0.75
+      },
+      "sk": [
+        0.45234,
+        0.85501,
+        0.88486,
+        0.09105,
+        -0.001
+      ]
+    },
+    "archer_female_drow_base_1": {
+      "variant": "archerF1",
+      "role": "archer",
+      "file": "archer_female_drow_base_1.webp",
+      "width": 300,
+      "height": 592,
+      "pose": "archerF1",
+      "trackActor": "archerF1",
+      "placeholder": false,
+      "stature": {
+        "reference": "archerF-walk",
+        "px": 918,
+        "crown": 20,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.638,
+        1.05721,
+        0.73742,
+        0.45973,
+        0.00149,
+        0.66297,
+        0.10752
+      ]
+    },
+    "archer_male_drow_base_1": {
+      "variant": "archerM1",
+      "role": "archer",
+      "file": "archer_male_drow_base_1.webp",
+      "width": 301,
+      "height": 592,
+      "pose": "archerM1",
+      "trackActor": "archerM1",
+      "placeholder": false,
+      "stature": {
+        "reference": "archerM-walk",
+        "px": 983,
+        "crown": 11,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.64216,
+        1.05349,
+        0.74158,
+        0.45712,
+        0.00223,
+        0.64632,
+        0.08956
+      ]
+    },
+    "priest_female_drow_base_1": {
+      "variant": "priestF1",
+      "role": "priest",
+      "file": "priest_female_drow_base_1.webp",
+      "width": 199,
+      "height": 592,
+      "pose": "priestF1",
+      "trackActor": "priestF1",
+      "placeholder": false,
+      "stature": {
+        "reference": "priestF-walk",
+        "px": 918,
+        "crown": 0,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.62771,
+        1.02303,
+        0.78286,
+        0.44168,
+        0.00149,
+        0.60173,
+        0.07698
+      ]
+    },
+    "priest_female_drow_base_4": {
+      "variant": "priestF2",
+      "role": "priest",
+      "file": "priest_female_drow_base_4.webp",
+      "width": 206,
+      "height": 592,
+      "pose": "priestF2",
+      "trackActor": "priestF2",
+      "placeholder": false,
+      "stature": {
+        "reference": "priestF4-walk",
+        "px": 918,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.61795,
+        1.02303,
+        0.7676,
+        0.44168,
+        0.00149,
+        0.60543,
+        0.07916
+      ]
+    },
+    "priest_male_drow_base_2": {
+      "variant": "priestM1",
+      "role": "priest",
+      "file": "priest_male_drow_base_2.webp",
+      "width": 181,
+      "height": 592,
+      "pose": "priestM1",
+      "trackActor": "priestM1",
+      "placeholder": false,
+      "stature": {
+        "reference": "priestM-walk",
+        "px": 983,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.55294,
+        1.03269,
+        0.7216,
+        0.44691,
+        0.00149,
+        0.64706,
+        0.07842
+      ]
+    },
+    "mage_female_drow_base_1": {
+      "variant": "mageF1",
+      "role": "mage",
+      "file": "mage_female_drow_base_1.webp",
+      "width": 353,
+      "height": 592,
+      "pose": "mageF1",
+      "trackActor": "mageF1",
+      "placeholder": false,
+      "stature": {
+        "reference": "mageF1-walk",
+        "px": 918,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.57888,
+        1.02526,
+        0.91442,
+        0.3858,
+        0.00297,
+        0.57767,
+        0.07609
+      ]
+    },
+    "mage_female_drow_base_2": {
+      "variant": "mageF2",
+      "role": "mage",
+      "file": "mage_female_drow_base_2.webp",
+      "width": 361,
+      "height": 592,
+      "pose": "mageF2",
+      "trackActor": "mageF2",
+      "placeholder": false,
+      "stature": {
+        "reference": "mageF2-walk",
+        "px": 882,
+        "crown": 0,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.56306,
+        0.95765,
+        0.91526,
+        0.33933,
+        0.00594,
+        0.59363,
+        0.07525
+      ]
+    },
+    "mage_male_drow_base_3": {
+      "variant": "mageM1",
+      "role": "mage",
+      "file": "mage_male_drow_base_3.webp",
+      "width": 300,
+      "height": 592,
+      "pose": "mageM1",
+      "trackActor": "mageM1",
+      "placeholder": false,
+      "stature": {
+        "reference": "mageM-walk",
+        "px": 983,
+        "crown": 3,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.50989,
+        1.03715,
+        0.9004,
+        0.39355,
+        0.00223,
+        0.51836,
+        0.07665
+      ]
+    },
+    "warrior_male_drow_base_2": {
+      "variant": "warriorM2",
+      "role": "warrior",
+      "file": "warrior_male_drow_base_2.webp",
+      "width": 316,
+      "height": 592,
+      "pose": "warriorM1",
+      "trackActor": "warriorM1",
+      "placeholder": true,
+      "fallback": "warrior_male_drow_base_1",
+      "stature": {
+        "reference": "warriorM1-walk",
+        "px": 983,
+        "crown": 1,
+        "sole": 591,
+        "canvas": 592,
+        "pose": 1
+      },
+      "sk": [
+        0.4875,
+        1.00297,
+        0.98954,
+        0.71838,
+        0.00149,
+        0.525,
+        0.07926
+      ]
+    }
+  }
+}

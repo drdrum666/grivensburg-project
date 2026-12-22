@@ -1,0 +1,39 @@
+{
+  "move": "death",
+  "legacy": "@dead",
+  "poster": "down",
+  "poses": [
+    "idle",
+    "wince",
+    "kneel",
+    "fall",
+    "down"
+  ],
+  "id": "death",
+  "label": "Смерть",
+  "loop": false,
+  "length": 56,
+  "startX": 787,
+  "events": [
+    {
+      "at": 6,
+      "text": "Удар",
+      "kind": "fatal"
+    },
+    {
+      "at": 25,
+      "text": "Стоп-кадр",
+      "kind": "hold"
+    }
+  ],
+  "frames": [
+    [0,"idle",787,0,0,0,""],
+    [6,"wince",816.25,0,0,30,"fatal"],
+    [7,"wince",816.25,0,0,30,""],
+    [11,"kneel",809.75,0,0,31,"step"],
+    [12,"kneel",809.75,0,0,31,""],
+    [19,"fall",795.94,0,0,32,"fall"],
+    [20,"fall",795.94,0,0,32,""],
+    [25,"down",791.06,0,0,33,""]
+  ]
+}

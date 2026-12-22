@@ -1,0 +1,22 @@
+{
+  "id": "dodge",
+  "role": "bard",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Уклонение",
+    "kind": "reaction",
+    "action": null,
+    "event": null,
+    "viewerId": null,
+    "animationId": null,
+    "renderer": [
+      "buildEvent",
+      "gbTranslate",
+      "applyImpactPose"
+    ],
+    "cue": "event.defense === \"dodge\"",
+    "outcome": "partial"
+  },
+  "modelFallback": true
+}

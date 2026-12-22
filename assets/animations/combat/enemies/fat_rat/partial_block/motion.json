@@ -1,0 +1,40 @@
+{
+  "move": "partial_block",
+  "legacy": "@partial",
+  "poster": "tense",
+  "poses": [
+    "idle",
+    "alert",
+    "brace",
+    "shock",
+    "tense"
+  ],
+  "id": "partial",
+  "label": "Частичный блок",
+  "loop": false,
+  "length": 78,
+  "startX": 514,
+  "events": [
+    {
+      "at": 40,
+      "text": "Частичный блок",
+      "kind": "partial"
+    }
+  ],
+  "frames": [
+    [0,"idle",514,0,0,0,""],
+    [22,"alert",514,0,0,1,""],
+    [28,"alert",514,0,0,20,""],
+    [34,"alert",514,0,0,12,""],
+    [37,"brace",514,0,0,32,""],
+    [40,"shock",536,0,0,33,"partial"],
+    [41,"shock",556,0,0,33,""],
+    [42,"shock",575,0,0,33,""],
+    [43,"tense",590,0,0,23,""],
+    [44,"tense",602,0,0,23,""],
+    [47,"tense",601,0,0,23,""],
+    [48,"brace",575,0,0,6,""],
+    [52,"alert",542,0,0,15,""],
+    [56,"idle",514,0,0,0,""]
+  ]
+}

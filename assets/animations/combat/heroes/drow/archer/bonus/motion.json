@@ -1,0 +1,24 @@
+{
+  "id": "bonus",
+  "role": "archer",
+  "kind": "variant",
+  "fps": 24,
+  "route": {
+    "label": "Дополнительный выстрел",
+    "kind": "variant",
+    "action": "attack",
+    "event": "arrow",
+    "viewerId": "arrow",
+    "animationId": "arrow",
+    "renderer": [
+      "buildEvent",
+      "gbAbility",
+      "gbArrowCues"
+    ],
+    "fx": "arrow",
+    "cue": "s.queue[0]?.bonusAttack",
+    "variantOf": "attack",
+    "relatedTrack": "bonus"
+  },
+  "base": "../attack/motion.json"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "grivensburg.enemy.battle46.v1",
+  "source": "Grivensburg_HF45_Battle_v4_6.html",
+  "type": "ratKing",
+  "move": "freeze",
+  "label": "Приморозка",
+  "id": "freeze",
+  "action": null,
+  "event": "status",
+  "viewerId": null,
+  "cue": "actor.frozen",
+  "renderer": [
+    "makeSnap",
+    "statuses"
+  ],
+  "placeholder": false,
+  "fallback": null,
+  "overlay": true,
+  "poses": {
+    "idle": "b_ratKing_idle"
+  },
+  "textures": {
+    "b_ratKing_idle": "../idle/battle46/idle.webp"
+  }
+}

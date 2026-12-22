@@ -1,0 +1,35 @@
+{
+  "id": "intercept",
+  "role": "priest",
+  "kind": "procedural",
+  "fps": 24,
+  "route": {
+    "label": "Перехват",
+    "kind": "reaction",
+    "action": "intercept",
+    "event": "intercept",
+    "viewerId": "normal",
+    "animationId": null,
+    "renderer": [
+      "pieces",
+      "buildEvent",
+      "gbAbility",
+      "gbEyes",
+      "heroBeat"
+    ],
+    "fx": "strike",
+    "ability": "intercept",
+    "durationMs": 2050,
+    "cue": "!event.glance"
+  },
+  "spec": {
+    "n": 78,
+    "marks": [
+      40
+    ],
+    "release": null,
+    "title": "Обычная атака",
+    "card": false
+  },
+  "modelFallback": true
+}
