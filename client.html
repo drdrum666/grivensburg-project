@@ -5094,7 +5094,7 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
 <meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.3-TEST">
-<meta name="grivensburg-data-signature" content="da8cee610f27e3dd475c514e214963049ec2094ba3f2643d9c2ce267823cd16f">
+<meta name="grivensburg-data-signature" content="e58a0553a773862df5eeac823d54162b3b79fe753402a4605ba418e6caeda556">
 <script id="grivensburg-startup-preload">
 (function(){
   const base=window.GITHUB_URL||'https://drdrum666.github.io/grivensburg-project/';
@@ -5527,9 +5527,9 @@ body.dead-state:has(#vault-modal.open){filter:none}body.dead-state:has(#vault-mo
 @media(prefers-reduced-motion:reduce){.power-choice{animation:none!important;transition:none!important}}
 </style>
 <style id="client-glass-v2">
-/* HF37 · Glass — portrait player surfaces only. Keep original layout, art and game states. */
+/* HF37 · Glass — shared player and Dashboard surfaces. Keep original layout, art and game states. */
 @media screen {
-body:not(.gm-landscape):not(.gm-inventory) {
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) {
   --gc-mist:radial-gradient(ellipse at 50% 70%, #94b5db33, transparent 72%);
   --gc-leather:url("https://drdrum666.github.io/grivensburg-project/assets/interface/client/hf40_leather.webp");
   --gc-edge:#f1c78c80;
@@ -5540,73 +5540,73 @@ body:not(.gm-landscape):not(.gm-inventory) {
   background:linear-gradient(105deg,#150f0d5c,#100c0a26 50%,#150e0b51),var(--gc-mist) center 38%/cover no-repeat,#211913;
 }
 @media(min-width:620px) {
-body:not(.gm-landscape):not(.gm-inventory) {
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) {
   background:linear-gradient(90deg,#0c0909c9,transparent calc(50% - 194px),transparent calc(50% + 194px),#0c0909c9),linear-gradient(#180f0b55,#160d0855),var(--gc-mist) center/cover,#211913;
 }
 }
-body:not(.gm-landscape):not(.gm-inventory) #start-screen{background:linear-gradient(#18110e57,#130d0c99),var(--gc-mist) center/cover,#201812}
-body:not(.gm-landscape):not(.gm-inventory) .login-box{background:var(--gc-deck);border-radius:12px;box-shadow:0 0 0 14px #21171192,0 0 0 15px var(--gc-edge),0 16px 60px #100906aa;--accent:#ffe0ac;--dim:#efd6b2}
-body:not(.gm-landscape):not(.gm-inventory) .login-box .login-input{background:#140f0c7a;color:#ffeed3;border-color:var(--gc-edge)}
-body:not(.gm-landscape):not(.gm-inventory) .login-box .btn:not(.danger),
-body:not(.gm-landscape):not(.gm-inventory) #game-ui :is(.topbar .mini-btn,#lvl-display,#btn-hero,#bag-toggle,#combat-actions .btn:not(.stance-switch)) {
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #start-screen{background:linear-gradient(#18110e57,#130d0c99),var(--gc-mist) center/cover,#201812}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) .login-box{background:var(--gc-deck);border-radius:12px;box-shadow:0 0 0 14px #21171192,0 0 0 15px var(--gc-edge),0 16px 60px #100906aa;--accent:#ffe0ac;--dim:#efd6b2}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) .login-box .login-input{background:#140f0c7a;color:#ffeed3;border-color:var(--gc-edge)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) .login-box .btn:not(.danger),
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui :is(.topbar .mini-btn,#lvl-display,#btn-hero,#bag-toggle,#combat-actions .btn:not(.stance-switch)) {
   color:#ffebc6;background:var(--gc-key);border-color:var(--gc-edge);
   box-shadow:var(--gc-light);text-shadow:0 1px 2px #160e09;border-radius:6px
 }
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #char-name{background:#20150f70;color:#ffe3aa;border-color:var(--gc-edge);border-radius:6px;box-shadow:inset 0 1px 5px #180e0a73;text-shadow:0 1px 2px #140d0b}
-body:not(.gm-landscape):not(.gm-inventory) #char-name::placeholder{color:#ceb992}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #lvl-display{color:#ffcf80}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .xp-text{color:#e6ccaa;text-shadow:0 1px 2px #140d0b}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .bar-bg{background:#130d0cb3;border-color:#caa16c79}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #xp-bar{background:linear-gradient(90deg,#8866ac,#d6afe3) !important}
-body:not(.gm-landscape):not(.gm-inventory) #room-tag:not(.offline){color:#97d096;border-color:#96d3776e;text-shadow:0 1px 3px #120c09}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #doll{border-color:#e6bd7da6;box-shadow:0 5px 17px #0f08065c}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .doll-tools .mini-btn{background:#251b14a8;border-color:#dbb27686;color:#f8dba8}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #hp-vital{background:linear-gradient(#7b31269e,#371111bd);border-color:#e47b64a6;color:#ff9a84}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #mp-vital{background:linear-gradient(#26527190,#11283ebd);border-color:#86c6ed9e;color:#9dd6ff}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui :is(#hp-vital,#mp-vital){text-shadow:0 1px 2px #0c0806}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui #combat-actions .btn.attack{border-color:#e9a569ae;color:#ffca9e}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui :is(.frame,.money-row .sum){
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #char-name{background:#20150f70;color:#ffe3aa;border-color:var(--gc-edge);border-radius:6px;box-shadow:inset 0 1px 5px #180e0a73;text-shadow:0 1px 2px #140d0b}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #char-name::placeholder{color:#ceb992}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #lvl-display{color:#ffcf80}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .xp-text{color:#e6ccaa;text-shadow:0 1px 2px #140d0b}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .bar-bg{background:#130d0cb3;border-color:#caa16c79}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #xp-bar{background:linear-gradient(90deg,#8866ac,#d6afe3) !important}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #room-tag:not(.offline){color:#97d096;border-color:#96d3776e;text-shadow:0 1px 3px #120c09}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #doll{border-color:#e6bd7da6;box-shadow:0 5px 17px #0f08065c}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .doll-tools .mini-btn{background:#251b14a8;border-color:#dbb27686;color:#f8dba8}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #hp-vital{background:linear-gradient(#7b31269e,#371111bd);border-color:#e47b64a6;color:#ff9a84}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #mp-vital{background:linear-gradient(#26527190,#11283ebd);border-color:#86c6ed9e;color:#9dd6ff}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui :is(#hp-vital,#mp-vital){text-shadow:0 1px 2px #0c0806}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui #combat-actions .btn.attack{border-color:#e9a569ae;color:#ffca9e}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui :is(.frame,.money-row .sum){
   background:var(--gc-deck);border-color:var(--gc-edge);border-radius:9px;
   box-shadow:var(--gc-light);color:#ffebc9
 }
-body:not(.gm-landscape):not(.gm-inventory) #game-ui :is(.frame:not(:has(#bag-window)),.topbar .mini-btn,#lvl-display,#btn-hero,#char-name,.money-row .sum,#combat-actions .btn:not(.stance-switch)),
-body:not(.gm-landscape):not(.gm-inventory) .login-box{-webkit-backdrop-filter:blur(9px) saturate(116%);backdrop-filter:blur(9px) saturate(116%)}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .frame>.frame-header{
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui :is(.frame:not(:has(#bag-window)),.topbar .mini-btn,#lvl-display,#btn-hero,#char-name,.money-row .sum,#combat-actions .btn:not(.stance-switch)),
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) .login-box{-webkit-backdrop-filter:blur(9px) saturate(116%);backdrop-filter:blur(9px) saturate(116%)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .frame>.frame-header{
   background:linear-gradient(113deg,#bc915539,#946e4814 65%,#b4926b21);
   border-color:#ffdfaf4a;color:#ffe3af;text-shadow:0 1px 2px #23140c
 }
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .frame .cell{background:#120c092e;border-color:#e6bb772e;box-shadow:inset 0 1px 2px #120a0724;text-shadow:0 1px 2px #0f0905}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .frame .cell .t{color:#e5ca9e}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .stats-separator{background:var(--gc-line)}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .money-row .sum .cap{color:#f0d5a9}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .money-row .sum .val{color:#ffce7e}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .money-row .bigico{border-color:var(--gc-edge);box-shadow:var(--gc-light)}
-body:not(.gm-landscape):not(.gm-inventory) #eq-grid .field-label{color:#efd1a1;text-shadow:0 1px 2px #170f0b}
-body:not(.gm-landscape):not(.gm-inventory) #eq-grid select:not([data-rarity="uncommon"]){
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .frame .cell{background:#120c092e;border-color:#e6bb772e;box-shadow:inset 0 1px 2px #120a0724;text-shadow:0 1px 2px #0f0905}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .frame .cell .t{color:#e5ca9e}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .stats-separator{background:var(--gc-line)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .money-row .sum .cap{color:#f0d5a9}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .money-row .sum .val{color:#ffce7e}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .money-row .bigico{border-color:var(--gc-edge);box-shadow:var(--gc-light)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #eq-grid .field-label{color:#efd1a1;text-shadow:0 1px 2px #170f0b}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #eq-grid select:not([data-rarity="uncommon"]){
   border-color:#f2c78952;color:#d5c1a6;background:linear-gradient(147deg,#ffedc30d,transparent 55%),#100c095e;
   box-shadow:inset 0 1px 4px #0f080644,0 1px #ffe7ae12
 }
-body:not(.gm-landscape):not(.gm-inventory) #eq-grid select:not([data-rarity="uncommon"]):has(option:checked:not([value=""])):enabled{
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #eq-grid select:not([data-rarity="uncommon"]):has(option:checked:not([value=""])):enabled{
   background:linear-gradient(145deg,#b9905659,#5846353d);border-color:#f3c87ea1;color:#ffeac1
 }
-body:not(.gm-landscape):not(.gm-inventory) #eq-grid select option{background:#241c17}
-body:not(.gm-landscape):not(.gm-inventory) #eq-grid select option:not([data-rarity]){color:#f7e0bc}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .frame:has(>#bag-window),body:not(.gm-landscape):not(.gm-inventory) #bag-modal .modal-box{
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #eq-grid select option{background:#241c17}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #eq-grid select option:not([data-rarity]){color:#f7e0bc}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .frame:has(>#bag-window),body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #bag-modal .modal-box{
   background:linear-gradient(108deg,#1a100c96,#130b07af 70%,#0f09059c),var(--gc-leather) center/cover,#241207;
   box-shadow:inset 0 0 19px #130a05bd,0 4px 12px #100b075c
 }
-body:not(.gm-landscape):not(.gm-inventory) #game-ui .frame:has(>#bag-window)>.frame-header{background:linear-gradient(146deg,#85634373,#26150fea)}
-body:not(.gm-landscape):not(.gm-inventory) #bag-window{outline:1px dashed #d8a56554;outline-offset:-4px}
-body:not(.gm-landscape):not(.gm-inventory) :is(#bag-list,#bag-list-2) .bag-item{color:#ffebd1;border-bottom-color:var(--gc-line);text-shadow:0 1px 3px #090504}
-body:not(.gm-landscape):not(.gm-inventory) :is(#bag-list,#bag-list-2) .is-worn{background:linear-gradient(90deg,#79934922,transparent 76%)}
-body:not(.gm-landscape):not(.gm-inventory) :is(#bag-list,#bag-list-2) .mini{background:linear-gradient(162deg,#80654d73,#1b120e98);border-color:#cea26a87;box-shadow:inset 0 1px #fff8cf1f;text-shadow:0 1px 1px #130c08}
-body:not(.gm-landscape):not(.gm-inventory) :is(#bag-list,#bag-list-2) .give{color:#f4dab3}
-body:not(.gm-landscape):not(.gm-inventory) #bonus-list .bonus-item{border-color:var(--gc-line)}
-body:not(.gm-landscape):not(.gm-inventory) #bonus-list .n{color:#f4d49f}
-body:not(.gm-landscape):not(.gm-inventory) #bonus-list .d{color:#bcdaa3}
-body:not(.gm-landscape):not(.gm-inventory) :is(#bag-list,#bag-list-2,#bonus-list) .empty{color:#ddc6a7}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui :is(.cell,button:not(:disabled)):active:not(.circ,.book,.quick-potion,.stance-switch){box-shadow:inset 0 2px 6px #12090180,inset 0 0 0 1px #fed59094}
-body:not(.gm-landscape):not(.gm-inventory) #game-ui :is(#char-name,select,button):focus-visible{outline:2px solid #ffd999;outline-offset:-2px}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui .frame:has(>#bag-window)>.frame-header{background:linear-gradient(146deg,#85634373,#26150fea)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #bag-window{outline:1px dashed #d8a56554;outline-offset:-4px}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) :is(#bag-list,#bag-list-2) .bag-item{color:#ffebd1;border-bottom-color:var(--gc-line);text-shadow:0 1px 3px #090504}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) :is(#bag-list,#bag-list-2) .is-worn{background:linear-gradient(90deg,#79934922,transparent 76%)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) :is(#bag-list,#bag-list-2) .mini{background:linear-gradient(162deg,#80654d73,#1b120e98);border-color:#cea26a87;box-shadow:inset 0 1px #fff8cf1f;text-shadow:0 1px 1px #130c08}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) :is(#bag-list,#bag-list-2) .give{color:#f4dab3}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #bonus-list .bonus-item{border-color:var(--gc-line)}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #bonus-list .n{color:#f4d49f}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #bonus-list .d{color:#bcdaa3}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) :is(#bag-list,#bag-list-2,#bonus-list) .empty{color:#ddc6a7}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui :is(.cell,button:not(:disabled)):active:not(.circ,.book,.quick-potion,.stance-switch){box-shadow:inset 0 2px 6px #12090180,inset 0 0 0 1px #fed59094}
+body:is(:not(.gm-landscape):not(.gm-inventory),.gm-landscape,.gm-inventory) #game-ui :is(#char-name,select,button):focus-visible{outline:2px solid #ffd999;outline-offset:-2px}
 }
 </style>
 <style>#church-modal.modal{background:linear-gradient(#100d09a8,#110f0ec9),url("https://drdrum666.github.io/grivensburg-project/assets/chapters/chapter_1/ch1_church.webp") center / cover no-repeat,#171412!important}</style>
