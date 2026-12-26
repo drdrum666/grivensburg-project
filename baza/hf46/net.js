@@ -9,6 +9,27 @@ function rolled(mode){
 function install(api){
  const {role,ref,db,onValue,set}=api,gm=role==='server',stream=role==='streamer';
  let roomId='',stop=null,live=null,seen='',busy=false,since=0,prevActor='',holdUntil=0,failed='',lastKey='';
+ const formats=['card','line','combo'];
+ let preferred='line';
+ try{const v=localStorage.getItem('gb46:gmRollFormat');if(formats.includes(v))preferred=v}catch{}
+ function syncFormat(){
+   if(!gm)return;
+   const current=active()&&live.rollFormat||preferred;
+   for(const b of document.querySelectorAll('[data-roll-format]'))b.setAttribute('aria-pressed',String(b.dataset.rollFormat===current))
+ }
+ async function rollFormat(mode){
+   if(!gm||!formats.includes(mode))return;
+   const at=roomId,id=live?.id;
+   if(active()){
+    try{
+     const stamp=uid();
+     const applied=await api.tx(ref(db,path(at)),v=>v?.id===id?{...v,rollFormat:mode,rollFormatUid:stamp}:undefined,{applyLocally:false});
+     if(!applied.committed||at!==roomId)return
+    }catch(e){error(e);return}
+   }
+   preferred=mode;try{localStorage.setItem('gb46:gmRollFormat',mode)}catch{}
+   syncFormat()
+ }
  const path=id=>'rooms/'+id+'/battle/hf46';
  const getPid=()=>api.pid?.()||'';
  const view=GB46UI.create({role,pid:getPid,send,preview,rolled,autoDef:on=>send({kind:"preference",on}),auto:api.auto,close:api.close,volume:api.volume,seenEvent});
@@ -23,10 +44,12 @@ function install(api){
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
   const before=live;live=t;if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
   document.documentElement.classList.toggle('hf46-on',active());
-  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',t?.mode].join('|');
+  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',t?.mode,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
   if(lastKey!==key){
    lastKey=key;
    view.update(t);
+   syncFormat();
+   document.dispatchEvent(new Event('gb46:refresh'));
    if(gm&&t?.phase==='ended'&&before?.phase!=='ended')setTimeout(()=>api.victory?.(),120)
   }
   if(t&&(before?.id!==t.id||before?.camera?.uid!==t.camera?.uid||before?.phase!==t.phase&&t.phase==='ended')){
@@ -140,7 +163,9 @@ function install(api){
   const opts={id:uid(),openingId,seed,at:B.now(),autoIds:api.autos(),items:api.items(),previous};
   const tx=await api.roomTx(room=>{
     if(!room||rid!==roomId)return;
-    return B.open(room,opts)
+    const out=B.open(room,opts);
+    if(out?.battle?.hf46)out.battle.hf46.rollFormat=preferred;
+    return out
   },rid);
   if(!tx.committed)throw Error('Состав боя изменился. Проверьте подключение ведущего.');
   refresh(tx.snapshot.val().battle.hf46)
@@ -153,11 +178,15 @@ function install(api){
  // Commands from the desktop controls use the very same actor and pending roll as the panel.
  function control(kind){
   if(!gm||!active())return;
-  view.expand();
   const s=B.state(live),a=s.u[live.need?.actor||s.hero];
-  if(!a?.bad)return;
-  if(live.phase==='play'&&kind==='attack')view.root.querySelector('[data-k=ai]')?.click();
-  else if(live.phase==='dice'&&live.need.kind===kind)view.root.getElementById('roll')?.focus()
+  if(!a?.bad)return view.notice('Сейчас ход героя');
+  if(live.phase==='play'&&kind==='attack'){
+   const ai=D.ai(s);
+   if(ai)return send({kind:'act',actor:a.id,...ai,confirmMove:true})
+  }
+  if(live.phase==='dice'&&live.need.kind===kind)return send({kind:'roll',actor:a.id,needId:live.need.id,input:rolled(live.mode)});
+  if(live.phase==='dice')view.notice(live.need.kind==='defense'?'Нажмите «Защита врага»':'Нажмите «Атака врага»');
+  else if(live.phase==='play')view.notice('Нажмите «Атака врага»')
  }
  async function camera(mode){
   if(!gm||!active()||!['action','tactics'].includes(mode))return;
@@ -176,9 +205,9 @@ function install(api){
   },at);
   if(!tx.committed)view.notice('Дождитесь завершения текущего действия.')
  }
- g.GB46Room={active,control,camera,diceMode,open,refresh,view,exportLog,get current(){return live},show:()=>view.expand()};
+ g.GB46Room={active,send,preview,rolled,rollFormat,syncFormat,control,camera,diceMode,open,refresh,view,exportLog,get current(){return live},show:()=>view.expand()};
  if(!stream){g.GB46CanTrap=()=>view.canTrap();g.GB46UseTrap=()=>view.trap()}
- bind();setInterval(bind,gm?220:500);
+ syncFormat();bind();setInterval(bind,gm?220:500);
 }
 g.GB46Net={install,rolled};
 })(window)

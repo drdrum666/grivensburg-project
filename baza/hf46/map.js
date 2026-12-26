@@ -1177,7 +1177,8 @@ function animate(c,m){
  for(const unit of A.alive(s)){
   if(!next.u[unit.id]?.hp&&progress>.9)continue;
   let pos=point(unit.p);
-  if(unit.id===a.id&&path.length>1)pos=walking(path,travel);
+  if(unit.id===a.id&&fx.action==='trap')pos=point(t<.24?unit.p:t<.7?fx.target:after.u[unit.id].p);
+  else if(unit.id===a.id&&path.length>1)pos=walking(path,travel);
   else if(unit.id===a.id&&jump){
    let f=clamp(progress*2.1);pos=mix(point(unit.p),point(victim.p),f);pos[1]-=59*Math.sin(Math.PI*f)
   }else if(impact&&after.u[unit.id])pos=point(after.u[unit.id].p);
@@ -1191,6 +1192,7 @@ function animate(c,m){
   if(key==='rogue'&&s.u[key].hidden&&a.bad&&path.length>1&&path.includes(s.u[key].p)){
    const at=positions[a.id];if(at)c.globalAlpha*=.05+.95*clamp(Math.hypot((at[0]-p[0])/CW,(at[1]-p[1])/CH)*1.25)
   }
+  if(key===a.id&&fx.action==='trap')c.globalAlpha*=clamp(Math.min(Math.abs(t-.24),Math.abs(t-.7))*6);
   avatar(c,next.u[key]||s.u[key],p,{...next,hero:a.id},m);c.restore()
  }
  if(path.length>1)for(const e of events){
@@ -1203,10 +1205,9 @@ function animate(c,m){
    text(c,e.hit?'Блок':'Мимо',x,Math.max(30,y-24-f*28),21,ink,116,4,true)
   }
  }
- if(fx.action==='trap'&&A.valid(fx.target)){
-  const aim=point(fx.target),v=clamp(progress*1.65),q=mix(point(a.p),aim,v);
-  q[1]-=56*Math.sin(v*Math.PI);
-  c.save();c.translate(...q);c.scale(.45+v*.55,.45+v*.55);trap(c,0,0);c.restore()
+ const sprung=events.find(e=>e.type==='trap'&&e.stopped);
+ if(sprung&&A.valid(sprung.p)&&progress>0){
+  const [x,y]=point(sprung.p);burst(c,x,y+20,progress,'#ae222c')
  }
  if(progress>0)for(const e of activeEvents){
   if(e.type==='intercept'&&!fx.interrupted&&fx.action!=='intercept')continue;
@@ -1266,7 +1267,7 @@ function draw(c,m){
  const s=m.anim?.before||m.s;
  c.save();c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
  fit43(s);floor(c,s,m.grid!==false);
- for(const p of s.traps||[])if(A.valid(p))trap(c,...point(p));
+
  if(m.anim?.fx.action==='rain')rainTop43(c,m);
  else if(m.anim)animate(c,{...m,plan:null});
  else{

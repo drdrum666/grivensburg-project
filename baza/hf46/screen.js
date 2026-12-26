@@ -8,6 +8,75 @@
   const groups=["archer","bandit","bard","warrior","bowman","common","chief","direwolf","mage","priest","rogue","ratKing","rat","wolf"];
   const offlineLoads=new Map();
   const css="html,body,main,canvas{margin:0;padding:0;overflow:hidden}html,body,#stage,#field{width:100%;height:100%;display:block}#stage{position:relative;background:#130f14}[hidden]{display:none!important}\n#fieldLine{position:absolute;inset:0;pointer-events:none;isolation:isolate;user-select:none}\n#fieldLine:before{content:\"\";position:absolute;inset:0 0 auto;height:16%;background:linear-gradient(180deg,#0a070bef 0%,#140d12e6 47%,#120c13bf 76%,transparent)}\n#fieldLine:after{content:\"\";position:absolute;z-index:-1;left:3%;top:7.175%;height:1px;width:94%;background:linear-gradient(90deg,#f6c57400 0%,#dcb67277 15%,#a8773377 50%,#dcb67277 85%,#f6c57400 100%)}\n#fieldLine .ticket{position:absolute;top:7.12%;transform-origin:center;isolation:isolate}\n#fieldLine .ticket>*{position:absolute;display:block}\n#fieldLine .ticket[data-active=true]{z-index:2}\n#fieldLine .ticket.is-hot>canvas:first-child{filter:brightness(1.2)}\n#fieldLine .ticket.out{z-index:-1}\n#fieldLine .goldPulse{animation:fieldSmoulder 3.9s ease-in-out infinite;opacity:.84}\n#fieldLine .glintMask{overflow:hidden;mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}\n#fieldLine .glide{position:absolute;left:-34%;width:168%;height:35%;top:32.5%;background:linear-gradient(180deg,transparent 1%,#ffba2955 25%,#ffdf6bcf 39%,#fff6b9f2 47%,#ffffef 50%,#fffeda 53%,#ffe297ca 60%,#ffb32e33 78%,transparent);animation:fieldSweep 3.9s linear infinite}\n@keyframes fieldSmoulder{0%,100%{opacity:.16}48%{opacity:1}76%{opacity:.65}}\n@keyframes fieldSweep{0%{transform:rotate(45deg) translate3d(0,241%,0)}76%,100%{transform:rotate(45deg) translate3d(0,-241%,0)}}\n@media(prefers-reduced-motion:reduce){#fieldLine .goldPulse{animation:none;opacity:.94}#fieldLine .glide{display:none;animation:none}}\n#stage{container-type:inline-size}\n#fieldLine{transform:translateY(2.35%)}\n#effectDetail{white-space:pre-line;overflow-wrap:anywhere}\n#effectDetail>div:last-child{width:max-content;max-width:min(340px,68vw);line-height:1.35!important}\n#gbRound{\n position:absolute;z-index:6;pointer-events:none;top:.2%;left:50%;transform:translateX(-50%);color:#ffe5ac;\n background:linear-gradient(90deg,transparent,#1b1014e6 20%,#321c16fa 50%,#1b1014e6 80%,transparent);\n font:1.2cqw/1.42 Book,Georgia,serif;text-shadow:0 1px 2px #090308,0 0 .48em #ff972883;\n letter-spacing:.11em;text-align:center;text-transform:uppercase;white-space:nowrap;padding:0 3.2em;isolation:isolate;\n}\n#gbRound::before,#gbRound::after{\n content:\"\";position:absolute;left:0;right:0;height:1px;top:0;background:linear-gradient(to right,transparent,#b37733 26%,#ffe6a4,#b37733 74%,transparent)\n}\n#gbRound::after{bottom:0;top:auto}\n#gbRound b{font-family:Text,Georgia,serif;font-weight:800;margin-left:.43em;letter-spacing:.01em}\n#gbRound span{color:#f0bd61;margin:0 .94em;font: .53em Georgia;text-shadow:0 0 .5em #ffa022;vertical-align:.27em}\n#gbRound svg{width:1.08em;margin-right:.47em;vertical-align:-.05em;color:#ffd786}\n#gbRound b{font-size:1.06em;line-height:1}\n#effectDetail{max-width:min(470px,95vw)!important}\n#effectDetail>div:nth-child(2){font-size:clamp(17px,1.2cqw,24px)!important}\n#effectDetail>div:last-child{font-size:clamp(14px,1cqw,20px)!important}";
+function makeRollCaption(S){
+ const R=S.result, sw=1060, sh=116;
+ const scale=R.hd?Math.min(3,Math.max(2,Math.ceil(devicePixelRatio*innerWidth/1600))):1;
+ const canvas=document.createElement('canvas');canvas.width=sw*scale;canvas.height=sh*scale;
+ const g=canvas.getContext('2d');g.scale(scale,scale);
+ const warm='#ea8d02',red='#e42e18',milk='#f4e6c8',good='#59da82';
+ const cx=sw/2, cy=sh/2;
+ g.save();g.translate(cx,cy);g.scale(cx,cy);
+ const veil=g.createRadialGradient(0,0,.04,0,0,1);
+ veil.addColorStop(0,'#0f0908ef');veil.addColorStop(.56,'#100909d6');veil.addColorStop(.86,'#130b0a72');veil.addColorStop(1,'#12070a00');
+ g.fillStyle=veil;g.fillRect(-1,-1,2,2);g.restore();
+ g.translate(cx,0);g.textBaseline='middle';g.lineJoin='round';g.textAlign='center';
+ function font(weight,size,tracking=0){
+   g.font=weight+' '+size+'px "Segoe UI",Tahoma,Arial,sans-serif';
+   if('letterSpacing' in g)g.letterSpacing=tracking+'px'
+ }
+ function word(str,x,y,max,color,stroke=3){
+   g.strokeStyle='#0c0805';g.lineWidth=stroke;g.strokeText(str,x,y,max);
+   g.fillStyle=color;g.fillText(str,x,y,max)
+ }
+ const bar=g.createLinearGradient(0,13,0,99);
+ for(const [t,v] of [[0,'#f0d9a000'],[.32,'#f0d9a09c'],[.68,'#f0d9a09c'],[1,'#f0d9a000']])bar.addColorStop(t,v);
+ g.fillStyle=bar;g.fillRect(-.75,13,1.5,86);
+ const d=82;
+ font(700,19,1.5);
+ word((R.seal?'ЗАЩИТА':'ВЫПАЛО')+(R.pair?' '+R.pair:''),-d,24,155,milk);
+ word(R.hd?'ИТОГ':'С БОНУСАМИ',d,24,155,milk);
+ font(900,64);word(String(R.raw),-d,72,140,warm,5);word(String(R.total),d,72,140,red,5);
+ const route=R.target, left=-297, right=297;
+ font(800,29);word(R.name,left,route?39:58,255,warm,4);
+ if(route){
+   font(800,23);word((R.seal?'':'→ ')+route,left,74,251,red,3.5)
+ }
+ const delta=Number(R.delta)||0;
+ let summary=R.verdict;
+ if(R.hd){
+   const chips=Object.values(S.input.tags);
+   const details=R.note||(R.gain?'Бонус '+(R.gain>0?'+':'')+R.gain:'Без бонусов');
+   const split=details.length>29&&chips.length>1;
+   const lines=split?[chips.slice(0,Math.ceil(chips.length/2)),chips.slice(Math.ceil(chips.length/2))].map(row=>row.map(t=>t.text).join(' · ')):[details];
+   const rows=[summary+(delta?' · −'+Math.abs(delta)+' HP':''),...lines,...(R.threshold?[R.threshold]:[])];
+   const step=rows.length===2?35:rows.length===3?31:25;
+   rows.forEach((text,i)=>{
+    const bonus=i>0&&i<=lines.length;
+    font(i===0?800:700,i===0?26:22);
+    word(text,right,58+(i-(rows.length-1)/2)*step,260,i===0?milk:!bonus?warm:R.gain>0?good:R.gain<0?red:milk,3.5)
+   });
+   return canvas
+ }
+ if(delta){
+  font(800,26);
+  const hp=(delta>0?'+':'−')+Math.abs(delta)+' HP', w1=Math.min(161,g.measureText(summary).width), w2=Math.min(100,g.measureText(hp).width);
+  word(summary,right-(w2+12)*.5,39,w1,milk,4);
+  word(hp,right+(w1+12)*.5,39,w2,delta>0?good:red,4)
+ }else{
+  font(800,26);word(summary,right,39,260,milk,4)
+ }
+ const tags=Object.values(S.input?.tags||{}).filter(Boolean);
+ const details=tags.length>1&&R.gain?'Бонусы '+(R.gain>0?'+':'')+R.gain:R.note||(R.gain?'Бонус '+(R.gain>0?'+':'')+R.gain:'Без бонусов');
+ const pair=String(details).match(/^(.+)\s([+−-]?\d+(?:[.,]\d+)?%?)$/u);
+ font(700,22);
+ if(pair){
+  const width=Math.min(183,g.measureText(pair[1]).width);
+  font(800,23);const amount=Math.min(71,g.measureText(pair[2]).width);
+  word(pair[2],right+(width+7)*.5,74,amount,tags.length===1?(tags[0].kind==='good'?good:red):R.gain>0?good:red);
+  font(700,22);word(pair[1],right-(amount+7)*.5,74,width,warm)
+ }else word(details,right,74,255,milk);
+ return canvas
+}
   const frameCode=function(){
     const seats46={"bard_female_drow_base_1":"bardF1","bard_male_drow_base_1":"bardM1","bard_male_drow_base_2":"bardM2","warrior_female_drow_base_1":"warriorF1","warrior_female_drow_base_2":"warriorF2","warrior_male_drow_base_1":"warriorM1","rogue_female_drow_base_1":"rogueF1","rogue_male_drow_base_1":"rogueM1","archer_female_drow_base_1":"archerF1","archer_male_drow_base_1":"archerM1","priest_female_drow_base_1":"priestF1","priest_female_drow_base_4":"priestF2","priest_male_drow_base_2":"priestM1","mage_female_drow_base_1":"mageF1","mage_female_drow_base_2":"mageF2","mage_male_drow_base_3":"mageM1","warrior_male_drow_base_2":"warriorM1"};
 function chooseModel46(a){
@@ -1221,60 +1290,6 @@ function measureLine(str,x,y,size,face,color,width=1300){
 // HF40.2 streamer: the same cn-raw, cn-total and cn-tag type and colours.
 // Composite the text once per cast. No full-screen overlay or pause.
 const rollCaptions=new WeakMap();
-function makeRollCaption(S){
- const R=S.result, sw=1060, sh=116;
- const canvas=document.createElement('canvas');canvas.width=sw;canvas.height=sh;
- const g=canvas.getContext('2d');
- const warm='#ea8d02',red='#e42e18',milk='#f4e6c8',good='#59da82';
- const cx=sw/2, cy=sh/2;
- g.save();g.translate(cx,cy);g.scale(cx,cy);
- const veil=g.createRadialGradient(0,0,.04,0,0,1);
- veil.addColorStop(0,'#0f0908ef');veil.addColorStop(.56,'#100909d6');veil.addColorStop(.86,'#130b0a72');veil.addColorStop(1,'#12070a00');
- g.fillStyle=veil;g.fillRect(-1,-1,2,2);g.restore();
- g.translate(cx,0);g.textBaseline='middle';g.lineJoin='round';g.textAlign='center';
- function font(weight,size,tracking=0){
-   g.font=weight+' '+size+'px "Segoe UI",Tahoma,Arial,sans-serif';
-   if('letterSpacing' in g)g.letterSpacing=tracking+'px'
- }
- function word(str,x,y,max,color,stroke=3){
-   g.strokeStyle='#0c0805';g.lineWidth=stroke;g.strokeText(str,x,y,max);
-   g.fillStyle=color;g.fillText(str,x,y,max)
- }
- const bar=g.createLinearGradient(0,13,0,99);
- for(const [t,v] of [[0,'#f0d9a000'],[.32,'#f0d9a09c'],[.68,'#f0d9a09c'],[1,'#f0d9a000']])bar.addColorStop(t,v);
- g.fillStyle=bar;g.fillRect(-.75,13,1.5,86);
- const d=82;
- font(700,19,1.5);
- word(R.seal?'ЗАЩИТА':'ВЫПАЛО',-d,24,146,milk);
- word('С БОНУСАМИ',d,24,155,milk);
- font(900,64);word(String(R.raw),-d,72,140,warm,5);word(String(R.total),d,72,140,red,5);
- const route=R.target, left=-297, right=297;
- font(800,29);word(R.name,left,route?39:58,255,warm,4);
- if(route){
-   font(800,23);word((R.seal?'':'→ ')+route,left,74,251,red,3.5)
- }
- const delta=Number(R.delta)||0;
- let summary=R.verdict;
- if(delta){
-  font(800,26);
-  const hp=(delta>0?'+':'−')+Math.abs(delta)+' HP', w1=Math.min(161,g.measureText(summary).width), w2=Math.min(100,g.measureText(hp).width);
-  word(summary,right-(w2+12)*.5,39,w1,milk,4);
-  word(hp,right+(w1+12)*.5,39,w2,delta>0?good:red,4)
- }else{
-  font(800,26);word(summary,right,39,260,milk,4)
- }
- const tags=Object.values(S.input?.tags||{}).filter(Boolean);
- const details=tags.length>1&&R.gain?'Бонусы '+(R.gain>0?'+':'')+R.gain:R.note||(R.gain?'Бонус '+(R.gain>0?'+':'')+R.gain:'Без бонусов');
- const pair=String(details).match(/^(.+)\s([+−-]?\d+(?:[.,]\d+)?%?)$/u);
- font(700,22);
- if(pair){
-  const width=Math.min(183,g.measureText(pair[1]).width);
-  font(800,23);const amount=Math.min(71,g.measureText(pair[2]).width);
-  word(pair[2],right+(width+7)*.5,74,amount,tags.length===1?(tags[0].kind==='good'?good:red):R.gain>0?good:red);
-  font(700,22);word(pair[1],right-(amount+7)*.5,74,width,warm)
- }else word(details,right,74,255,milk);
- return canvas
-}
 // Keep just the last raster, not the finished action and its board snapshots.
 // The step gate can replace scene, queue and active actor before the next click.
 let settledRoll=null;
@@ -6530,11 +6545,6 @@ function bolt(g,x,y,s){
 function label(g,a,on,w,h){
  const y=-h+(on?48:43),cx=-y*lean+(on?7:0),numberSize=on?78:72;
  const str=String(a.roll),gap=on?34:29,bs=on?1.02:.94,icon=32*bs;
- if(!a.roll){
-  script(g,a.name,cx,y,on?82:70,w-(on?64:32),on);
-  if(a.bonus)script(g,'+1',-lean*(h-44),h-40,61,84,true);
-  return;
- }
  const width=w-(on?60:23);
  g.font='700 '+numberSize+'px Book, Georgia, serif';
  const rollWidth=Math.min(g.measureText(str).width,on?82:65);
@@ -6554,7 +6564,8 @@ function label(g,a,on,w,h){
  const bx=left+nameWidth+gap+icon*.5;
  bolt(g,bx,y+1,bs);
  script(g,str,bx+icon/2+12+rollWidth*.5,y,numberSize,rollWidth,true);
- if(a.bonus)script(g,'+1',-lean*(h-44),h-40,61,84,true);
+ const footer=[a.level?'Ур. '+a.level:'',a.bonus?'+1':''].filter(Boolean).join('  ');
+ if(footer)script(g,footer,-lean*(h-44),h-40,61,w-42,true);
 }
 function skin(g,a,on,w,h){
  const [base,high,low]=CLASS[a.role],enemy=['chief','bandit','bow'].includes(a.role),b=w/2;
@@ -6940,7 +6951,7 @@ function update(rows,round,roster){
    renderSlot(el,row,on,w,h);el.address=address;
    el.dataset.race=row.race;el.dataset.role=row.role;el.dataset.actor=row.actor;el.dataset.turn=row.turn;
    el.dataset.active=String(on);el.dataset.face=row.face;
-   el.setAttribute('aria-label',row.name+' · инициатива '+row.roll+(row.bonus?' · дополнительное действие':''));
+   el.setAttribute('aria-label',row.name+(row.level?' · ур. '+row.level:'')+' · инициатива '+row.roll+(row.bonus?' · дополнительное действие':''));
    el.setAttribute('aria-current',String(on))
   }
   el.setAttribute('aria-posinset',i+1);el.setAttribute('aria-setsize',rows.length);
@@ -6963,11 +6974,11 @@ function draw(S,t,opacity){
  // The host may mutate state in place when postponing, renaming or changing gear.
  const rows=pendingInScene(S).filter(q=>!q.dead&&!q.acted&&!(S?.lethal&&q.id===S.j&&t>S.lastHit+12)).map(q=>{
   const face=hudPortrait(q),name=hudName(q,true),role=beastType(q.type)?(q.id==='chief'?'chief':'bandit'):q.type==='bowman'?'bow':q.type;
-  const roll=(q.die||0)+(q.init||0),id=Object.keys(CLASS).indexOf(role),turn=q.turnId??q.id;
+  const roll=q.init??0,id=Object.keys(CLASS).indexOf(role),turn=q.turnId??q.id;
   const edited=appearances.get(beastType(q.type)?q.type+'#'+q.id:q.id),race=edited?.race||q.race||D.cast[heroes[q.id]]?.race||(q.bad?'human':'drow');
   const rage=q.type==='direwolf'&&!edited?.image&&(S&&t>=S.hit?S.after.chief.hunt:state.chief.hunt);
-  return {race,key:round+'#'+q.id+'#'+turn,actor:q.id,turn,face,image:edited?.image||huntPortrait(face,rage),name,roll,id,role,bonus:!!q.bonusAttack,
-   skin:[artRevision,face,race,role,roll,name,!!rage,!!q.bonusAttack,!!art[face]].join('~')}
+  return {race,level:q.level,key:round+'#'+q.id+'#'+turn,actor:q.id,turn,face,image:edited?.image||huntPortrait(face,rage),name,roll,id,role,bonus:!!q.bonusAttack,
+   skin:[artRevision,face,race,role,roll,q.level,name,!!rage,!!q.bonusAttack,!!art[face]].join('~')}
  });
  const next=[low,ids.length,round,rows.map(r=>r.key+'='+r.skin).join(';')].join('|');
  const change=key!==next||!portraitCache;
@@ -7102,7 +7113,7 @@ function vitalBars(a,b,unit,cam,u,opacity,occupied,clock,items,rollMask,S,t){
  const span=Math.max(w,textWidth,count*pitch)+8,height=h+(pack?24:28)+band;
  // Reserve a whole band below the enemy meter or above the hero name.
  // 'y' is the top of the meter; occupied rectangles include both bands.
- const Y0=(window.__calc46?228:149)+height-h-under;
+ const Y0=(window.__calc46?267:149)+height-h-under;
  x=clamp(x,span/2+4,W-span/2-4);y=clamp(y-under,Y0,H-h-4-under);
  // Keep upper-row stats readable while players consider the next action.
  // Dock a covered plate just beside the head or beyond the strip's edge.
@@ -7485,7 +7496,7 @@ function drawHud(S,f,t,units,cam,clock,rollMask){
 }
 function hoverInfo(o,cam){
  const base=board[o.id],a=turnOrder(board).find(q=>q.id===o.id)||base,ext=extraValue(a);
- const rows=[names[o.id]+'   ·   Инициатива '+a.die+(a.init?(a.init>0?' + ':' − ')+Math.abs(a.init):'')+' = '+(a.die+a.init),'HP '+a.hp+'/'+a.maxHP+(a.bad?'':'     MP '+a.mp+'/'+a.maxMP)+'     '+a.mainName+' '+mainValue(a)];
+ const rows=[names[o.id]+(a.level?' · ур. '+a.level:'')+'   ·   Инициатива '+(a.init??0),'HP '+a.hp+'/'+a.maxHP+(a.bad?'':'     MP '+a.mp+'/'+a.maxMP)+'     '+a.mainName+' '+mainValue(a)];
  if(ext)rows.push(ext);
  const tag=Object.assign({aggro:'Агр',guard:'Оборона',intercept:'Перехват',surrounded:'Окружение',stealth:'Скрытность'},effectNames);
  const items=statuses(a,board);
@@ -7939,7 +7950,7 @@ function gbSync(snapshot){
   let [x,y,h]=formation[k];
   if(old&&(dead||!rebuild&&(!layoutChanged||old.link||old.nextTo))){x=old.x;y=old.y;if(dead)h=old.h;else y=Math.max(y,h+(bad?72:106))}
   const base={mainName:u.mainName||r.mainName||'',mainCap:u.mainCap||r.mainCap||0,acted:0},status={};
-  const q={...base,id:k,gbID:u.id,gbRecord:{slots:r.slots||{}},x,y,h,bad,type,dir:old?.dir||(bad?-1:1),link:'',target:gbSlots.get(u.target)||'',status,guard:0,dead,round:Number(snapshot.round)||1,rage:0,power:0,init:Number(u.init)||0,die:old?.die||0};
+  const q={...base,id:k,gbID:u.id,gbRecord:{slots:r.slots||{}},x,y,h,bad,type,dir:old?.dir||(bad?-1:1),link:'',target:gbSlots.get(u.target)||'',status,guard:0,dead,round:Number(snapshot.round)||1,rage:0,power:0,level:bad?null:(u.level??r.level),init:Number(u.init)||0,die:old?.die||0};
   const number=u.number??r.number;
   if(number!==null&&number!==undefined&&number!==''&&['rat','wolf','bowman','bandit'].includes(type)){
    const label={rat:'Пац. ',wolf:'Волк ',bowman:'Стр. ',bandit:'Банд. '}[type];
@@ -8008,8 +8019,8 @@ function gbSync(snapshot){
   const r=typeof v==='string'?{id:v}:v;
   const k=gbSlots.get(r.type?r.type+':'+r.id:r.id),q=board[k];
   if(!inFight(q))continue;
-  const init=Number(r.init??q.init)||0;
-  const roll=r.total!=null&&Number.isFinite(Number(r.total))?Number(r.total)-init:Number(r.roll??r.die??q.die)||0;
+  const init=Number(q.init??r.init)||0;
+  const roll=r.total!=null&&Number.isFinite(Number(r.total))?Number(r.total)-Number(r.init??init):Number(r.roll??r.die??q.die)||0;
   let turnId=String(r.turnId??k+'-'+idx);
   while(seen.has(turnId))turnId+='-'+idx;
   seen.add(turnId);rows.push({id:k,turnId,ownTurnId:r.ownTurnId,bonusAttack:!!r.bonusAttack,init,roll});
@@ -9308,7 +9319,7 @@ window.floor44=(()=>{
    give('song',a.song,'Качевый риф',false);give('god_protection',a.armor,'Божья защита',false);
    give('fury',a.fury,'Ярость',false);give('fear',!a.bad&&fear,'Вой');
    units[k]={id:k,cls:t,model:a.bad?t:chooseModel46(a),enemy:a.bad,record:{slots,resourcePools:{version:1,hp:a.tempHP||0,hpBaseMax:a.ordinaryMaxHP||a.max},resource:a.resource||0,power:a.resource||0,enraged:a.enraged,defending:a.guard},
-    name:a.name,role:a.isRanged||t==='bowman'?'back':'front',hp:a.hp,maxHP:a.max,mp:a.mp,maxMP:a.maxMP,init:a.init,resourceMax:a.maxResource,attack:a.atk,
+    name:a.name,role:a.isRanged||t==='bowman'?'back':'front',hp:a.hp,maxHP:a.max,mp:a.mp,maxMP:a.maxMP,level:a.level,init:a.init,resourceMax:a.maxResource,attack:a.atk,
     phase:a.pinnedTo?'pinned':undefined,contact:a.pinnedTo?idFor(st.u[a.pinnedTo]):undefined,number:a.bad&&!a.isBoss?(Number(a.name.match(/\d+$/)?.[0])||undefined):undefined,effects};
   }
   return {units,fieldKey:'battle-'+epoch,battleNo:epoch,open:false,round:st.round,deferContacts:true,
@@ -10424,12 +10435,6 @@ function floor(c,m,U,slot){
    let q=pt(s,p);ring(c,q.x,q.y,'#edb16785',47,13,1.7)
   }
  }
- for(let p of s.traps){
-   const q=pt(s,p);ring(c,q.x,q.y,red,31,11,3);
-   const im=art.status_trap;
-   if(im){c.drawImage(im,q.x-25,q.y-35,50,43);continue}
-   c.strokeStyle='#ffbc76';c.lineWidth=4;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(q.x+10*i-4,q.y+4);c.lineTo(q.x+10*i,q.y-8);c.lineTo(q.x+10*i+4,q.y+4);c.stroke()}
- }
  footprints(c,m);
  c.restore()
 }
@@ -10491,9 +10496,22 @@ function extra(c,m,U,slot){
  const a=m.anim,q=U[slot(a.fx.actor)],k=a.fx.action;
  if(!q||k==='stride'||a.atlasOnly)return;
  if(k==='rain'){rainFX43(c,m,U,slot,true);rainResults43(c,m,U,slot);return}
- const trap=k==='trap'||a.fx.events.some(e=>e.type==='trap');
- if(trap){const p=pt(a.before,a.fx.events.find(z=>z.type==='trap')?.p??a.before.u[a.fx.actor].p);
-  Flourish.draw(c,{type:'trap',t:a.t,x:q.x,y:q.y-q.h*.5,tx:p.x,ty:p.y,th:90,feetY:p.y,h:q.h})}
+ const sprung=a.fx.events.find(e=>e.type==='trap'&&e.stopped);
+ if(sprung){
+  const p=pt(a.before,sprung.p),u=a.t;
+  c.save();c.translate(p.x,p.y-8);
+  c.globalAlpha=Math.min(1,(1-u)*3);
+  // A brief impact at the feet. No damage is added to the resolved turn.
+  for(let n=0;n<22;n++){
+   const theta=n*2.39996,r=(42+n%7*13)*u;
+   const x=Math.cos(theta)*r,y=Math.sin(theta)*r*.36-(100+n%5*45)*u+230*u*u;
+   if(y>15)continue;
+   c.save();c.translate(x,y);c.rotate(Math.atan2(460*u-100-n%5*45,Math.cos(theta)*90));
+   c.fillStyle=['#841d24','#c13533','#f0513f'][n%3];
+   c.beginPath();c.ellipse(0,0,3+n%5,1.6+n%3,0,0,2*PI);c.fill();c.restore()
+  }
+  c.restore()
+ }
  const t=a.t;c.save();c.globalAlpha=Math.sin(PI*t)**.54;
  label(c,a.title,q.x,Math.max(188,q.y-q.h-56-25*t),30,gold);c.restore()
 }
@@ -10752,8 +10770,8 @@ const actions46={faithMana:'Вера-мана',hamstring:'Подрезать с�
 ;
 function pieces(before,res,description){
  const {s:after,fx}=res,id=fx.actor,who=before.u[id],out=[];
- const plant=fx.action==='trap'&&who.hidden&&after.u[id]?.p!==who.p;
- const trail=plant?{path:[who.p,after.u[id].p],yield:[]}:fx.trail;
+ const plant=fx.action==='trap'&&who.hidden;
+ const trail=plant?{path:[who.p,fx.target,after.u[id].p],yield:[]}:fx.trail;
  let a=before,idx=0;
  const put=(b,f,title,ms)=>{out.push({before:a,after:b,fx:f,title,ms,t:0,goal:fx.target});a=b};
  function stride(end){
@@ -10765,6 +10783,13 @@ function pieces(before,res,description){
    put(b,{actor:id,action:'stride',blink:!!fx.blink,target:id,events:[{type:'move',actor:id,target:id,from:path[0],p:q.p,trail:q}],trail:q,guards:[]},moveName,ms);
    idx=end
  }
+ if(plant){
+   stride(1);
+   put(a,{...fx,trail:null,events:[]},'Капкан',370);
+   stride(2);
+   out[out.length-1].after=after;
+   return out
+ }
  if(fx.action==='rain')return [{before,after,fx,title:description,ms:2550,t:0}];
 
  for(const e of fx.events.filter(e=>e.type==='intercept')){
@@ -10775,10 +10800,14 @@ function pieces(before,res,description){
   put(copy,{actor:e.actor,action:'intercept',target:id,trail:null,events:proc&&proc.passive==='Второе дыхание'?[e,proc]:[e],guards:[],victims:[id]},e.glance?'Удар из тумана':'Перехват',2050)
  }
  if(trail?.path.length)stride(trail.path.length-1);
- const trapped=fx.events.some(e=>e.type==='trap');
- if(trapped||!out.length||(!fx.interrupted&&!['climb','descend','retreat'].includes(fx.action))){
-   const rest={...fx,action:fx.action==='hamstring'?'shadow':fx.action,trail:null,events:fx.events.filter(e=>e.type!=='intercept'&&e.type!=='move')};
-   put(after,rest,trapped?'Капкан':description,plant?680:fx.action==='pass'?840:1540)
+ const sprung=fx.events.find(e=>e.type==='trap'&&e.stopped);
+ if(sprung){
+   put(fx.trapAttack?a:after,{actor:id,action:'trap',target:id,events:[sprung],guards:[],victims:[]},'Капкан',760);
+   if(!fx.trapAttack)return out
+ }
+ if(!out.length||(!fx.interrupted&&!['climb','descend','retreat'].includes(fx.action))){
+   const rest={...fx,action:fx.action==='hamstring'?'shadow':fx.action,trail:null,events:fx.events.filter(e=>e.type!=='intercept'&&e.type!=='move'&&e.type!=='trap')};
+   put(after,rest,description,fx.action==='pass'?840:1540)
  }
  return out
 }
@@ -11009,7 +11038,7 @@ function pieces(before,res,description){
      view.HF45Media=table;
      view.HF45Source=source;
      const engine=doc.createElement('script');
-     engine.textContent='('+frameCode.toString()+')()';
+     engine.textContent=makeRollCaption.toString()+';('+frameCode.toString()+')()';
      doc.body.append(engine);engine.remove();
      if(!view.screen46)throw new Error('Модуль поля не запущен');
      started=true;
@@ -11050,7 +11079,7 @@ function pieces(before,res,description){
      destroy
    }
   }
-  w.GB46Screen={mount};
+  w.GB46Screen={mount,caption:makeRollCaption};
 })(window);
 
 // The audience owns a single Action viewport throughout the encounter.
@@ -11060,17 +11089,47 @@ function pieces(before,res,description){
 function create(api,{root,wrap,stage,strip,notice}){
  const doc=root.ownerDocument, panel=doc.createElement('section');
  panel.id='audience';panel.hidden=true;
- panel.innerHTML='<div id="aq"></div><div id="aresult" role="status" hidden></div><div id="astatus" role="status" hidden></div><div id="actrl"><button data-mode="tactics">Тактика</button><button data-mode="action">Экшн</button><button id="aformat" title="Порядок показа расчёта броска"></button><button id="aretry" hidden>Повторить загрузку</button></div>';
- wrap.append(panel);
- const el=id=>root.getElementById(id), result=el('aresult'),status=el('astatus'),queue=el('aq'),retry=el('aretry'),format=el('aformat');
- let id=null,live,snap,screen,vol=api.volume?.()??.65,card=false,stamp='',lastSnap='',lastRoll='',resultTimeout,cardTimeout,msgTimeout,target,ticket=0;
- try{card=localStorage.getItem('gb46:rollPresentation')==='card'}catch{}
- function formatLabel(){
-  format.textContent=card?'Бросок · карточка + строка':'Бросок · строка';
-  format.setAttribute('aria-pressed',String(card))
+ const markup='<div id="aq"></div><div id="aresult" role="status" hidden></div><div id="arCard" hidden><slot name="roll-card"></slot></div><div id="astatus" role="status" hidden></div><div id="actrl"><button data-mode="tactics">Тактика</button><button data-mode="action">Экшн</button><button data-roll="card">Карточка</button><button data-roll="line">Таблица</button><button data-roll="combo">Комбо</button><button id="aretry" hidden>Повторить загрузку</button></div>';
+ panel.innerHTML=markup;
+ const styles=doc.createElement('style');
+ styles.textContent=`
+ #wrap #audience #aresult{display:block;top:calc(50% - var(--u)*19.1);width:calc(var(--u)*66.25);max-width:none;height:auto;background:none;padding:0;border:none;box-shadow:none}
+ #wrap[data-mode=tactics] #audience #aresult{top:5.3%}
+ #wrap.cinematic[data-mode=tactics]:has(#aresult:not([hidden])) #map>canvas{top:18%;height:77%}
+ #audience #aresult canvas{width:100%;height:auto;cursor:default}
+ #arCard{position:absolute;inset:calc(50% - var(--u)*18.7) 0 4.5%;display:flex;align-items:center;justify-content:center}
+ #arCard.combo{inset:0;margin:auto;height:calc(var(--u)*22.5)}
+ #aq>span:not(.total){display:flex;align-items:center;min-width:0}
+ #aq .stat,#aq .total{flex:none}
+ #actrl button[data-roll=card]{margin-left:.65em}
+ @media(max-width:540px){#actrl{flex-wrap:wrap;justify-content:flex-end}}
+ `;
+ panel.append(styles);wrap.append(panel);
+ const el=id=>root.getElementById(id),result=el('aresult'),status=el('astatus'),queue=el('aq'),retry=el('aretry'),box=el('arCard');
+ const card=doc.createElement('div');
+ card.className='combat-result-card';card.slot='roll-card';root.host.append(card);
+ let id=null,live,snap,screen,vol=api.volume?.()??.65,stamp='',lastSnap='',lastRoll='',resultTimeout,cardTimeout,msgTimeout,target,ticket=0;
+ let format='line',remoteChoice='',shown=null,deadline=0;
+ function chooseFormat(mode){
+  format=mode;
+  for(const b of panel.querySelectorAll('button[data-roll]')){
+   b.classList.toggle('on',b.dataset.roll===format);
+   b.setAttribute('aria-pressed',String(b.dataset.roll===format))
+  }
+  if(shown)present()
  }
- formatLabel();
- format.onclick=()=>{card=!card;formatLabel();try{localStorage.setItem('gb46:rollPresentation',card?'card':'line')}catch{}};
+ for(const b of panel.querySelectorAll('button[data-roll]'))b.onclick=()=>{
+  chooseFormat(b.dataset.roll);
+  try{localStorage.setItem('gb46:rollPresentation',format)}catch{}
+ };
+ function updateChoice(t){
+  const key=[t.id,t.rollFormatUid,t.rollFormat].join('|');
+  if(key===remoteChoice)return;
+  remoteChoice=key;
+  let choice=t.rollFormat;
+  if(!choice)try{choice=localStorage.getItem('gb46:rollPresentation')}catch{}
+  chooseFormat(['card','combo'].includes(choice)?choice:'line')
+ }
  function choose(m){
   wrap.dataset.mode=m;
   for(const b of panel.querySelectorAll('button[data-mode]')){
@@ -11086,26 +11145,98 @@ function create(api,{root,wrap,stage,strip,notice}){
  function add(parent,txt,cls){
   const node=doc.createElement('span');node.textContent=txt;node.className=cls||'';parent.append(node)
  }
+ function fitCard(){
+  if(box.hidden||!card.offsetHeight)return;
+  const zoom=Math.min(1.5,Math.max(.6,Number(g.gbRollScale46?.())/100||1));
+  card.style.scale=String(Math.min(zoom*Math.min(innerHeight/1080,innerWidth/1920),box.clientHeight/card.offsetHeight,.96*box.clientWidth/card.offsetWidth))
+ }
+ if(typeof ResizeObserver==='function'){
+  const fit=new ResizeObserver(fitCard);fit.observe(box);fit.observe(card)
+ }
+ function makeCard(ev){
+  card.replaceChildren();
+  if(!g.gbRollResult46)return;
+  card.innerHTML=g.gbRollResult46(ev);
+  if(ev.damage==null){
+   const summary=card.querySelector('.cn-summary');
+   summary?.replaceChildren(summary.firstElementChild)
+  }
+  if(ev.pair)card.querySelector('.cn-pair .cn-label').textContent=(ev.defenseOutcome?'Защита ':'Бросок ')+ev.pair;
+  const image=card.querySelector('.outcome-card');
+  if(!image)return;
+  if(!ev.card){image.remove();return}
+  if(ev.portrait)image.style.height='auto';
+  if(ev.card.startsWith('data:'))return;
+  const relative=ev.portrait?ev.card:ev.card.slice(ev.card.indexOf('assets/cards_def_attack/'));
+  const alt=new URL(relative,ev.remote&&!ev.portrait?doc.baseURI:(g.GITHUB_URL||doc.baseURI)).href;
+  image.onerror=()=>{
+   if(alt!==image.src){image.src=alt;return}
+   image.remove();fitCard()
+  };
+  image.onload=fitCard
+ }
+ function hideResult(){
+  clearTimeout(resultTimeout);clearTimeout(cardTimeout);
+  shown=null;result.hidden=box.hidden=true;result.replaceChildren();card.replaceChildren();
+  screen?.configure({calcActive:false})
+ }
+ function present(){
+  clearTimeout(resultTimeout);clearTimeout(cardTimeout);
+  const left=deadline-performance.now();
+  if(left<=0){hideResult();return}
+  // Original art, three seconds of reading time. In combo both views start together.
+  const withCard=live.phase==='cast'&&format!=='line'&&!!g.gbRollResult46;
+  const showLine=format!=='card'||!g.gbRollResult46;
+  result.hidden=!showLine;
+  box.classList.toggle('combo',showLine);
+  box.hidden=!withCard||left<=4000;
+  if(!box.hidden){
+   if(!card.childElementCount)makeCard(shown.ev);
+   const caption=card.querySelector('.combat-result-caption');
+   if(caption)caption.style.display=format==='combo'?'none':'';
+   fitCard();
+   cardTimeout=setTimeout(()=>{box.hidden=true},left-4000)
+  }
+  if(showLine&&!result.childElementCount){
+   result.append(g.GB46Screen.caption(shown));
+   result.setAttribute('aria-label',shown.label)
+  }
+  screen?.configure({calcActive:showLine});
+  resultTimeout=setTimeout(hideResult,left)
+ }
  function calc(r){
   if(!r?.id||r.id===lastRoll)return;
-  lastRoll=r.id;clearTimeout(resultTimeout);clearTimeout(cardTimeout);
-  const c=r.calc||{},faces=Object.values(r.faces||{}),n=c.raw??r.total,bonus=c.bonus||0,def=r.kind==='defense';
-  const verdict=c.outcome==='heal'?'Лечение':c.outcome==='empty'?'Нет цели':!r.calc?'':def?(c.hit?'Урон проходит':'Блок'):c.crit?'Критическое попадание':c.hit?'Попадание':'Промах';
-  result.replaceChildren();
-  add(result,(def?'Защита · ':'Атака · ')+r.who,'actor');
-  add(result,'Выпало '+(faces.length>1?faces.join(' + ')+' = ':'')+n);
-  add(result,'Итог '+(c.total??n)+(bonus?' ('+(bonus>0?'+':'')+bonus+')':''),'total');
-  if(c.critThreshold!=null)add(result,'Крит от '+c.critThreshold);
-  if(verdict)add(result,verdict,(def?!c.hit:c.hit)?'ok':'bad');
-  result.hidden=false;result.classList.toggle('card',card);
-  screen?.configure({calcActive:true});
-  if(card)cardTimeout=setTimeout(()=>result.classList.remove('card'),2000);
-  resultTimeout=setTimeout(()=>{result.hidden=true;screen?.configure({calcActive:false})},7000)
+  lastRoll=r.id;hideResult();
+  const c=r.calc||{},faces=Object.values(r.faces||{}),raw=c.raw??r.total,total=c.total??raw,def=r.kind==='defense';
+  const unit=snap.u[r.actor],victim=snap.u[c.target],who=r.who||unit?.name||'';
+  const targetName=c.target===r.actor?'':victim?.name||'';
+  const verdict=!r.calc?'Бросок':def?({half:'Половина урона',parry:'Парирование',dodge:'Уклонение',block:'Полный блок',fail:'Полный урон'}[c.outcome]||'Защита'):
+   ({crit:'Крит!',graze:'Касание',hit:'Попадание',miss:'Промах',heal:'Лечение',empty:'Нет цели',clean:'Чисто',sloppy:'Фальшь'}[c.outcome]|| (c.hit?'Успех':'Неудача'));
+  const gain=total-raw,pair=faces.length>1?faces.join(' + '):'';
+  const tags=g.CombatPresentation?.rollInfo45(c.parts,raw,total).tags||[];
+  const threshold=c.critThreshold!=null?'Крит от '+c.critThreshold:'';
+  const note=tags.map(p=>p.text.replace('Снаряжение и Стойкость','Снаряжение')).join(' · ');
+  const cls=unit?.t==='bowman'?'archer':unit?.t;
+  const miss=unit?.bad&&c.outcome==='miss';
+  const path=def||unit?.bad?'':g.resolveCard?.({cls,isRogue:cls==='rogue',outcome:c.outcome==='heal'?'hit':c.outcome==='empty'?'miss':c.outcome})||'';
+  // Prefer bundled illustration files when launched from disk; a hosted game uses its configured asset root.
+  const remote=doc.location.protocol!=='file:';
+  const song=!def&&c.type==='song';
+  const portrait=song||(!def&&!miss&&!path&&unit?.bad);
+  const art=song?(g.GB46Offline?.b_card_chord||'assets/animations/combat/shared/cards/card_chord.webp'):
+   portrait?'assets/animations/combat/shared/portraits/face_'+encodeURIComponent(unit.t)+'.webp':remote?path:path.slice(path.indexOf('assets/cards_def_attack/'));
+  const ev={who,targetName,raw,total,outcome:verdict,card:art,portrait,remote,damage:c.damage,pair,
+    defenseOutcome:def?c.outcome:miss?'miss':null,tags:threshold?[...tags,{text:threshold,kind:'crit'}]:tags};
+  if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
+  shown={ev,label:[who,targetName,pair,raw,note,total,threshold,verdict].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
+   result:{name:who,target:targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,delta:-(c.damage||0),hd:true}};
+  deadline=performance.now()+7000;
+  present()
  }
  function close(){
   ticket++;screen?.destroy();screen=null;
   stamp=lastSnap=lastRoll='';id=live=snap=target=null;
-  clearTimeout(resultTimeout);clearTimeout(cardTimeout);say('');
+  hideResult();say('');
   panel.hidden=retry.hidden=result.hidden=true;delete wrap.dataset.mode
  }
  const config=()=>({target,calcActive:!result.hidden,externalRoll:true,volume:vol,audio:vol>0,queue:true,hud:true});
@@ -11157,14 +11288,21 @@ function create(api,{root,wrap,stage,strip,notice}){
  };
  function update(t,s){
   if(id!==t.id){close();id=t.id;choose('action')}
-  live=t;snap=s;panel.hidden=t.phase==='deploy';strip.hidden=true;
+  live=t;snap=s;updateChoice(t);panel.hidden=t.phase==='deploy';strip.hidden=true;
   if(panel.hidden)return;
   queue.replaceChildren();add(queue,'Раунд '+s.round,'total');
-  for(const q of s.queue||[])if(s.u[q.id])add(queue,s.u[q.id].name+' '+(q.total??q.init??s.u[q.id].init??''),s.u[q.id].bad?'bad':'ok');
+  for(const q of s.queue||[]){
+   const a=s.u[q.id];if(!a)continue;
+   const slot=doc.createElement('span');slot.className=a.bad?'bad':'ok';
+   add(slot,a.name,'name');
+   add(slot,(!a.bad&&a.level?' · ур. '+a.level:'')+' ⚡ '+(a.init??0),'stat');
+   slot.title=slot.textContent;queue.append(slot)
+  }
   const next=t.phase==='anim'?null:t.pending?.target??t.preview?.target??t.need?.target??null;
   const chosen=s.u[next]?.hp>0?next:null;
   if(target!==chosen){target=chosen;screen?.configure({target})}
   if(t.phase==='cast')calc(t.last);
+  else if(t.phase==='anim')box.hidden=true;
   show(t,s)
  }
  return {update,close,volume(v){if(Number.isFinite(v)&&vol!==v){vol=v;screen?.configure({volume:v,audio:v>0})}}}

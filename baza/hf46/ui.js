@@ -14,6 +14,15 @@ function create(api){
  host.style.cssText='position:fixed;inset:0;z-index:'+(stream?'6200':'2147483300')+';pointer-events:none;isolation:isolate';
  document.body.append(host);
  const root=host.attachShadow({mode:'open'}),el=id=>root.getElementById(id);
+ // A three-page local package may not have the portraits next to the HTML.
+ root.addEventListener('error',event=>{
+  const image=event.target;
+  if(!g.GITHUB_URL||!image.matches?.('img.avatar')||image.dataset.retried)return;
+  const path=image.getAttribute('src')||'';
+  if(!path.startsWith('assets/animations/combat/shared/portraits/'))return;
+  const remote=new URL(path,g.GITHUB_URL).href;
+  if(image.src!==remote){image.dataset.retried='1';image.src=remote}
+ },true);
  root.innerHTML=(g.GB46Skin?'<style></style>':'<link rel="stylesheet" href="baza/hf46/skin.css">')+'<button id="mini" hidden>Поле боя</button><div id="wrap" hidden><section id="page"><header></header><div id="map"><canvas width="1600" height="900" aria-label="Выбор позиции и цели"></canvas><div id="stage" hidden></div></div><div id="foot"></div><div id="side"></div></section><div id="strip" hidden></div></div><div role="status" id="msg" hidden></div>';
  if(g.GB46Skin){const skin=document.createElement('style');skin.textContent=g.GB46Skin;root.querySelector('style').replaceWith(skin)}
  const wrap=el('wrap'),mini=el('mini'),canvas=root.querySelector('canvas'),side=el('side'),foot=el('foot'),stage=el('stage'),strip=el('strip'),header=root.querySelector('header');
@@ -69,13 +78,17 @@ function create(api){
   if(act?.kind==='self')target='self';
   const v=act&&target!=null?D.plan(s,act.id,target):null;
   const end=t.phase==='ended',cinema=stream&&!deploy;
+  // Only placement and skills aimed at a tile need a map on player surfaces.
+  if(!stream&&!test&&!deploy&&act?.kind!=='cell'){
+   wrap.hidden=mini.hidden=true;view=null;side.replaceChildren();return
+  }
   wrap.hidden=collapsed;mini.hidden=!collapsed;
   if(collapsed){mini.textContent=deploy?'Расстановка · '+ready+' / '+heroes.length:need&&owner?'Бросить кубики':'⚔ Действия';return}
   const dock=!stream&&!test&&!deploy&&!mapOpen&&act?.kind!=='cell';
   wrap.className=(dock?'command ':'')+(deploy?'deploy ':'')+(stream?'stream ':'')+(cinema?'cinematic':'');
   const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.kind==='defense'?'Бросок защиты':'Бросок атаки'):s.title;
   header.innerHTML='<div class="heading"><span class="tag">'+(deploy?escape(s.title):'Раунд '+s.round+'　 /　'+escape(t.mode))+'</span><h1>'+escape(phaseTitle)+'</h1></div><div class="meter">'+(deploy?'Готовы '+ready+' из '+heroes.length:!end?name(a):'')+'</div>'+(stream?'':test?btn('reset','Новый бой','small'):btn('hide',gm?'Пульт':'К герою','quiet'));
-  if(!stream&&!deploy&&!test&&!end)header.insertAdjacentHTML('beforeend',btn('toggle',dock?'Поле':'Действия','small'));
+  if(!stream&&!deploy&&!test)header.querySelector('[data-k=hide]').textContent='Отмена';
   stage.hidden=deploy||stageFailed||!stream&&!test||test&&!moving;
   if(stream||test)stageUpdate();
   strip.hidden=!(cinema&&(need||t.phase==='cast'));
@@ -86,10 +99,19 @@ function create(api){
   audience?.update(t,s);
   if(deploy){
    foot.innerHTML='<div class="roster" style="--num:'+heroes.length+'">'+heroes.map((q,i)=>btn('hero:'+i,face(q)+'<span class="seal '+(t.ready?.[q.id]?'ok">✓':'bad">×')+'</span><strong>'+name(q)+'</strong>','portrait '+(seat===q.id?'on':''),!gm||stream)).join('')+'</div>';
-   side.innerHTML=owner&&a?identity(a)+'<div class="line between"><div><span class="tag">Клетка</span><h2 class="gold">'+A.name(a.p)+'</h2></div><strong class="'+(t.ready?.[seat]?'ok':'muted')+'">'+(t.ready?.[seat]?'✓ Готово':'Выбор позиции')+'</strong></div><p class="hint">'+(t.ready?.[seat]?'Позиция подтверждена. Ждём остальных игроков.':'Нажмите на свободную клетку в первых четырёх столбцах. Можно оставить предложенную позицию.')+'</p>'+btn('ready',t.ready?.[seat]?'Изменить позицию':'✓  Готово',t.ready?.[seat]?'quiet':'main')+(gm?'<small>Выберите портрет, чтобы управлять героем с пульта.</small>':''):'<h2>Отряд занимает позиции</h2><p class="muted">Бой начнётся, когда все подтвердят готовность.</p>';
+   side.innerHTML=owner&&a?identity(a)+'<div class="line between"><div><span class="tag">Клетка</span><h2 class="gold">'+A.name(a.p)+'</h2></div><strong class="'+(t.ready?.[seat]?'ok':'muted')+'">'+(t.ready?.[seat]?'✓ Готово':'Выбор позиции')+'</strong></div><p class="hint">'+(t.ready?.[seat]?'Позиция подтверждена. Ждём остальных игроков.':'Нажмите на свободную клетку в первых четырёх столбцах. Можно оставить предложенную позицию.')+'</p>'+btn('ready',t.ready?.[seat]?'Изменить позицию':'✓  Готово',t.ready?.[seat]?'quiet':'main')+(gm?'<small>Выберите портрет, чтобы управлять героем с пульта.</small>':''):'<h2>Отряд занимает позиции</h2><p class="muted">Ожидаем подтверждения всех игроков.</p>';
    return
   }
   if(stream)return;
+  if(!test&&act?.kind==='cell'){
+   const trap=act.id==='trap',spot=target==null?'':A.name(target);
+   foot.innerHTML='<div class="line">'+escape(act.name)+' · '+(spot||'Выберите свободную клетку')+'</div>';
+   side.innerHTML=identity(a)+'<p class="hint">'+escape(act.desc||act.name)+'</p>'+
+     (spot&&trap&&v?.ok?'<p>После установки · '+A.name(v.to)+'</p>':'')+
+     (spot&&!v?.ok?'<small class="bad">'+escape(v?.reason||'Недоступная клетка')+'</small>':'')+
+     btn('go',spot?(trap?'Поставить капкан':escape(act.name))+' · '+spot:'Выберите клетку','main',!v?.ok)+btn('hide','Отмена','quiet');
+   return
+  }
   const order=(s.queue||[]).slice(0,12);
   foot.innerHTML='<div class="line">'+order.map((q,i)=>'<small class="'+(i?'':'gold')+'">'+(i?' · ':'▶ ')+name(s.u[q.id])+'</small>').join('')+'</div>'+(s.log?.length?'<div class="history">'+escape((s.log.at(-1)?.txt||s.log.at(-1)?.text||s.log.at(-1)).toString().slice(-210))+'</div>':'');
   if(end){side.innerHTML='<h2>'+escape(phaseTitle)+'</h2>'+btn(test?'reset':'hide',test?'Ещё бой':'К пульту','main');return}
@@ -105,7 +127,10 @@ function create(api){
   }else if(moving){html+='<div class="hint">Действие выполняется</div>'}
   else if(controls){
    html+='<div class="line between"><small>'+(s.reply?'Ответ перехватчику':s.queue[0]?.bonusAttack?'Бонусный выстрел':s.extra?'Основное + дополнительное':'Основное действие')+'</small>'+(a.bad?btn('ai','Ход врага','small'):'')+'</div>';
-   html+='<div class="actions">'+opts.map(o=>btn('act:'+o.id,(o.id==='trap'?'<img src="assets/icons/trap_icon.png" alt="">':'')+escape(o.name)+(o.extra?' ✧':''),o.id===pick?'on':'',!!o.disabled)).join('')+'</div>';
+   const bagItems=opts.filter(o=>['potion','potionmp','trap'].includes(o.id));
+   const techniques=opts.filter(o=>!bagItems.includes(o)&&!['retreat','climb','descend'].includes(o.id));
+   html+='<div class="actions">'+techniques.map(o=>btn('act:'+o.id,escape(o.name)+(o.extra?' ✧':''),o.id===pick?'on':'',!!o.disabled)).join('')+'</div>';
+   if(bagItems.length)html+='<details'+(bagItems.includes(act)?' open':'')+'><summary style="padding:10px;cursor:pointer">Сумка</summary>'+bagItems.map(o=>btn('act:'+o.id,escape(o.name)+' · Использовать','quiet',!!o.disabled)).join('')+'</details>';
    if(act){
     let targetName=act.kind==='self'?'':act.kind==='actor'?name(s.u[target]):target!=null?A.name(target):'';
     html+='<div class="hint">'+escape(act.desc||act.name)+'</div>';
@@ -118,7 +143,7 @@ function create(api){
     if(v?.guards?.length)html+='<small class="bad">Возможен перехват · '+v.guards.map(o=>name(s.u[o.id])).join(', ')+'</small>';
     if(v?.blocked)html+='<strong class="bad">Путь преграждён. Для выстрела нужно сместиться.</strong>';
     const label=act.id==='trap'?'Поставить капкан':escape(act.name);
-    html+=btn('go',target==null?(act.kind==='cell'?'Выберите клетку на поле':'Выберите цель'):v?.blocked&&!confirm?'Подтвердить смещение':label+(targetName?' · '+targetName:''),'main',!v?.ok)
+    html+=btn('go',target==null?(act.kind==='cell'?'Выберите клетку на поле':'Выберите цель'):label+(targetName?' · '+targetName:''),'main',!v?.ok)
    }else html+='<p class="muted">Выберите действие. Знаком ✧ отмечены дополнительные действия.</p>'
   }else html+='<p class="hint">Сейчас ходит '+name(a)+'.</p>';
   if(!gm&&s.u[api.pid()]&&!s.u[api.pid()].bad)html+='<label><input type="checkbox" id="autodef" '+(t.autoDef?.[api.pid()]?'checked':'')+'>Автозащита моего героя</label>';
@@ -140,12 +165,16 @@ function create(api){
   const next=[t.id,t.phase,s.hero,s.count,t.serial,t.need?.id].join('/');
   if(token!==next){
    token=next;pick=null;target=null;confirm=false;side.scrollTop=0;
-   if(t.phase==='play')pick=actions().find(x=>!x.disabled)?.id;
+   if(test&&t.phase==='play')pick=actions().find(x=>!x.disabled&&x.id!=='trap'&&x.kind!=='cell')?.id;
    if(!stream&&(t.phase==='dice'&&(gm||api.pid()===t.need.actor)||t.phase==='play'&&(gm||s.hero===api.pid())&&old?.phase!=='play'))collapsed=false;
   }
   paint()
  }
- function trap(){if(canTrap()){collapsed=false;choose('trap')}}
+ function cell(key){
+  if(!actions().some(a=>a.id===key&&a.kind==='cell'&&!a.disabled&&['rain','trap'].includes(key)))return false;
+  collapsed=false;choose(key);return true
+ }
+ function trap(){return cell('trap')}
  canvas.addEventListener('click',e=>{
   if(!s||!view||stream)return;
   let r=canvas.getBoundingClientRect(),q=T.pick((e.clientX-r.x)/r.width*1600,(e.clientY-r.y)/r.height*900,view);
@@ -165,7 +194,7 @@ function create(api){
   e.stopPropagation();if(b===mini)return expand();
   const [k,i]=(b.dataset.k||'').split(':');
   if(k==='toggle'){mapOpen=!wrap.classList.contains('command')?false:true;if(!mapOpen&&actions().find(o=>o.id===pick)?.kind==='cell')pick=null;paint();return}
-  if(k==='hide'){collapsed=true;paint();return}
+  if(k==='hide'){if(!test&&t.phase!=='deploy'){pick=null;target=null}collapsed=true;paint();return}
   if(k==='reset')return api.reset?.();
   if(k==='log')return g.GB46Room.exportLog();
   if(k==='hero'){seat=B.living(s)[+i].id;paint()}
@@ -173,7 +202,7 @@ function create(api){
   if(k==='act')choose(i);
   if(k==='at'){target=actions().find(x=>x.id===pick).targets[+i];api.preview?.(target);confirm=false;paint()}
   if(k==='go'){
-   if(view.plan?.blocked&&!confirm){confirm=true;paint();return}
+   if(view.plan?.ok)confirm=true;
    if(pick==='faithMana'&&!el('mana')?.reportValidity())return;
    send({kind:'act',action:pick,target,confirmMove:confirm,...(pick==='faithMana'?{mana:el('mana').valueAsNumber}:{})})
   }
@@ -190,7 +219,7 @@ function create(api){
  root.addEventListener('input',e=>{if(e.target.id==='mana')el('cost').textContent=e.target.validity.valid?'Потратить веры · '+g.CombatRules.faithManaCost(e.target.valueAsNumber,actor().maxMP):'Проверьте количество маны'});
  root.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='roll')root.querySelector('[data-k=input]')?.click()});
  host.hidden=true;
- return {canTrap,trap,expand,update,notice,root,volume:v=>{audience?.volume(v);if(screen&&Number.isFinite(v))screen.configure({audio:v>0,volume:v})}}
+ return {canTrap,trap,cell,expand,update,notice,root,volume:v=>{audience?.volume(v);if(screen&&Number.isFinite(v))screen.configure({audio:v>0,volume:v})}}
 }
 g.GB46UI={create};
 })(window);

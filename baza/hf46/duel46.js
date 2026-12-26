@@ -505,7 +505,10 @@ function player(id,p,opts){
   if(/^magic/.test(slot))continue;
   const it=items[key]||{};
   hasLight ||= !!it.isLight;
-  for(const k of Object.keys(gear))gear[k]+=number(it.stats?.[k])+number(it[k])
+  for(const k of Object.keys(gear)){
+   if(k==='init'){if(C.canEquip(it,cls,slot))gear.init+=number(it.stats?.init)}
+   else gear[k]+=number(it.stats?.[k])+number(it[k])
+  }
  }
  const world={day:opts.day||1,battleNo:opts.number??1,round:opts.round||1};
  const stats=C.heroStats({...p,cls,slots},items);
@@ -526,7 +529,7 @@ function player(id,p,opts){
  const facts=select(p,'drunk hangoverAfterBattle effects prayer prayers song mercenary companionKey secondWindDay meditateUsedDay inspiringSong fortuneCharges race raceBonus gender portrait resourcePools');
  if(facts.effects)facts.effects=values(facts.effects);
  return {id,t,type:t,cls,bad:false,facingX:1,name:p.name||A.role[t]||id,...identify(t,p),slots,
-  init:number(p.init,combat.init),hp:Math.max(0,number(p.hp,max)),max,maxHP:max,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
+  init:combat.init,hp:Math.max(0,number(p.hp,max)),max,maxHP:max,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
   hidden:t==='rogue'&&concealed!==false,turn:0,used:false,isRanged:priestRay||['archer','mage','bard'].includes(t),twoHanded,
   meleeKit:t==='warrior'||t==='rogue'||t==='priest'&&!priestRay&&!!hand&&/sword|axe|mace|dagger|knife|spear|hammer|club|weapon/.test(mh.equipmentKind||hand),
   canBow:/bow/.test(hand),canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
@@ -714,6 +717,8 @@ function reconcile(input,players,enemies,items){
   if(old.bad||old.hp<=0)continue;
   const next=player(id,p,data);
   const equip=!sameSlots(old.slots,p.slots), inventory=['pots','mpPots','trapCount','canFire','canAggro','canRain'].some(k=>old[k]!==next[k]);
+  // Refresh the displayed stats without rerolling or reordering the current round.
+  if(old.init!==next.init||old.level!==next.level){old.init=next.init;old.level=next.level;changed=true}
   if(!equip&&!inventory)continue;
   if(equip){
    Object.assign(old,select(next,'t type cls gear combat total facts ordinaryMaxHP tempHP hasLight baseStats hasPrayer slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
@@ -807,6 +812,19 @@ function retreat(s,a){
  const choices=sides(s,a.p).filter(p=>(p===backwards||A.X(p)===A.X(a.p))&&safe(p));
  return (choices.includes(backwards)?[backwards]:choices).map(p=>G.route(s,a.id,[p])).filter(Boolean)
 }
+// Mist jumps ignore the path but not landing restrictions. Prefer a full
+// three-column jump to moving down a row. Never wrap over the left border.
+function trapReturn(s,a,cell){
+ const x=A.X(cell),y=A.Y(cell);
+ for(let dx=Math.min(3,x);dx>0;dx--){
+  for(const row of [y+1,y]){
+   if(row>=(s.rows||A.H))continue;
+   const dst=A.xy(x-dx,row);
+   if(same(s,a.p,dst)&&!s.traps.includes(dst)&&(dst===a.p||A.free(s,dst)))return dst
+  }
+ }
+ return a.p
+}
 function actions(s,skipStairs=false){
  if(s.phaseOver)return [];
  const a=s.u[s.hero],foe=targets(s,a),enemies=ids(foe),list=[];
@@ -865,7 +883,10 @@ function actions(s,skipStairs=false){
   add('mark','Метка даёт +2 к выстрелам из лука на 3 раунда.',{disabled:cd(a.markCD),extra:true})
  }
  if(a.t==='rogue')add('hamstring','Скрытный удар. При нанесении урона цель не может перемещаться один ход.',{disabled:!a.hidden?'Нужна невидимость':cd(a.hamstringCD)});
- if(a.t==='rogue'&&a.hidden&&a.trapCount>0)add('trap','Перейти на свободную клетку рядом с врагом и оставить капкан, сохранив невидимость.',{kind:'cell',targets:[...new Set(foe.flatMap(t=>sides(s,t.p)))].filter(p=>A.free(s,p)&&!s.traps.includes(p)),extra:true});
+ if(a.t==='rogue'&&!a.bad&&a.hidden&&!a.lock&&a.trapCount>0){
+  const cells=A.cells.filter(p=>A.Y(p)<(s.rows||A.H)&&same(s,a.p,p)&&A.free(s,p)&&!s.traps.includes(p));
+  add('trap','Поставить скрытый капкан и уйти в тумане на три клетки влево и по возможности на одну вниз.',{kind:'cell',targets:cells,extra:true})
+ }
  if(a.t==='bard')self('song','5 настроения. Бонус отряду к атаке и защите на два раунда.',{extra:true,disabled:a.resource<C.SONG_COST?'Нужно 5 настроения':''});
  if(a.t==='direwolf'&&!a.howled&&a.turn>=1&&!a.forced)self('howl','Аура страха действует, пока жив и в сознании вожак.');
  if(a.t==='chief'&&s.round>=5&&!a.roared&&!a.forced)self('roar','Усилить разбойников.');
@@ -901,7 +922,7 @@ function buildPlan(s,act,target){
    view.victims=ids(A.alive(s).filter(t=>view.area.includes(t.p)));
    return ok()
   }
-  if(id==='trap'){view.area=[target];view.to=target;return ok()}
+  if(id==='trap'){view.area=[target];view.to=trapReturn(s,a,target);return ok()}
   const path=act.trails.find(r=>r.p===target);if(!path)return fail('Путь закрыт');
   travel(path,a.hidden||id==='retreat'&&a.t==='archer'&&!a.safeUsed);return ok()
  }
@@ -998,9 +1019,15 @@ function resolve(s,act,which,v,roll,options){
  const bonus=!!s.queue[0]?.bonusAttack;
  const fx={actor:a.id,action,target:which,trail:v.trail,guards:v.guards,shot:v.shot,blocked:v.blocked,area:v.area,victims:v.victims,events};
  if(bonus)fx.bonusAttack=true;
- const calc=(att,def,kind,type,raw,total,outcome,hit,critThreshold=null)=>{
+ const calc=(att,def,kind,type,raw,total,outcome,hit,critThreshold=null,detail=null)=>{
   if(!options.onCalc)return;
-  options.onCalc({actor:att.id,target:def.id,kind,type,raw,total,bonus:total-raw,critThreshold,crit:outcome==='crit',hit,outcome})
+  const {parts=[],...extra}=detail?.()||{};
+  const effects=[...parts,{label:'Песня',value:att.song},{label:'Ярость',value:att.fury},
+   {label:'Усталость',value:s.fatigue&&!att.bad?-1:0},{label:'Страх',value:-fear(att)}]
+   .filter(p=>p.value&&p.label!=='Бросок').map(p=>({label:p.label,value:p.value}));
+  const calculation={actor:att.id,target:def.id,kind,type,raw,total,bonus:total-raw,critThreshold,crit:outcome==='crit',hit,outcome,parts:effects,...extra};
+  options.onCalc(calculation);
+  return calculation
  };
  const event=(type,b,c,txt,opt={})=>{
   if(opt.amount<0){txt+=' Осталось '+c.hp+' HP.';opt.hpAfter=c.hp}
@@ -1076,7 +1103,9 @@ function resolve(s,act,which,v,roll,options){
   const raw=opts.raw??roll(b,c,'attack',type,{step:opts.step??null});
   if(b.t==='direwolf')b.ballDropped=true;
   if(c.t==='direwolf')c.ballDropped=true;
-  const attack=raw+modifier(b)+(b.t==='wolf'&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0)-(opts.shot?.penalty||0)+(b.t==='archer'&&c.hunted?C.HUNTER_MARK_BONUS:0);
+  const howl=b.t==='wolf'&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0;
+  const mark=b.t==='archer'&&c.hunted?C.HUNTER_MARK_BONUS:0;
+  const attack=raw+modifier(b)+howl-(opts.shot?.penalty||0)+mark;
   const world=toWorld(s);
   const eventId=[s.stage,s.round,s.count,events.length,b.id,c.id].join('-');
   const actor=world.players[b.id]||world.enemies[b.id],def=world.players[c.id]||world.enemies[c.id];
@@ -1088,7 +1117,9 @@ function resolve(s,act,which,v,roll,options){
     target:{kind:c.bad?'enemy':'player',id:c.id,role:def.role,human:def.human!==false},world});
   }else result=C.resolveEnemyAttack({roll:attack+C.enemyRollModifier(actor,world).atk,enemy:actor,battleNo:s.number});
   // Losing the next action to frost does not suppress a legal defense roll.
-  calc(b,c,'attack',type,raw,result.total??result.roll,result.outcome,result.hit,result.flags?.includes('no_crit')?null:result.critThreshold??19);
+  const attackCalc=calc(b,c,'attack',type,raw,result.total??result.roll,result.outcome,result.hit,result.flags?.includes('no_crit')?null:result.critThreshold??19,
+   ()=>({parts:[...(result.parts||[]),{label:'Вой',value:howl},{label:'Помеха',value:-(opts.shot?.penalty||0)},
+    {label:'Метка охотника',value:mark},{label:'Атака',value:b.bad?result.roll-attack:0}]}));
   const can=!unopposed&&result.hit&&(!c.bad||c.human)&&!c.pinned&&!c.stun&&C.canDefend(def,world);
   const defender=can?roll(c,b,'defense',type,{attackRoll:raw,attackTotal:result.total??result.roll,crit:result.outcome==='crit',indexInAction:events.length}):null;
   const mod=(opts.shot?.cover?1:0)+(c.bad?C.enemyRollModifier(def,world).def:C.defenseModifier(def,world))+modifier(c)+(c.hasPrayer?0:c.armor||0);
@@ -1100,7 +1131,10 @@ function resolve(s,act,which,v,roll,options){
   const shield=s.cfg.passives&&c.t==='warrior'&&h.hit&&!c.pinned&&
    C.planImpenetrable(world.players[c.id],{hit:true,eventId,roll:rng(s),damageType:spell?'magic':'physical',defense:{outcome:h.defense,damageTaken:h.damage}});
   if(shield?.applied){h.hpAfter=c.hp;h.damage=0;h.defense='block'}
-  if(can)calc(c,b,'defense',type,defender,h.defTotal,h.defense,h.damage>0);
+  if(!can&&attackCalc)attackCalc.damage=h.damage;
+  if(can)calc(c,b,'defense',type,defender,h.defTotal,h.defense,h.damage>0,null,
+   ()=>({damage:h.damage,parts:[...(c.bad?[{label:'Защита',value:C.enemyRollModifier(def,world).def}]:C.defenseParts(def,world)),
+    {label:'Укрытие',value:opts.shot?.cover?1:0},{label:'Броня',value:c.hasPrayer?0:c.armor}]}));
   changeHP(c,h.hpAfter);
   if(!unopposed&&c.guard&&h.hit){
    if(c.guard===1)closeGuard(c);
@@ -1236,8 +1270,9 @@ function resolve(s,act,which,v,roll,options){
    a.guard=C.SHIELD_CHARGES;status(a,'Глухая оборона · 4 заряда.');return
   }
   if(action==='trap'){
-   a.trapCount--;a.p=which;s.traps.push(which);clean(s);
-   event('trap',a,a,'Капкан на '+A.name(which)+'.',{from:v.from,p:which,consumed:'trap'});return
+   a.trapCount--;a.p=v.to;s.traps.push(which);clean(s);
+   fx.retreat=a.p;
+   event('trap',a,a,'Капкан установлен.',{from:v.from,p:which,retreat:a.p,consumed:'trap'});return
   }
   if(action==='potionmp'){a.mpPots--;const n=Math.min(10,a.maxMP-a.mp);a.mp+=n;status(a,'Зелье · +'+n+' MP.',{mana:n});return}
   if(action==='potion'){
@@ -1501,17 +1536,7 @@ function choose(s){
    const t=friend.find(t=>t.t==='warrior'&&!t.armor)||friend.find(t=>!t.armor);
    if(t)return pick('prayer',t.id)
   }
-  if(find('trap')){
-   // Ловушка на пути ближайшего преследователя, не под ногами разбойника.
-   const armed=find('trap').targets;
-   for(const id of s.queue.slice(1).map(q=>q.id).concat(ids(foes))){
-    const h=u[id];if(!h.bad||blocked(h)||h.isRanged||h.enraged)continue;
-    const goal=targets(s,h).sort((b,c)=>A.dist(h.p,b.p)-A.dist(h.p,c.p))[0];
-    if(!goal)continue;
-    const p=G.route(s,h.id,sides(s,goal.p))?.path[1];
-    if(armed.includes(p))return pick('trap',p)
-   }
-  }
+  // The rogue chooses a trap from the bag. Autoplay never spends one.
   if(find('song')&&!a.song)return pick('song');
   if(find('empower')&&a.mp>=5)return pick('empower');
   if(find('mark'))for(const t of foes){const p=pick('mark',t.id);if(p)return p}

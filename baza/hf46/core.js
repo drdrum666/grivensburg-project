@@ -54,7 +54,7 @@ function queue(room,s,t,stamp){
  const b=room.battle; b.round=s.round;
  b.queue=s.phaseOver||!s.queue.length?null:s.queue.map((row,i)=>{
   const a=s.u[row.id];
-  return {...row,name:a.name,type:a.bad?'enemy':'player',hf46:true,...(i?{}:{turnId:stamp,ownTurnId:stamp,turnRound:s.round,turnBattleNo:t.no})}
+  return {...row,name:a.name,init:a.init??0,...(a.bad?{}:{level:a.level}),type:a.bad?'enemy':'player',hf46:true,...(i?{}:{turnId:stamp,ownTurnId:stamp,turnRound:s.round,turnBattleNo:t.no})}
  });
  b.queueScope={battleNo:t.no,restoreId:room.world?.restoreId||''};
 }
@@ -101,7 +101,10 @@ function resume(room,t,s,at){
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');stageDice(room,t,s,r.need,at);return}
  const next=r.s,fx=r.fx,actor=room.players?.[p.actor];
  if(p.action==='trap'){
-  require46(actor&&values(actor.inv).includes('trap')&&next.u[p.actor].hidden&&next.u[p.actor].p===p.target,'Клетка для капкана недоступна')
+  const after=next.u[p.actor];
+  require46(actor&&values(actor.inv).includes('trap')&&after.hidden&&after.p===fx.retreat&&
+   after.p!==p.target&&next.traps.includes(p.target)&&after.trapCount===s.u[p.actor].trapCount-1&&
+   !next.extra&&next.hero===p.actor,'Клетка для капкана недоступна')
  }
  const changed={};
  for(const h of values(next.u).filter(x=>!x.bad)){
@@ -115,7 +118,7 @@ function resume(room,t,s,at){
  }
  D.sync(next,room.players,room.enemies);
  for(const id of Object.keys(changed)){const a=room.players[id];a.itemRevision=p.id;a.battleVitalsId=p.id}
- const rows=values(fx.events),name=s.u[p.actor]?.name||'',dst=s.u[p.target]?.name;
+ const rows=values(fx.events),name=s.u[p.actor]?.name||'',dst=typeof p.target==='string'&&s.u[p.target]?.name;
  const msg=rows.map(x=>x.txt||x.text||x.message||x.detail).filter(x=>typeof x==='string').join(' · ');
  const label=D.actions(s).find(q=>q.id===p.action)?.name||p.action;
  note(room,p.id,name+' · '+label+(dst?' → '+dst:'')+(msg?' · '+msg.slice(0,650):''),at);
@@ -124,7 +127,7 @@ function resume(room,t,s,at){
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
  t.event={id:p.id,before:t.snap,fx:j(fx),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
- t.due=at+((p.action==='pass'||p.action==='trap')?1650:6600);t.min=at+900;t.watch=at+23000;t.watching=null;
+ t.due=at+(p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+900;t.watch=at+23000;t.watching=null;
  queue(room,next,t,p.id)
 }
 function reconcile(room,ctx){
@@ -192,11 +195,16 @@ function apply(room,cmd,ctx={}){
   // preview of exactly the same arithmetic resume() will eventually commit.
   const calculations=[];
   D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,confirmMove:t.pending.confirmMove,
-    onCalc:r=>{if(r.actor===who&&r.kind===t.need.kind)calculations.push(r)}});
+    onCalc:r=>{
+      // Replaying the tape also emits earlier intercepts and defenses.
+      if(r.actor!==who||r.kind!==t.need.kind||r.raw!==roll.rawTotal)return;
+      if(t.need.target!=null&&t.need.target!==who&&r.target!==t.need.target)return;
+      calculations.push(r)
+    }});
   const calc=t.need.kind==='defense'?calculations.at(-1):calculations[0];
   t.last={who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
   note(room,cmd.id,a.name+' · '+(t.need.kind==='defense'?'защита':'атака')+' · '+roll.faces.join(' + ')+(roll.faces.length>1?' = '+roll.rawTotal:''),at);
-  t.phase='cast';t.due=at+1750;t.need=null
+  t.phase='cast';t.due=at+(['card','combo'].includes(t.rollFormat)?3000:1750);t.need=null
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
   {

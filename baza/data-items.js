@@ -81,7 +81,7 @@
 
            Правая рука остаётся классовой: там оружие, и оно у каждого своё. */
         torch: { name: "Факел", type: "gear", slot: "offhand", classes: ['all'], cost: 2, isLight: true, icon: GITHUB_URL + "assets/gear/offhand/torch.webp", stats: {}, atk: 0, def: 0, desc: "+2 Атаки в темноте" },
-        trap: { name: "Капкан", type: "quest", classes: ['all'], cost: 2, icon: "assets/icons/trap_icon.png", stats: {}, atk: 0, def: 0, desc: "Только невидимый разбойник. Выбери клетку на поле. Ты останешься там в тумане и сохранишь основное действие. Враг не сможет двигаться один ход, но сможет атаковать с места." },
+        trap: { name: "Капкан", type: "quest", classes: ['all'], cost: 2, icon: "assets/icons/trap_icon.png", stats: {}, atk: 0, def: 0, desc: "Только невидимый разбойник. Выбери клетку на поле. После установки ты уйдёшь в тумане на три клетки влево и по возможности на одну вниз. Тратится дополнительное действие. Враг не сможет двигаться один ход, но сможет атаковать с места." },
         rope: { name: "Веревка", type: "quest", classes: ['all'], cost: 2, icon: GITHUB_URL + "assets/icons/rope_icon.png", stats: {}, atk: 0, def: 0, desc: "Спуск в ямы" },
         crowbar: { name: "Лом", type: "quest", classes: ['all'], cost: 2, icon: GITHUB_URL + "assets/items/crowbar.png", stats: {}, atk: 0, def: 0, desc: "Взлом" },
         ship_ticket: { name: "Билет на Корабль", type: "quest", classes: ['all'], cost: 20, icon: GITHUB_URL + "assets/items/ticket.png", stats: {}, atk: 0, def: 0, desc: "Пропуск в Акт 2" },
