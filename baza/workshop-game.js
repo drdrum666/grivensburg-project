@@ -8,6 +8,7 @@ function base(){if(!defaults)defaults={creatures:clone(g.enemiesDB||{}),items:cl
 function currentSpellCatalog(items){
  if(!items)return items;
  const out=clone(items),original=base().items;
+ if(original.trap)out.trap=clone(original.trap);
  for(const key of ['trick_spark','trick_icebolt','scroll_fire']){
   if(!out[key]||!original[key])continue;
   delete out[key].spellDamage;

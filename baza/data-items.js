@@ -81,6 +81,7 @@
 
            Правая рука остаётся классовой: там оружие, и оно у каждого своё. */
         torch: { name: "Факел", type: "gear", slot: "offhand", classes: ['all'], cost: 2, isLight: true, icon: GITHUB_URL + "assets/gear/offhand/torch.webp", stats: {}, atk: 0, def: 0, desc: "+2 Атаки в темноте" },
+        trap: { name: "Капкан", type: "quest", classes: ['all'], cost: 2, icon: "assets/icons/trap_icon.png", stats: {}, atk: 0, def: 0, desc: "Только невидимый разбойник. Выбери клетку на поле. Ты останешься там в тумане и сохранишь основное действие. Враг не сможет двигаться один ход, но сможет атаковать с места." },
         rope: { name: "Веревка", type: "quest", classes: ['all'], cost: 2, icon: GITHUB_URL + "assets/icons/rope_icon.png", stats: {}, atk: 0, def: 0, desc: "Спуск в ямы" },
         crowbar: { name: "Лом", type: "quest", classes: ['all'], cost: 2, icon: GITHUB_URL + "assets/items/crowbar.png", stats: {}, atk: 0, def: 0, desc: "Взлом" },
         ship_ticket: { name: "Билет на Корабль", type: "quest", classes: ['all'], cost: 20, icon: GITHUB_URL + "assets/items/ticket.png", stats: {}, atk: 0, def: 0, desc: "Пропуск в Акт 2" },
@@ -89,8 +90,8 @@
         dragon_egg_tincture: { name: "Настойка из яиц Дракона", type: "consumable", classes: ['all'], cost: 3, isLoot: true, effect: "booze", mood: 5, drunkSteps: 1, icon: GITHUB_URL + "assets/icons/dragon_egg_liqueu.png", stats: {}, atk: 0, def: 0, desc: "С запахом настоящих яиц. +20% опьянения, +5 Настроения барду" },
         rat_tail: { name: "Хвост Пацюка", type: "quest", classes: ['all'], cost: 10, isLoot: true, icon: GITHUB_URL + "assets/icons/rat_tail_icon.png", stats: {}, atk: 0, def: 0, desc: "Трофей · 10 рубасов. По 5 добытчику и в общак." },
         rat_tail_perfect: { name: "Хвост (ИДЕАЛ)", type: "quest", classes: ['all'], cost: 10, isLoot: true, icon: GITHUB_URL + "assets/icons/rat_tail_icon.png", stats: {}, atk: 0, def: 0, desc: "Трофей · 10 рубасов. По 5 добытчику и в общак." },
-        wolf_ear: { name: "Ухо Волка", type: "quest", classes: ['all'], cost: 2, isLoot: true, icon: GITHUB_URL + "assets/icons/wolf_ear_icon.png", stats: {}, atk: 0, def: 0, desc: "Трофей (2м)" },
-        wolf_ear_perfect: { name: "Ухо (ИДЕАЛ)", type: "quest", classes: ['all'], cost: 5, isLoot: true, icon: GITHUB_URL + "assets/icons/wolf_ear_icon.png", stats: {}, atk: 0, def: 0, desc: "Трофей (5м)" },
+        wolf_ear: { name: "Ухо Лютоволка", type: "quest", classes: ['all'], cost: 14, isLoot: true, icon: GITHUB_URL + "assets/icons/wolf_ear_icon.png", stats: {}, atk: 0, def: 0, desc: "Трофей · 14 рубасов. По 7 добытчику и в общак." },
+        wolf_ear_perfect: { name: "Ухо (ИДЕАЛ)", type: "quest", classes: ['all'], cost: 14, isLoot: true, icon: GITHUB_URL + "assets/icons/wolf_ear_icon.png", stats: {}, atk: 0, def: 0, desc: "Трофей · 14 рубасов. По 7 добытчику и в общак." },
         wolf_head: {name:'Голова обычного волка',type:'quest',classes:['all'],cost:0,isLoot:false,icon:GITHUB_URL+'assets/icons/wolf_icon.png',stats:{},atk:0,def:0,desc:'Доказательство победы над стаей для стражи.'},
         rubber_ball: { name: "Резиновый Мяч", type: "quest", classes: ['all'], cost: 0, isLoot: true, icon: GITHUB_URL + "assets/icons/spook_ball.png", stats: {}, atk: 0, def: 0, desc: "Игрушка Мистера Спука" },
         copper_ring_atk: { name: "Медное Кольцо", type: "gear", slot: "ring", classes: ['all'], cost: 25, isLoot: true, icon: GITHUB_URL + "assets/gear/rings/copper_ring.webp", stats: {}, atk: 1, def: 0, desc: "+1 Шанс Атаки" },

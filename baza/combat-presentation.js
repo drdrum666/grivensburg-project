@@ -65,7 +65,7 @@ const defenseMarks={
   '<path d="M17 44c3-14 17-26 33-26M23 71c5 7 15 11 24 11m30-41c3 13-4 30-16 36"/><path stroke-width="6" d="M13 66 85 25m-15-2 16 1-8 14M15 54l-2 12 12 3"/><path d="m41 31 5-2m14 33 7-5"/>'],
  block:['#9ee5bd','Удар заблокирован','Attack blocked',
   '<path d="M50 11 81 24v19Q81 71 50 89 19 71 19 43V24Z" fill="currentColor" fill-opacity=".18"/><path d="m50 20 23 10v13q0 22-23 36-23-14-23-36V30Z"/><path d="m34 47 11 11 21-21" stroke-width="6"/>'],
- partial:['#f8cd80','Урон снижен','Damage reduced',
+ partial:['#f8cd80','Урон','Damage',
   '<path d="M50 11 81 24v19Q81 71 50 89 19 71 19 43V24Z"/><path d="M50 19 26 29V43Q26 65 50 80Z" fill="currentColor" opacity=".72"/><path d="M60 38v18m-6-6 6 6 7-6"/>'],
  full:['#ff9976','Полный урон','Full damage',
   '<path d="m39 14-21 10v19q0 25 27 42L32 57l14-7-11-15 11-5Zm17 72q26-17 26-43V24L58 14l7 21-13 6 13 15-15 7Z" fill="currentColor" fill-opacity=".17"/><path d="m10 8 14 8M7 32l-4-2M77 14l9-7m4 18 6-3"/>']
@@ -81,5 +81,37 @@ function defenseMark(code,en=false){
    '<g transform="translate(16 16) scale(.8)" stroke-width="3.4">'+etch+'</g></svg>';
  return {kind,color,title:en?english:ru,svg};
 }
-g.CombatPresentation={describe,key,pairInContact,animalKind,actorHidden,defenseMark};
+// HF45. Presentation only. Use the committed roll and the labels of its actual modifiers.
+function rollInfo45(parts,raw,total){
+ const val=x=>Number.isFinite(+x)?+x:0;
+ const tags=[],more=[];let sum=0;
+ for(const p of Object.values(parts||{})){
+   let label=String(p?.label||'').trim(),v=val(p?.value);
+   if(!label||!v||label==='Бросок')continue;
+   if(/^(Урон |Сила заклинания|Собственный урон Спука)/i.test(label)||p.source==='arcana'||/\(урон\)$/.test(label)){
+    if(p.source==='arcana'||/\(урон\)$/.test(label))more.push({text:(p.source==='arcana'?'Аркана · урон':label)+' '+(v>0?'+':'')+v,kind:v>0?'good':'bad'});
+    continue
+   }
+   if(label==='Шанс крита'||/\(крит\)$/.test(label)){
+    more.push({text:'Порог крита '+(v>0?'+':'')+v,kind:v<0?'good':'bad'});continue
+   }
+   label=label.split(/:| · /)[0].trim()||'Эффект';
+   sum+=v;
+   tags.push({text:label+' '+(v>0?'+':'')+v,kind:v>0?'good':'bad',value:v});
+ }
+ const rest=val(total)-val(raw)-sum;
+ if(rest)tags.push({text:'Другие эффекты '+(rest>0?'+':'')+rest,kind:rest>0?'good':'bad',value:rest});
+ const delta=val(total)-val(raw),math=val(raw)+(delta?' '+(delta>0?'+':'−')+' '+Math.abs(delta)+' = '+val(total):'');
+ const labels=tags.map(t=>t.text).join(' · ');
+ return {tags,more,text:math+(labels?' ('+labels+')':'')};
+}
+function defLine45(ev){
+ if(ev?.defRoll==null)return '';
+ const mod=Number(ev.defMod)||0;
+ return 'Защита врага '+Number(ev.defRoll)+(mod?' '+(mod>0?'+':'−')+' '+Math.abs(mod)+' = '+Number(ev.defTotal):'')
+   +(ev.defSources?.length?' · '+ev.defSources.map(t=>t.text).join(' · '):'');
+}
+
+
+g.CombatPresentation={rollInfo45,defLine45,describe,key,pairInContact,animalKind,actorHidden,defenseMark};
 })(window);

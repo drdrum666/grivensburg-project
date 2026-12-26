@@ -8,7 +8,7 @@
   for(const frame of p.el.querySelectorAll('iframe[src]')){
    if(!frame.src)continue;
    const url=new URL(frame.src);
-   if(url.origin===appOrigin)frame.contentWindow?.postMessage({type:'gb-panel-visibility',room:url.searchParams.get('room'),visible:opened},appOrigin);
+   if((fromArchive&&url.protocol==='file:')||url.origin===appOrigin)frame.contentWindow?.postMessage({type:'gb-panel-visibility',room:url.searchParams.get('room'),visible:opened},appTargetOrigin);
   }
  }
  function apply(ids){
@@ -29,18 +29,19 @@
  // Local app loading is only for an explicitly requested loopback test server.
  const project='https://drdrum666.github.io/grivensburg-project/';
  const query=new URLSearchParams(location.search);
- const dev=/^https?:$/.test(location.protocol)&&query.get('apps')==='local'&&
-   ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
- const appBase=dev?location.href:project,appOrigin=new URL(appBase).origin;
+ const fromArchive=location.protocol==='file:';
+ const dev=/^https?:$/.test(location.protocol);
+ const appBase=(dev||fromArchive)?location.href:project,appOrigin=fromArchive?'null':new URL(appBase).origin;
+ const appTargetOrigin=fromArchive?'*':appOrigin;
  function appUrl(file,params={}){
   if(!['streamer.html','client.html'].includes(file))throw Error('Unknown game panel');
   const u=new URL(file,appBase);
   if(file==='streamer.html')u.searchParams.set('roost','4');
-  if(file==='streamer.html')u.searchParams.set('story','43');
+  if(file==='streamer.html')u.searchParams.set('story','45');
   u.searchParams.set('build',document.querySelector('meta[name=grivensburg-build]')?.content||'current');
   for(const[k,v]of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));
   if(w.GBLocale)u.searchParams.set('lang',w.GBLocale.language);
-  if(dev)u.searchParams.set('apps','local');else u.searchParams.set('assets','online');
+  if(dev||fromArchive)u.searchParams.set('apps','local');if(!dev)u.searchParams.set('assets','online');
   return u.href;
  }
  // Chrome exposes the actual embedding origin. A file or Android attachment
@@ -241,7 +242,7 @@
   }
   update(host,next);
  }
- w.GrivensburgPanels={controls,leaveRoom,cachedRoom,rememberRoom,localReport:()=>({...reportData}),recordStatus,reportTo,screenAwake,register,create,open,close,appUrl,appOrigin,parentOrigin,fromParent,orientation,fullscreen,active:()=>[...active]};
+ w.GrivensburgPanels={controls,leaveRoom,cachedRoom,rememberRoom,localReport:()=>({...reportData}),recordStatus,reportTo,screenAwake,register,create,open,close,appUrl,appOrigin,appTargetOrigin,parentOrigin,fromParent,orientation,fullscreen,active:()=>[...active]};
 })(window);
 
 /* A host and each player read their own lessons once per new game. */
@@ -267,7 +268,7 @@ window.GrivensburgGuide = function (groups, onDisable) {
  }
  function disable(all=false){if(all){globalOff=true;try{localStorage.setItem(allKey,'1');}catch{}}if(!key)return;active?.close();state={...read(),disabled:true};save();}
  function show(screen,after,hooks={}){
-  if(!key||active||optedOut()||!groups[screen])return false;
+  if(window.GB46Room?.active()||!key||active||optedOut()||!groups[screen])return false;
   state=read();if(state.disabled||state[screen]==='done')return false;
   const [caption,...steps]=groups[screen];
   let index=Number(state[screen])||0, frame=0,target=null;
@@ -367,6 +368,8 @@ window.GrivensburgGuide = function (groups, onDisable) {
   });
   dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
   if(!steps.some((_,i)=>resolve(i)))return false;
+  document.addEventListener('gb46:deploy',close,{once:true});
+  dialog.addEventListener('close',()=>document.removeEventListener('gb46:deploy',close),{once:true});
   document.body.append(dialog);active={screen,close};dialog.showModal();next.focus({preventScroll:true});
   window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);
   window.visualViewport?.addEventListener('resize',schedule);render();return true;

@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF43-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF45-P2-RAF-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -937,7 +937,7 @@ var EFFECT_ICONS = {
 
    Король (Царский Пацюк)  +1 к своему броску атаки
    Гигант (Главарь)        +1 к своей защите
-   Аура устрашения (Лютоволк) -1 к броску ВСЕХ ИГРОКОВ после воя, пока жив
+   Аура устрашения (Лютоволк) −1 к броскам атаки и защиты героев, +1 к броску атаки обычных волков после воя
 
    Первые два висят на самом враге и идут через enemyRollModifier вместе с
    яростью и маршем. Третий устроен иначе: он бьёт по чужой стороне, поэтому
@@ -952,7 +952,11 @@ var BOSS_AURAS = {
 
 /* Ключ врага, чья аура давит на игроков, и сама аура. */
 var ENEMY_ABILITY_DEFAULTS={direwolf:['fear_howl'],bandit_leader:['fury']};
-function enemyHasPassive(e,id,defaults){return Array.isArray(e?.ai?.passives)?e.ai.passives.includes(id):defaults.includes(e?.key);}
+function enemyHasPassive(e,id,defaults){
+    // Old encounter profiles can still contain the retired passive.
+    if(id==='deep_wound' && e?.key==='wild_wolf')return false;
+    return Array.isArray(e?.ai?.passives)?e.ai.passives.includes(id):defaults.includes(e?.key);
+}
 function enemyAbilityIds(enemy) {
     var e=enemy || {};
     return Array.isArray((e.ai || {}).skills) ? e.ai.skills.slice() : (ENEMY_ABILITY_DEFAULTS[e.key] || []).slice();
@@ -996,16 +1000,15 @@ function planInterceptChoice(p) {
 
 var FEAR_SOURCE = 'direwolf';
 var FEAR_AURA = { id: 'fear', kind: 'debuff', duration:'while', name: 'Аура устрашения',
-                  icon: EFFECT_ICONS.fear, tooltip: 'Аура устрашения: -1 к броску',
-                  modifiers: { atk: -1 } };
+                  icon: EFFECT_ICONS.fear, tooltip: 'Аура устрашения: −1 к броскам атаки и защиты',
+                  modifiers: { atk: -1, def: -1 } };
 
 /* Источник хранит факт воя. Стан/дезориентация подавляют ауру, но не
    стирают её; обморожение не мешает сознанию. Несколько источников не
    складывают прежний штраф -1. Мёртвый источник не заменяется живым,
    который ещё не выл. */
-function fieldAuras(enemies, world) {
-    if (world && world.battleOpen === false) return [];
-    var list=enemies||[],out=[];
+function activePackHowl(list, world) {
+    if (world && world.battleOpen === false) return null;
     var sources=list.filter(function (e) {
         return e && enemyHasAbility(e,'fear_howl') && enemyAlive(e) && e.fearHowl
             && (!world || world.battleNo == null || num(e.fearHowl.battleNo) === num(world.battleNo));
@@ -1014,12 +1017,19 @@ function fieldAuras(enemies, world) {
         var awake = sources.filter(function (e) { return !isEnemyDisabled(e); });
         var ranked=(awake.length?awake:sources).slice().sort(function(a,b){return num(b.ai?.params?.fearPenalty??1)-num(a.ai?.params?.fearPenalty??1);});
         var source=ranked[0], penalty=Math.max(0,num(source.ai?.params?.fearPenalty??1));
-        var effect = Object.assign({}, FEAR_AURA, { tooltip:'Аура устрашения: −'+penalty+' к броску атаки', modifiers:{atk:-penalty}, sourceId: source.fearHowl.sourceId,
+        var effect = Object.assign({}, FEAR_AURA, { tooltip:'Аура устрашения: −'+penalty+' к броскам атаки и защиты', modifiers:{atk:-penalty,def:-penalty}, sourceId: source.fearHowl.sourceId,
             sourceIds: sources.map(function (e) { return e.fearHowl.sourceId; }) });
         if (!awake.length) Object.assign(effect, { suppressed: true, modifiers: {},
             tooltip: effect.tooltip + ' · Подавлено: источник оглушён или дезориентирован' });
-        out.push(suppressInspiringEffect(effect, world));
+        return effect;
     }
+    return null;
+}
+function fieldAuras(enemies, world) {
+    if (world && world.battleOpen === false) return [];
+    var list=enemies||[],out=[];
+    var howl=activePackHowl(list,world);
+    if(howl)out.push(suppressInspiringEffect(howl,world));
     /* Гигант главаря — не его баф. Пока главарь жив, всех героев
        пробирает дрожь: −1 к атаке и −1 к защите. */
     var giants=list.filter(function(e){return e&&e.key==='bandit_leader'&&enemyAlive(e);});
@@ -1104,6 +1114,8 @@ function wolfHolding(player, world) {
         num(w.battleNo) !== num(receipt.battleNo)) return false;
     var wolf = w.enemies?.[receipt.enemyId], hunt = wolf?.wolfHunt;
     return !!hunt && enemyAlive(wolf) && hunt.phase === 'pinned' &&
+        !isEnemyDisabled(wolf) && !isFrozen(wolf) &&
+        num(hunt.battleNo) === num(receipt.battleNo) && (!player?.id || player.id === receipt.targetId) &&
         hunt.gripId === receipt.gripId && hunt.targetId === receipt.targetId;
 }
 function wolfEnraged(e, battleNo) {
@@ -1119,15 +1131,25 @@ function enemyAttackPower(e, battleNo) {
 function wolfRelease(e, reason) {
     var h = e?.wolfHunt;
     if (!h) return {};
-    if (h.phase === 'idle' && ['frostbite','stun','disorientation'].includes(reason)) {
-        return {wolfHunt:{battleNo:h.battleNo,phase:'idle',reason:reason,...(h.turnId?{turnId:h.turnId}:{})},
-            meleeContactId:null,hasEngagedTarget:false,aggroTargetId:null,aggroReason:null,retargetIntent:null};
-    }
     if (!['leap','pinned'].includes(h.phase)) return {};
+    // A controlled wolf releases its victim but stays close. A guard stop
+    // overrides this contact. A downed participant no longer blocks.
+    var close = (h.phase==='pinned'||h.revealed) && ['frostbite','stun','disorientation','defended','miss'].includes(reason);
+    var adjacent = close ? h.targetId : null;
     return {lastWolfRelease:{gripId:h.gripId,targetId:h.targetId,pinned:h.phase==='pinned',inFlight:!!h.impactAt,reason:reason},
         wolfHunt:{battleNo:h.battleNo,phase:'idle',turnId:h.turnId,gripId:h.gripId,
         previousTarget:h.targetId,reason:reason},
-        meleeContactId:null,hasEngagedTarget:false,aggroTargetId:null,aggroReason:null,retargetIntent:null};
+        meleeContactId:adjacent,hasEngagedTarget:!!adjacent,aggroTargetId:adjacent,aggroReason:null,retargetIntent:null};
+}
+// A ranged fighter next to this boss has to aim an ordinary attack at
+// an enemy in actual contact. Spells and withdrawals work as before.
+function wolfContactBlocks(id,who,world,targetId) {
+    var w=world||{}, enemies=w.enemies||{};
+    if (!id || w.battleOpen===false || !who || !targetId || getRole({...who,id:id},w)!=='back')return false;
+    if (heroInMeleeWith(enemies[targetId],id))return false;
+    return Object.values(enemies).some(function(e) {
+        return e.key==='direwolf' && wolfEnraged(e,w.battleNo) && heroInMeleeWith(e,id);
+    });
 }
 function wolfPlan(e, id, world, turnId, choice, roll) {
     if (!turnId || !wolfEnraged(e,world.battleNo)) return null;
@@ -1151,15 +1173,14 @@ function wolfPlan(e, id, world, turnId, choice, roll) {
 }
 function wolfActionCurrent(e, move) {
     var h = e?.wolfHunt;
-    return !!h && !!move && ['leap','maul'].includes(move.action) && h.action === move.action && enemyAlive(e) && h.turnId === move.turnId && h.gripId === move.gripId &&
+    return !!h && !!move && ['leap','maul'].includes(move.action) && h.action === move.action && num(h.battleNo)===num(move.battleNo) && enemyAlive(e) && h.turnId === move.turnId && h.gripId === move.gripId &&
         h.targetId === move.targetId && h.phase === (move.action === 'leap' ? 'leap' : 'pinned') &&
         !isEnemyDisabled(e) && !isFrozen(e);
 }
 function wolfImpact(e, move, hero, enemyId, damage, outcome) {
     if (!wolfActionCurrent(e,move)) return null;
-    var held = num(hero.hp)>0 && (move.action === 'maul' ||
-        (num(damage)>0 && !['parry','dodge','block'].includes(outcome)));
-    if (!held) return {enemy:wolfRelease(e,num(hero.hp)>0?'defended':'down'),hero:{wolfGrip:null}};
+    // Landing pins a living victim independently of bite damage.
+    if (num(hero.hp)<=0) return {enemy:wolfRelease(e,'down'),hero:{wolfGrip:null}};
     var h = {...e.wolfHunt,phase:'pinned',beat:move.turnId,action:'resolved'};
     return {enemy:{wolfHunt:h,aggroTargetId:move.targetId,meleeContactId:move.targetId,hasEngagedTarget:true},
         hero:{wolfGrip:{enemyId:enemyId,gripId:h.gripId,battleNo:h.battleNo,targetId:h.targetId}}};
@@ -1264,8 +1285,9 @@ function enemyHitTargetFacts(enemy, facts, attackerId, melee, hit, hidden) {
     var out = Object.assign({}, facts || {});
     if (wolfEnraged(enemy,enemy?.wolfHunt?.battleNo)) {
         var hunt=out.wolfHunt || enemy.wolfHunt, held=hunt?.phase==='pinned';
-        return {...out,aggroTargetId:held?hunt.targetId:null,meleeContactId:held?hunt.targetId:null,
-            hasEngagedTarget:held,aggroReason:null,retargetIntent:null};
+        var close=held ? hunt.targetId : (hunt?.phase==='idle' ? enemy.meleeContactId || null : null);
+        return {...out,aggroTargetId:close,meleeContactId:close,
+            hasEngagedTarget:!!close,aggroReason:null,retargetIntent:null};
     }
     // Удар из скрытности не создаёт контакт сам по себе. Раскрывающий
     // удар приносит aggroTargetId, и уже тогда герой вступает во фронт.
@@ -1573,6 +1595,12 @@ function deriveEnemyEffects(enemy, world) {
     }
 
     /* Постоянный баф босса — без срока, пока он жив. */
+    if(enemy.key==='wild_wolf' && enemyAlive(enemy)){
+        var howl=activePackHowl(Object.values(world.enemies||{}),world);
+        if(howl&&!howl.suppressed)buffs.push({id:'packHowl',name:'Аура устрашения',kind:'buff',duration:'while',
+            icon:EFFECT_ICONS.fear,tooltip:'Аура устрашения: +1 к броску атаки',
+            sourceId:howl.sourceId,sourceIds:howl.sourceIds,modifiers:{atk:1}});
+    }
     var aura = BOSS_AURAS[enemy.key];
     if(enemyHasPassive(enemy,'king',['rat_king'])) {
         var bonus=Math.max(0,num(enemy.ai?.params?.kingAttackBonus ?? 1));
@@ -2394,7 +2422,7 @@ function deepWoundActive(player, world) {
     return !!wound && num(wound.left) > 0 && num(wound.battleNo) === num((world || {}).battleNo);
 }
 function planDeepWoundHit(player, enemy, damage, world, ownTurnId, chance) {
-    if (!enemy || !enemyHasPassive(enemy,'deep_wound',['wild_wolf','direwolf']) || num(damage) <= 0 || !(chance < 0.1)) return null;
+    if (!enemy || !enemyHasPassive(enemy,'deep_wound',['direwolf']) || num(damage) <= 0 || !(chance < 0.1)) return null;
     return { deepWound:{ left:3, battleNo:num(world.battleNo), skipTurn:ownTurnId || '' },
         repeated:deepWoundActive(player, world) };
 }
@@ -3269,6 +3297,7 @@ function fortuneAttackPlan(attack, raw, who, world) {
     var a = attack, p = who || {}, c = a.choice || {}, sp = a.spell;
     if(heroActionControlled(p,world || {}))return null;
     var hands=Object.assign({},p,p.slots || {});
+    if(!sp && a.input.target.kind==='enemy' && wolfContactBlocks(a.playerId,p,world,a.targetId))return null;
     var lockedTarget=interceptedTarget(p,world);
     if(!sp && lockedTarget && (a.targetId!==lockedTarget || c.power==='sweep'))return null;
     if(!sp && whyCantAttack(hands,!!a.moveRequestId && interceptReplyReady(p,world,a.targetId,a.moveRequestId)))return null;
@@ -3694,7 +3723,7 @@ function whyCantRetreat(who, world, via) {
     who = who || {}; world = world || {};
     if (!hasRetreatSkill(who)) return 'Отступление доступно лучнику с луком, магу и жрецу';
     if (num(who.hp) <= 0) return 'Вы без сознания';
-    if (isStunned(who) || isRooted(who)) return 'Контроль не позволяет отступить';
+    if (wolfHolding(who,world) || isStunned(who) || isRooted(who)) return 'Контроль не позволяет отступить';
     var head = (world.queue || [])[0];
     if (!head || head.type !== 'player' || head.id !== who.id) return 'Сейчас не ваш ход';
     if (retreatPending(who.pendingRetreat)) return 'Дождитесь завершения отступления';
@@ -3713,7 +3742,7 @@ function whyCantAdvance(who, world, targetId, via) {
     var p=who || {}, w=world || {}, e=(w.enemies || {})[targetId];
     if(p.cls!=='priest')return 'Выбор позиции доступен жрецу';
     if(num(p.hp)<=0)return 'Вы без сознания';
-    if(isStunned(p)||isRooted(p))return 'Контроль не позволяет двигаться';
+    if(wolfHolding(p,w)||isStunned(p)||isRooted(p))return 'Контроль не позволяет двигаться';
     var head=(w.queue || [])[0];
     if(!head || head.type!=='player' || head.id!==p.id)return 'Сейчас не ваш ход';
     if(via==='extra') { if(!hasExtraAction(p,w))return whyNoExtraAction(p,w); }
@@ -3997,6 +4026,7 @@ function interceptFacts(world) {return {interceptRound:num((world || {}).round),
 function whyCantIntercept(who,world,options) {
     var p=who || {},w=world || {},o=options || {},hero=!!p.cls;
     if((hero?num(p.hp):enemyHP(p))<=0)return 'Без сознания';
+    if(!hero && ['pinned','leap'].includes(p.wolfHunt?.phase))return 'Лютоволк занят прыжком или захватом';
     if(hero ? heroActionControlled(p,w) || isRooted(p) : !canEnemyMove(p))return 'Контроль не позволяет перехватить';
     if(interceptUsed(p,w))return 'Уже использовал перехват в этом раунде';
     if(hero && interceptNeedsShieldChoice(p,w) && !o.allowShieldChoice)return 'Глухая оборона: для перехвата нужно согласиться прервать её';
@@ -5007,6 +5037,7 @@ function buybackPrice(shop, item) {
 /* Почему нельзя продать — или пусто, если можно. */
 function whyCantSell(shop, key, item) {
     if(key==='rat_tail' || key==='rat_tail_perfect')return 'Сдайте хвост страже — 5 монет добытчику, 5 в общак';
+    if(key==='wolf_ear' || key==='wolf_ear_perfect')return 'Сдайте ухо страже — 7 монет добытчику, 7 в общак';
     if (!shop || !shop.open) return 'Продать можно только в лавке — попросите Ведущего открыть магазин';
     if (!item) return 'Такой вещи нет';
     if (!shopBuysBack(shop, key)) return 'Эта лавка такое не берёт';
@@ -5165,7 +5196,7 @@ function rageAfter(current, maxRage, event, success) {
     var gain = (counts && success !== false) ? 1 : 0;
     return clamp(num(current) + gain, 0, num(maxRage));
 }
-/* Глухая оборона: главное действие, без ярости; четыре заряда за активацию.
+/* Глухая оборона: дополнительное действие, без ярости; четыре заряда за активацию.
    Не истекает с раундом. Своя атака прекращает стойку после подтверждения. После четвёртого
    срабатывания в раунде N повторная активация доступна с N+4.
    Новый бой сбрасывает остаток и откат через battleResetFacts. */
@@ -5218,7 +5249,7 @@ function shieldActive(p) {
 }
 
 function canRaiseShield(p) {
-    if ((p || {}).cls !== 'warrior') return false;
+    if ((p || {}).cls !== 'warrior' || !hasExtraAction(p,p)) return false;
     if (shieldActive(p)) return false;            /* уже стоишь под щитом */
     var потрачен = num((p || {}).shieldUsedRound);
     if (!потрачен) return true;
@@ -5268,6 +5299,7 @@ function shieldWouldCover(queue, warriorId) {
 function whyCantRaiseShield(p, queue) {
     if ((p || {}).cls !== 'warrior') return 'Щит есть только у воина';
     if (shieldActive(p)) return 'Вы уже под щитом';
+    if (!hasExtraAction(p,p)) return whyNoExtraAction(p,p);
     var ждать = shieldCooldownLeft(p);
     if (ждать > 0) return 'Щит будет готов через ' + ждать + ' р.';
     /* ЗАПРЕТ «после вас никто не ходит» СНЯТ. Он существовал потому, что
@@ -5364,7 +5396,7 @@ var CLASS_PASSIVES={
  hell_flex:{name:'Адский флекс',icon:'assets/gear/spells/devils_groove.webp',text:'Обычное музыкальное попадание: 10% дезориентировать на один следующий собственный ход. Последующий урон снимает эффект; наложивший удар — нет. Заклинания не запускают.'},
  riven_wound:{name:'Рваная рана',icon:'assets/gear/spells/laceration.webp',text:'Попадание разбойника: 10% наложить кровотечение на три собственных хода цели. Каждый тик — 3% её максимального HP с округлением вверх. Полный блок предотвращает рану. Повторное наложение возможно только после окончания предыдущей раны.'},
  tactical_superiority:{name:'Тактическое превосходство',icon:'assets/gear/spells/tactical_superiority.webp',text:'После обычного хода: одна проверка 10% за раунд на дополнительный обычный выстрел в конце раунда. Только выстрел; действия, эффекты, перехваты и откаты не обновляются.'},
- impenetrable:{name:'Непробиваемый',icon:'assets/gear/spells/impenetrable.webp',text:'Со щитом есть шанс 10% полностью заблокировать прямой физический удар, включая критический, и его физические эффекты. Магический урон и урон от уже наложенных эффектов проходят. Магические эффекты удара проверяются отдельно.'},
+ impenetrable:{name:'Непробиваемый',icon:'assets/gear/spells/impenetrable.webp',text:'Со щитом есть шанс 10% полностью заблокировать прямой физический удар и его физические эффекты. Блок срабатывает и против критических ударов. Магический урон и урон от уже наложенных эффектов проходят. Магические эффекты удара проверяются отдельно.'},
  mastery_sign:{name:'Признак мастерства',icon:'assets/gear/spells/mastery.webp',text:'Обычный успешный выстрел: 10% получить +5 Арканы (шкала 0–100). Заклинания и фокусы не запускают. Другие источники Арканы сохраняются.'},
  true_faith:{name:'Истинная вера',icon:'assets/gear/spells/true_faith.webp',text:'Обычный успешный выстрел: 10% получить +5 Веры (шкала 0–100). Молитвы, лечение и заклинания не запускают. Другие источники Веры сохраняются.'}
 };
@@ -5446,7 +5478,7 @@ global.CombatRules = {
     HELL_FLEX_CHANCE: HELL_FLEX_CHANCE, hellFlexEligible: hellFlexEligible,
     hellFlexReceipt: hellFlexReceipt, planHellFlex: planHellFlex,
     isDisoriented: isDisoriented, isEnemyDisabled: isEnemyDisabled,
-    wolfHolding, wolfEnraged, wolfRelease, wolfPlan, wolfActionCurrent, wolfImpact, enemyAttackPower, WOLF_RAGE_DAMAGE, WOLF_FLIGHT,
+    wolfContactBlocks, wolfHolding, wolfEnraged, wolfRelease, wolfPlan, wolfActionCurrent, wolfImpact, enemyAttackPower, WOLF_RAGE_DAMAGE, WOLF_FLIGHT,
     applyStun: applyStun, weaponStunFacts: weaponStunFacts, applyEnemyControl: applyEnemyControl, finishEnemyTurn: finishEnemyTurn,
     damageEnemy: damageEnemy, canEnemyMove: canEnemyMove, canEnemyAttackTarget: canEnemyAttackTarget,
     enemyInMeleeContact: enemyInMeleeContact, heroInMeleeWith:heroInMeleeWith, enemyHitTargetFacts: enemyHitTargetFacts,

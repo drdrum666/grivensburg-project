@@ -139,7 +139,7 @@
                   stream_file: 'assets/streamer/chapter_1/fights/rats_fight.mp4',
                   stream_still: 'assets/chapters/chapter_1/scene_12_battle_sewerage_16_9.jpg',
                   isDark: true,
-                  gm_text: "Первый бой, лёгкий. Последний пацюк убегает — за ним слышно рычание.",
+                  gm_text: "Первый бой в канализации. После победы дайте группе дослушать Духа Удачи и решить, идти ли на шум.",
                   configs: {
                       easy: { xp: 100, enemies: ['fat_rat', 'fat_rat'] },
                       normal: { hpMult: 1.6198, xp: 150, enemies: ['fat_rat', 'fat_rat', 'fat_rat', 'fat_rat', 'fat_rat'] },

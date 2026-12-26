@@ -93,7 +93,7 @@ function tag(c,u,art,scale=1,occupied=[]){
  const h=12, lines=u.enemy?1:1+Number(u.maxMP>0)+Number(!!power);
  y=Math.max(146,y-h*lines*scale);
  // Move colliding plates independently of the avatars, never move the actor itself.
- const ww=w*scale+8, hh=(lines*h+24)*scale;
+ const ww=w*scale+8, hh=(lines*h+24+(u.enemy?22:0))*scale;
  const overlaps=(a,b)=>occupied.some(t=>Math.abs(t.x-a)<(t.w+ww)*.5&&b+hh>t.y&&b<t.y+t.h);
  if(overlaps(x,y-22)){
   outer: for(let dy of [-32,24,-60,56])for(let dx of [0,ww*.77,-ww*.77,ww,-ww]){
@@ -108,14 +108,15 @@ function tag(c,u,art,scale=1,occupied=[]){
  gauge(c,-w/2,0,w,h,u.hp,u.maxHP,'#ed745b','#9e191b');
  if(!u.enemy&&u.maxMP>0)gauge(c,-w/2,h,w,h,u.mp,u.maxMP,'#669dee','#223d91');
  if(!u.enemy&&power)gauge(c,-w/2,h*(lines-1),w,h,...power,'#37221c');
+ if(u.enemy&&u.attack!=null)text(c,'⚔ '+String(u.attack),0,h+12,16,'#ffdda5',w,4);
  for(let [i,f] of effects.slice(0,7).entries()){
   const key=statusMap[f.id]||f.id;
-  const img=art(statusSet.has(key)?'status_'+key:f.icon);
+  const img=art(statusSet.has(key)?'status_'+key:(f.icon45||f.icon));
   const px=(i-(Math.min(7,effects.length)-1)*.5)*22;
   c.fillStyle='#1a1010';c.strokeStyle=f.kind==='debuff'?'#d86646':'#e4c47f';
   c.lineWidth=1.4;c.beginPath();c.arc(px,-35,10.4,0,Math.PI*2);c.fill();c.stroke();
   if(img)c.drawImage(img,px-9,-44,18,18);
-  else text(c,(f.name||f.id||'•').slice(0,1),px,-34,13,'#eac99a',16,2);
+  else text(c,(f.kind==='debuff'?'◆':'✦'),px,-34,13,'#eac99a',16,2);
   if(Number(f.counter)>0)text(c,f.counter,px+7,-28,12,'#fff3cc',17,2);
  }
  c.restore()

@@ -12,21 +12,26 @@ function data(env){
   if((enemy?state.layers?.combat:state.layers?.party)===false)continue;
   const rec=card.record;
   const record=enemy?rec:{...rec,slots:rules?.legalHeroSlots&&state.items?rules.legalHeroSlots(rec,state.items):rec.slots};
-  const model=a?.model(record)||'', detail=extra.get(card.id)||{};
+  const spook=!enemy&&w.GBSpook45?.is(record),model=spook?'':a?.model(record)||'', detail=extra.get(card.id)||{};
   const role=card.role||'front',hp=Number(card.hp)||0;
   const phase=enemy&&record.wolfHunt?.phase, held=phase==='pinned'||(phase==='leap'&&record.wolfHunt.revealed)?record.wolfHunt.targetId:record.meleeContactId;
   const contact=enemy&&(!rules?.isMeleeEnemy||rules.isMeleeEnemy(record))&&hp>0?
    typed('player',held===undefined&&record.hasEngagedTarget===true?record.aggroTargetId:held):null;
   const name=record.name||card.name||card.id.split(':')[1];
   const effects=detail.effects||{};
-  let art=card.el?.querySelector('.enemy-bg-img,.base-character')?.getAttribute('src')||card.art;
+  const icon45=x=>{
+   const path=String(x.icon||rules?.EFFECT_ICONS?.[x.id]||'');
+   return !path.includes('..')&&/^assets\/(?:gear|icons|heroes)\/[\w. /-]+\.(?:png|webp|jpe?g)$/i.test(path)?env.asset(path):'';
+  };
+  let art=spook?w.GBSpook45.src(record):card.el?.querySelector('.enemy-bg-img,.base-character')?.getAttribute('src')||card.art;
   if(art&&!/^(?:https?:|data:|blob:|file:)/.test(art))art=env.asset(art);
   units.set(card.id,{
    id:card.id,record,model,role,enemy,stats:detail.stats?.total,attack:enemy?rules?.enemyAttackPower?.(record,state.battleNo):null,name:String(name),art,cls:detail.isRogue?'rogue':card.cls,dir:enemy?-1:1,
-   scale:model?a.scale(model)||1:1,contact,phase,nextTo:null,target:enemy?typed('player',record.retargetIntent?.targetId||record.aggroTargetId):typed('enemy',record.targetId),
+   scale:model?a.scale(model)||1:1,contact,phase,nextTo:null,target:enemy?typed('player',phase==='pinned'||phase==='leap'&&record.wolfHunt?.revealed?record.wolfHunt.targetId:
+    record.retargetIntent?.targetId||(rules?.wolfEnraged?.(record,state.battleNo)?null:record.aggroTargetId)):typed('enemy',record.targetId),
    hp, maxHP:Math.max(1,Number(card.maxHP)||hp),mp:Number(record.mp)||0,maxMP:Number(card.maxMP)||0,
    init:Number(enemy?record.init:card.init)||0,resource:card.resourceKind,resourceMax:card.maxResource,
-   effects:[...(effects.buffs||[]),...(effects.debuffs||[])].filter(x=>x&&!x.passive&&!x.hidden&&!x.suppressed&&!(x.id==='burn'&&card.burnPending)&&!(x.id==='frostbite'&&card.frostPending)),number:enemy?record.number:null,
+   effects:['buff','debuff'].flatMap(kind=>(effects[kind+'s']||[]).filter(Boolean).map(x=>({...x,kind,icon45:icon45(x),counter:w.EffectUI?.remaining?.(x,state.round)??x.counter,tip:w.EffectUI?.text?.(x,state.round)||x.tooltip||x.name||''}))).filter(x=>x&&!x.passive&&!x.hidden&&!x.suppressed&&!(x.id==='burn'&&card.burnPending)&&!(x.id==='frostbite'&&card.frostPending)),number:enemy?record.number:null,
    action:'idle',progress:0,alpha:1
   });
  }

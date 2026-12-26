@@ -18,18 +18,18 @@
    }];
   const area='#gm-battle-dock section:last-child|#autoAtkToggle|.battle-hud-container';
   const queue=['#queueList|#battleZone',L('Очередь хода','Turn order'),L('Сначала проверьте, кто должен бросить кубик или закрыть итог. Если ход завис, нажмите на портрет бойца в очереди. Он исчезнет из очереди и пропустит этот ход.','First check who needs to roll or close a result. If a turn gets stuck, tap the combatant’s portrait in the queue to remove it and skip that turn.')];
+  const stats44=['#playersList .gm-personal-card .db-stats-container|#playersList .db-stats-container|#playersList',L('Боевые характеристики','Combat stats'),
+   L('Базовый урон обычного удара с оружием равен главной характеристике героя. У воина это сила, у лучника и разбойника — ловкость, у мага и жреца — интеллект, у барда — харизма. Атака даёт бонус к броску на попадание.',
+     'Base damage for a normal armed attack equals the hero’s main stat. Warriors use Strength, archers and rogues use Agility, mages and priests use Intelligence, and bards use Charisma. Attack adds to the hit roll.')];
   const battle=[area,L('Управление боем','Battle controls'),L('Здесь вы управляете врагами, инициативой и раундами. При первом бое покажем кнопки и авторежимы.','Manage enemies, initiative and rounds here. The first battle introduces actions and automatic modes.')];
   const personal=[panel('.gm-personal-actions'),L('Твой герой','Your hero'),L('Здесь вы управляете своим героем.','Control your own hero here.')];
   const combat43=[L('Первый бой','First battle'),
-    [area,L('Автоматизация','Automatic modes'),el=>{
-      const locked=document.getElementById('autoInterceptBtnBattle')?.disabled;
-      return locked?L('ДЛЯ ПЕРВОГО БОЯ РЕКОМЕНДУЕМ ВКЛЮЧИТЬ ВСЕ ДОСТУПНЫЕ АВТОРЕЖИМЫ. Перехват уже показывается автоматически.','FOR YOUR FIRST BATTLE, TURN ON ALL AVAILABLE AUTOMATIC MODES. Interceptions are already shown automatically.')():
-        L('ДЛЯ ПЕРВОГО БОЯ РЕКОМЕНДУЕМ ВКЛЮЧИТЬ ВСЕ ЧЕТЫРЕ. Автопоказ включён по умолчанию, остальные три режима вы включаете сами.','FOR YOUR FIRST BATTLE, TURN ON ALL FOUR. Auto-show is on by default. You control the other three modes.')();
-    }],
+    [area,L('Автоматизация','Automatic modes'),L('В новой комнате все четыре режима выключены. В «Тактике» автоматизирован показ перехвата. В «Экшне» включаются все четыре режима.','All four modes start off in a new room. Tactics handles interception notices automatically. Action turns on all four modes.')],
     auto('autoAtkToggle','Автоатака','Auto-attack','Враги атакуют в свой ход сами. Вручную нажимайте «Атака врага».','Enemies attack on their own turns. In manual mode press Enemy attack.'),
     auto('autoDefToggle','Автозащита','Auto-defense','Игра бросает защиту за врага. Вручную нажимайте «Защита врага».','The game rolls enemy defense. In manual mode press Enemy defense.'),
     auto('autoShowBtnBattle','Автопоказ','Auto-show','Итоги бросков закрываются сами. Вручную нажимайте «Закрыть итог». Это не пропускает ход.','Roll results clear automatically. In manual mode press Close result. This does not skip a turn.'),
     auto('autoInterceptBtnBattle','Автоперехват','Auto-intercept','В классическом бою объявление о перехвате закрывается само. Вручную нажимайте «Закрыть итог». За героя бросает игрок.','In Classic combat the interception notice closes automatically. Otherwise press Close result. Players roll for their heroes.'),
+    [area,L('Как запустить бой','Starting combat'),L('ВКЛЮЧИТЕ ВСЕ ЧЕТЫРЕ РЕЖИМА или выберите «Экшн». Если первым ходит враг, он нападёт сам. За своих героев бросают игроки.','TURN ON ALL FOUR MODES or choose Action. An enemy at the front of the queue will attack immediately. Players still roll for their heroes.')],
     queue,
     [cmd('attack'),L('Атака','Attack'),L('В свой ход нажмите «Удар». Сначала выберите цель, затем сделайте бросок.','On your turn press Attack. Choose a target and then roll.')],
     ['#enemiesList|#battleZone',L('Выбор цели','Select a target'),L('В окне атаки найдите врага по имени и номеру. Если враг перехватил героя, обычным ударом можно бить только его.','Match the enemy’s name and number in the attack window. After an interception, a normal attack can only target the interceptor.')],
@@ -54,7 +54,7 @@
     rail('reset','Масштаб 1:1','Верни исходные размеры элементов текущего экрана для этой комнаты.'),
     rail('pc','Обзор ПК','Открой весь настольный пульт. Правая панель остаётся под рукой.'),
     rail('desktop','Режим ПК','Переключись на полноразмерный пульт ведущего. Кнопка «Телефон» в шапке вернёт мобильный вид.')],
-   dashboard:['Дашборд',heroes,
+   dashboard:['Дашборд',heroes,stats44,
     ['.top-zone .zone-header-row','Управление партией','Меняй игровой день, здоровье и золото сразу у всей группы.'],
     ['#gm-dashboard-dock section:first-child','Город и отдых','Отсюда открываются магазин, таверна, церковь и банк. Здесь же можно устроить привал.'],
     ['#gm-dashboard-dock section:last-child','Комната','Открой своего героя, настройки экрана, дайсы или музыкальный плеер.']],
@@ -67,7 +67,7 @@
    broadcast:['Стример',
     ['.gb-app-panel[aria-label^="Стример"] iframe','Экран зрителей','Здесь ты видишь трансляцию своей комнаты. В эфир попадают открытая сцена, игровые карточки и результаты.'],
     ['#gm-mobile-nav [data-nav=settings]|.gb-app-panel[aria-label^="Стример"] header','Управление показом','Вернись к пульту, чтобы изменить вид трансляции или переключить сцену.']],
-   pc:['Обзор ПК',battle,heroes,enemies,personal]
+   pc:['Обзор ПК',battle,heroes,stats44,enemies,personal]
   };
   return GrivensburgGuide(groups);
  }

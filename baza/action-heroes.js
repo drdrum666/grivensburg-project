@@ -681,5 +681,45 @@ function tip(unit,action='idle',progress=0){
   return {x:m[0]*xy[0]+m[2]*xy[1]+m[4],y:m[1]*xy[0]+m[3]*xy[1]+m[5]}
 }
 for(const k of Object.keys(P))P[k].k=k;
-window.GBActionsActors=Object.freeze({init,model,scale,prepare,draw,tip});
+
+// V17 uses the same layered atlas as V11. Fit the actual equipped items
+// before playback, keeping the original turn, footprints and event timings.
+function warriorFrame(k,im,main,off,art){
+ const p=P[k],a=A[k];
+ if(!p||!a?.w||p.w!==im.width||p.h!==im.height)return null;
+ if(!a.w2){
+   if(main==='rusty_sword'&&off==='wooden_shield')return null;
+   const data=Object.create(null);
+   for(const name of [main,off])if(name&&art[name])data['gear/'+name]=art[name];
+   data[warriorFist(k)]=art[p.hero==='warriorM1'?'gear_fistM':'gear_fistF'];
+   const clean=unpaint(k,im,true,!!a.s);
+   return c=>drawWarrior(c,p,clean,data,{main,off})
+ }
+ if(main==='rusty_double_hands_axe')return null;
+ const clean=unpaint(k,im,true,false);
+ const [x,y,tx,ty,r]=a.w,[sx,sy,sr]=a.w2,unit=p.unit;
+ const rot=Math.atan2(tx-x,y-ty);
+ const back=a.h?.[4]==='b',two=doubleHand(main);
+ const left=c=>{
+   if(two||!off||!art[off])return;
+   if(off==='wooden_shield'){
+    const w=unit*.211,h=unit*.344;
+    c.save();c.translate(sx,sy);c.rotate(-.14*Math.sign(tx-x));
+    c.drawImage(art[off],-w*.5,-h*.42,w,h);c.restore()
+   }else smallerProp(c,off,art[off],unit,sx,sy,off==='torch'?.29:rot+Math.sign(rot)*1.25)
+ };
+ return c=>{
+   if(!back)left(c);
+   c.drawImage(clean,0,0);
+   if(two&&art[main]){
+    const w=warriorWeapon(p,main);
+    pivot(c,art[main],w.x,w.y,w.height/art[main].height,art[main].width*w.ox,art[main].height*w.oy,w.tilt)
+   }else if(main)smallerProp(c,main,art[main],unit,x,y,rot);
+   if(back)left(c);
+   c.save();c.beginPath();c.arc(x,y,r*.85,0,Math.PI*2);
+   if(off!=='wooden_shield'){c.moveTo(sx+sr*.85,sy);c.arc(sx,sy,sr*.85,0,Math.PI*2)}
+   c.clip();c.drawImage(clean,0,0);c.restore()
+ }
+}
+window.GBActionsActors=Object.freeze({init,model,scale,prepare,draw,tip,warriorFrame});
 })();

@@ -2273,7 +2273,7 @@ function zonePin5(zone,x,y,cx,cy,q){
  }
  const keys=['head','chest','gloves','belt','feet','mainhand','offhand'];
  function options(p,isRogue,cls,hidden){
-  if(!p||p.art||p.race!=='drow')return null;
+  if(!p||p.art||p.race!=='drow'||w.GBSpook45?.is(p))return null;
   const slots={};
   for(const k of keys){const key=p.slots?.[k];if(key)slots[k]=key}
   if(slots.offhand==='rusty_dagger'&&slots.mainhand==='rusty_dagger')slots.offhand='rusty_dagger_off';

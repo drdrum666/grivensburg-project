@@ -323,7 +323,7 @@ w.GBActionField={init,set,draw,cancel,play,special,direct,get active(){return ac
 // renderer for unrepresented moves and for devices unable to boot V17.
 (function(w){
 'use strict';
-const legacy=w.GBActionField,src='baza/action-v17.js?v=c75db723e489';
+const legacy=w.GBActionField,src='baza/action-v17.js?v=d485c8d7d49b';
 let env,stage,active=false,frame,viewer=null,loading=null,source='',rev=0,current=null,lastKey='',lastSnap=null,firstPaint=0,queued=null;
 let broken=false,legacyBusy=false,defer=0,pendingSpecial=null;
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -332,6 +332,21 @@ function options(){
  const game=env.state(),s=w.GBFieldLayout.snapshot(env);
  s.queue=Object.values(game.queue||[]);s.fieldKey=game.room+'/'+game.battleNo;
  s.size=Number(env.settings?.().fighterSize)||100;
+ s.lang=w.GBLocale?.language||'ru';
+ s.open=game.battleOpen!==false;
+ for(const u of s.units.values()){
+  if(!u.enemy||u.record?.key!=='direwolf')continue;
+  const h=u.record.wolfHunt;
+  u.wolfRage45=w.CombatRules?.wolfEnraged?.(u.record,s.battleNo);
+  if(!h||h.phase!=='pinned')continue;
+  const p=s.units.get('player:'+h.targetId);
+  // Some older saves only have the enemy side. A stale/mismatched receipt must never pin somebody else.
+  const receipt=p?.record?.wolfGrip;
+  const valid=!receipt||!w.CombatRules?.wolfHolding||w.CombatRules.wolfHolding(p.record,game);
+  u.wolfHeld45=!!(valid&&p?.hp>0&&u.hp>0&&s.open&&
+    (!receipt||String(receipt.enemyId)===u.id.slice(6))&&
+    (h.battleNo==null||Number(h.battleNo)===Number(s.battleNo)));
+ }
  for(const u of s.units.values())if(!u.enemy)u.mp=env.playersMp?.('player',u.id.slice(7),u.mp)??u.mp;
  return s
 }
@@ -373,7 +388,7 @@ function loadFile(url){
   document.head.append(tag)
  })
 }
-w.GrivensburgV17Source=(version,html)=>{if(version==='c75db723e489')source=html};
+w.GrivensburgV17Source=(version,html)=>{if(version==='d485c8d7d49b')source=html};
 async function boot(){
  if(!source){
   try{if(!['http:','https:','file:'].includes(location.protocol))throw Error('external viewer');await loadFile(new URL(src,location.href).href)}
@@ -384,14 +399,15 @@ async function boot(){
  }
  if(!active||broken)return;
  const f=frame=document.createElement('iframe');
- f.tabIndex=-1;f.title='Экшн';f.setAttribute('aria-hidden','true');
- f.style.cssText='border:0;display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;background:#100e13';
+ f.tabIndex=0;f.title='Экшн · эффекты боя';
+ f.style.cssText='border:0;display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;visibility:hidden;background:#100e13';
  f.allow='autoplay';f.srcdoc=source;stage.append(f);
  const until=performance.now()+40000;
  while(f===frame&&performance.now()<until&&!f.contentWindow?.GBViewer)await delay(35);
  if(f!==frame)return;
  if(!f.contentWindow?.GBViewer)throw Error('Поле V17 не готово');
- viewer=f.contentWindow.GBViewer;
+ viewer=f.contentWindow.GBViewer;viewer.spookArt=w.GBSpook45;
+ viewer.warriorFrame=w.GBActionsActors?.warriorFrame;
  viewer.onError(reason=>setTimeout(()=>{if(frame===f)fail(reason)},0));
  if(!active)return;
  lastKey='';draw()
@@ -442,7 +458,7 @@ function draw(){
     snap.deferContacts=true;
     setTimeout(()=>{if(active&&lastSnap?.fieldKey===pending&&snap===lastSnap&&!current&&!viewer?.active){lastKey='';draw()}},950)
  }
- const key=JSON.stringify([snap.fieldKey,snap.round,snap.size,snap.queue,[...snap.units.values()].map(u=>[u.id,u.name,u.model,u.hp,u.mp,u.maxHP,u.maxMP,u.role,u.contact,u.target,u.init,u.effects,u.phase,u.record.slots,u.record.wolfHunt,u.record.resourcePools,u.record.resource,u.record.power,u.resourceMax,u.record.rage,u.record.faith,u.record.mood,u.record.arcana,u.record.statuses,u.record.drunk,u.stats])]);
+ const key=JSON.stringify([snap.fieldKey,snap.round,snap.open,snap.lang,snap.size,snap.queue,[...snap.units.values()].map(u=>[u.id,u.name,u.model,u.hp,u.mp,u.maxHP,u.maxMP,u.role,u.contact,u.target,u.init,u.attack,u.effects,u.phase,u.wolfRage45,u.wolfHeld45,u.record.slots,u.record.wolfHunt,u.record.resourcePools,u.record.resource,u.record.power,u.resourceMax,u.record.rage,u.record.faith,u.record.mood,u.record.arcana,u.record.statuses,u.record.drunk,u.stats])]);
  if(key===lastKey){viewer.sound(settings());return}
  if(lastSnap&&lastSnap.fieldKey!==snap.fieldKey)cancel();
  lastSnap=snap;lastKey=key;

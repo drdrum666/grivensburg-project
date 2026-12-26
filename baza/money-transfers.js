@@ -49,8 +49,8 @@
                         if(old)return;
                         let next={...v},why='',amount=op.amount;
                         const acc=v.accounts?.[by];
-                        if(['own-put','common-put'].includes(op.kind)&&v.loans?.[by]?.principal)
-                            why='До погашения кредита вклады пополнять нельзя';
+                        if(op.kind==='common-put'&&v.loans?.[by]?.principal)
+                            why='До погашения кредита пополнять можно только личный счёт';
                         if(op.kind.startsWith('own-') && (!acc || acc.gmTransfer))why='Личный счёт отсутствует или занят прежним переводом';
                         if(!why){
                             if(op.kind==='vault-put')next.gold=number(v.gold)+amount;
@@ -110,10 +110,8 @@
                     ?resume(request.by,room):{ok:false,why:'Номер уже принадлежит другому переводу'};
                 if(old?.moneyReceipts?.[request.id])return same(old.moneyReceipts[request.id],request)
                     ?old.moneyReceipts[request.id]:{ok:false,why:'Номер уже принадлежит другому переводу'};
-                if(!env.master && !['vault-put','vault-take'].includes(request.kind)){
-                    const bank=(await get(ref(db,'rooms/'+room+'/battle/bank'))).val();
-                    const why=C.whyCantBank(bank);if(why)return {ok:false,why};
-                }
+                if(!env.master && !['vault-put','vault-take'].includes(request.kind))
+                    return {ok:false,why:'Операции в банке проводит ведущий'};
                 let why='Игрок больше не найден';
                 const tx=await runTransaction(ref(db,pp),p=>{
                     if(!p)return;

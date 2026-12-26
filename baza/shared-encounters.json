@@ -2215,7 +2215,7 @@
           "count": 1,
           "hp": 16,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2229,7 +2229,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2250,7 +2249,7 @@
           "count": 2,
           "hp": 16,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2264,7 +2263,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2285,7 +2283,7 @@
           "count": 2,
           "hp": 13,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2299,7 +2297,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2320,7 +2317,7 @@
           "count": 3,
           "hp": 11,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2334,7 +2331,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2355,7 +2351,7 @@
           "count": 3,
           "hp": 13,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2369,7 +2365,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2390,7 +2385,7 @@
           "count": 4,
           "hp": 16,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2404,7 +2399,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2425,7 +2419,7 @@
           "count": 5,
           "hp": 17,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2439,7 +2433,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2460,7 +2453,7 @@
           "count": 5,
           "hp": 6,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2474,7 +2467,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2495,7 +2487,7 @@
           "count": 1,
           "hp": 19,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2509,7 +2501,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2530,7 +2521,7 @@
           "count": 2,
           "hp": 16,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2544,7 +2535,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2565,7 +2555,7 @@
           "count": 4,
           "hp": 14,
           "atk": 5,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2579,7 +2569,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2600,7 +2589,7 @@
           "count": 6,
           "hp": 14,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2614,7 +2603,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2635,7 +2623,7 @@
           "count": 7,
           "hp": 11,
           "atk": 5,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2649,7 +2637,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2670,7 +2657,7 @@
           "count": 8,
           "hp": 16,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2684,7 +2671,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2705,7 +2691,7 @@
           "count": 10,
           "hp": 17,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2719,7 +2705,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2740,7 +2725,7 @@
           "count": 10,
           "hp": 6,
           "atk": 9,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2754,7 +2739,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2775,7 +2759,7 @@
           "count": 2,
           "hp": 10,
           "atk": 7,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2789,7 +2773,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2810,7 +2793,7 @@
           "count": 3,
           "hp": 16,
           "atk": 7,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2824,7 +2807,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2845,7 +2827,7 @@
           "count": 5,
           "hp": 20,
           "atk": 5,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2859,7 +2841,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2880,7 +2861,7 @@
           "count": 6,
           "hp": 16,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2894,7 +2875,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2915,7 +2895,7 @@
           "count": 7,
           "hp": 15,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2929,7 +2909,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2950,7 +2929,7 @@
           "count": 9,
           "hp": 16,
           "atk": 7,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2964,7 +2943,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -2985,7 +2963,7 @@
           "count": 11,
           "hp": 17,
           "atk": 7,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -2999,7 +2977,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3020,7 +2997,7 @@
           "count": 11,
           "hp": 8,
           "atk": 9,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3034,7 +3011,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3055,7 +3031,7 @@
           "count": 1,
           "hp": 12,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3092,7 +3068,7 @@
           "count": 1,
           "hp": 25,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3122,7 +3098,7 @@
           "count": 1,
           "hp": 16,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3136,7 +3112,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3157,7 +3132,7 @@
           "count": 1,
           "hp": 30,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3187,7 +3162,7 @@
           "count": 1,
           "hp": 13,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3201,7 +3176,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3222,7 +3196,7 @@
           "count": 1,
           "hp": 34,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3252,7 +3226,7 @@
           "count": 1,
           "hp": 11,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3266,7 +3240,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3287,7 +3260,7 @@
           "count": 1,
           "hp": 49,
           "atk": 3,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3317,7 +3290,7 @@
           "count": 1,
           "hp": 13,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3331,7 +3304,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3352,7 +3324,7 @@
           "count": 1,
           "hp": 74,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3382,7 +3354,7 @@
           "count": 2,
           "hp": 16,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3396,7 +3368,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3417,7 +3388,7 @@
           "count": 1,
           "hp": 87,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3447,7 +3418,7 @@
           "count": 2,
           "hp": 17,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3461,7 +3432,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3482,7 +3452,7 @@
           "count": 1,
           "hp": 22,
           "atk": 4,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3512,7 +3482,7 @@
           "count": 2,
           "hp": 6,
           "atk": 2,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3526,7 +3496,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3547,7 +3516,7 @@
           "count": 1,
           "hp": 27,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3584,7 +3553,7 @@
           "count": 1,
           "hp": 45,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3614,7 +3583,7 @@
           "count": 2,
           "hp": 16,
           "atk": 4,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3628,7 +3597,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3649,7 +3617,7 @@
           "count": 1,
           "hp": 58,
           "atk": 6,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3679,7 +3647,7 @@
           "count": 2,
           "hp": 14,
           "atk": 3,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3693,7 +3661,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3714,7 +3681,7 @@
           "count": 1,
           "hp": 63,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3744,7 +3711,7 @@
           "count": 3,
           "hp": 14,
           "atk": 4,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3758,7 +3725,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3779,7 +3745,7 @@
           "count": 1,
           "hp": 66,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3809,7 +3775,7 @@
           "count": 4,
           "hp": 11,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3823,7 +3789,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3844,7 +3809,7 @@
           "count": 1,
           "hp": 108,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3874,7 +3839,7 @@
           "count": 5,
           "hp": 16,
           "atk": 4,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3888,7 +3853,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3909,7 +3873,7 @@
           "count": 1,
           "hp": 91,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3939,7 +3903,7 @@
           "count": 6,
           "hp": 20,
           "atk": 4,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -3953,7 +3917,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -3974,7 +3937,7 @@
           "count": 1,
           "hp": 42,
           "atk": 10,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4004,7 +3967,7 @@
           "count": 6,
           "hp": 6,
           "atk": 7,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4018,7 +3981,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4039,7 +4001,7 @@
           "count": 1,
           "hp": 14,
           "atk": 8,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4076,7 +4038,7 @@
           "count": 1,
           "hp": 45,
           "atk": 8,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4106,7 +4068,7 @@
           "count": 2,
           "hp": 16,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4120,7 +4082,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4141,7 +4102,7 @@
           "count": 1,
           "hp": 89,
           "atk": 6,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4171,7 +4132,7 @@
           "count": 3,
           "hp": 20,
           "atk": 4,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4185,7 +4146,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4206,7 +4166,7 @@
           "count": 1,
           "hp": 87,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4236,7 +4196,7 @@
           "count": 4,
           "hp": 16,
           "atk": 5,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4250,7 +4210,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4271,7 +4230,7 @@
           "count": 1,
           "hp": 96,
           "atk": 7,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4301,7 +4260,7 @@
           "count": 5,
           "hp": 15,
           "atk": 5,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4315,7 +4274,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4336,7 +4294,7 @@
           "count": 1,
           "hp": 130,
           "atk": 8,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4366,7 +4324,7 @@
           "count": 6,
           "hp": 16,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4380,7 +4338,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4401,7 +4358,7 @@
           "count": 1,
           "hp": 99,
           "atk": 8,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4431,7 +4388,7 @@
           "count": 7,
           "hp": 21,
           "atk": 6,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4445,7 +4402,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -4466,7 +4422,7 @@
           "count": 1,
           "hp": 86,
           "atk": 10,
-          "init": 4,
+          "init": 3,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4496,7 +4452,7 @@
           "count": 7,
           "hp": 7,
           "atk": 8,
-          "init": 3,
+          "init": 1,
           "heal": 0,
           "human": false,
           "isRanged": false,
@@ -4510,7 +4466,6 @@
             },
             "skills": [],
             "passives": [
-              "deep_wound"
             ],
             "allowPotion": true,
             "tactic": "rules"
@@ -5102,7 +5057,7 @@
           "count": 1,
           "hp": 19,
           "atk": 6,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5191,7 +5146,7 @@
           "count": 1,
           "hp": 13,
           "atk": 6,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5280,7 +5235,7 @@
           "count": 2,
           "hp": 15,
           "atk": 5,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5369,7 +5324,7 @@
           "count": 3,
           "hp": 16,
           "atk": 6,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5458,7 +5413,7 @@
           "count": 4,
           "hp": 24,
           "atk": 6,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5547,7 +5502,7 @@
           "count": 9,
           "hp": 25,
           "atk": 6,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5636,7 +5591,7 @@
           "count": 4,
           "hp": 12,
           "atk": 9,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5765,7 +5720,7 @@
           "count": 1,
           "hp": 21,
           "atk": 8,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5856,7 +5811,7 @@
           "count": 2,
           "hp": 21,
           "atk": 6,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -5947,7 +5902,7 @@
           "count": 3,
           "hp": 21,
           "atk": 7,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -6038,7 +5993,7 @@
           "count": 3,
           "hp": 19,
           "atk": 8,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -6129,7 +6084,7 @@
           "count": 8,
           "hp": 25,
           "atk": 8,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -6220,7 +6175,7 @@
           "count": 9,
           "hp": 28,
           "atk": 8,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,
@@ -6311,7 +6266,7 @@
           "count": 5,
           "hp": 22,
           "atk": 12,
-          "init": 2,
+          "init": 1,
           "heal": 0,
           "human": true,
           "isRanged": true,

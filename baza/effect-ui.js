@@ -8,6 +8,13 @@
         intercepted: 'На пути к этой цели уже был бросок перехвата. Каждый участник может перехватывать один раз за раунд.',
         hangover: 'Бадун: штрафы к атаке и защите до начала следующего боя или опохмеления.'
     };
+    // Locked previews live only in the card. They never enter the effect ledger or roll breakdown.
+    function cardBuffs(player,buffs) {
+        const rules=root.CombatRules;
+        if(!player||player.mercenary||!rules)return buffs.filter(x=>!x.passive);
+        const active=rules.classPassive(player),other=buffs.filter(x=>!x.passive);
+        return active?[active,...other]:other;
+    }
     function remaining(e, round) {
         if (Number(e.counter) > 0) return Number(e.counter);
         if (e.duration === 'turns') return Math.max(0,Number(e.turnsLeft) || 0);
@@ -20,15 +27,27 @@
         const labels = {atk:'к броску атаки',def:'к броску защиты',dmg:'к урону',critChance:'к шансу крита',critPower:'к силе крита'};
         const values = Object.keys(labels).filter(k => Number(mods[k])).map(k => (mods[k] > 0 ? '+' : '') + mods[k] + ' ' + labels[k]);
         const normalized=s=>String(s).replace(/[−–—]/g,'-').replace(/\s+/g,' ').toLowerCase();
-        const missing=values.filter(v=>!normalized(out).includes(normalized(v)));
-        if (missing.length) out += '\nПоправки: ' + missing.join(', ');
+        const summary=normalized(out);
+        const shown=new Set();
+        // Both "−1 к атаке и защите" and "+2 к броскам атаки и защиты" already give both values.
+        for(const m of summary.matchAll(/([+-]\s*\d+)\s*(?:к\s+)?(?:броск(?:у|ам)\s+)?(атак[еи]|защит[еы])(?:\s+и\s+(?:к\s+)?(?:броск(?:у|ам)\s+)?(атак[еи]|защит[еы]))?/g)){
+            for(const label of [m[2],m[3]])if(label)shown.add((label.startsWith('атак')?'atk':'def')+':'+Number(m[1].replace(/\s/g,'')));
+        }
+        const missing=values.filter(v=>{
+            if(summary.includes(normalized(v)))return false;
+            const key=Object.keys(labels).find(k=>v.endsWith(' '+labels[k]));
+            return !shown.has(key+':'+Number(mods[key]));
+        });
+        if(missing.length)out+='\n'+missing.join(', ');
         const left = remaining(e,round);
-        if (left) out += '\n' + (e.duration === 'days' ? 'Игровых дней осталось: ' : ['fortune','shield'].includes(e.id) ? 'Зарядов осталось: ' : ['presence','spookPresence'].includes(e.id) ? 'Стаков осталось: ' : ['frostbite','stun','hamstring','disorientation','controlReady','burn','fury'].includes(e.id) || e.duration === 'turns' ? 'Собственных ходов осталось: ' : 'Раундов осталось: ') + left;
-        if (e.duration === 'permanent') out += '\nПостоянный эффект.';
+        const hasCount=/(?:остал(?:ось|ся|ись)|[0-9]+\s*(?:из\s*\d+|заряд|стак)|(?:раундов|ходов|зарядов)\s*[:·]?\s*[0-9])/i.test(summary);
+        if (left&&!hasCount) out += '\n' + (e.duration === 'days' ? 'Игровых дней осталось: ' : ['fortune','shield'].includes(e.id) ? 'Зарядов осталось: ' : ['presence','spookPresence'].includes(e.id) ? 'Стаков осталось: ' : ['frostbite','stun','hamstring','disorientation','controlReady','burn','fury'].includes(e.id) || e.duration === 'turns' ? 'Собственных ходов осталось: ' : 'Раундов осталось: ') + left;
+        if (e.duration === 'permanent'&&!/постоянн|бессрочн/.test(summary)) out += '\nПостоянный эффект.';
         if (e.suppressed) out += '\nСейчас подавлен.';
         return out;
     }
     function icon(e, kind, url, round, classes = '') {
+        if(e.passive&&e.unlocked===false)classes+=' passive-preview';
         const label = text(e, round), mod = e.id === 'drunk' && e.stage ? -e.stage : Number((e.modifiers || {}).atk) || 0;
         const counter = remaining(e,round);
         return '<span class="effect-icon ' + escape(kind + ' ' + classes) + '" tabindex="0" role="button" data-effect-tip="' + escape(label) + '" aria-label="' + escape(label) + '">'
@@ -155,8 +174,11 @@
         doc.addEventListener('scroll',e => { cancelPress(); if (!tip.contains(e.target)) hide(); },true); root.addEventListener('resize',()=>{cancelPress();hide();});
 
     }
-    root.EffectUI = {text,icon,spellText,install,configureSkills,refreshSkills,hide:() => dismiss()};
+    root.EffectUI = {text,icon,remaining,spellText,cardBuffs,install,configureSkills,refreshSkills,hide:() => dismiss()};
     if (root.document?.head) {
+        const badgeStyle=root.document.createElement('style');
+        badgeStyle.textContent='.effect-icon.passive.passive-preview{filter:saturate(.55);border-style:dashed;box-shadow:none}';
+        root.document.head.append(badgeStyle);
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded',() => install(root.document),{once:true});
         else install(root.document);
     }

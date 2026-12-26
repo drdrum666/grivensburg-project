@@ -1008,10 +1008,11 @@ function assemble(ev,units) {
   const hit = id === 'second' ? marks[1] : marks[0];
   const support = p.healing || isPrayer(id) || isVoice(id) || isPotion(id) ||
     list(id,'guard brace riff taunt anthem fortune second mark retreat silence approach');
-  const preview = id === 'leap' && (p.fx === 'wolfLeap' || ev.type === 'wolf');
+  const preview = id === 'leap' && ev.type === 'wolf' && ev.stage === 'leap';
   const proc = ev.proc || (ev.passive?.receipt?.applied ? ev.passive.receipt.key : '');
-  const bound = b.record?.wolfGrip?.enemyId === actor.slice(6) ||
-    (a.record?.wolfHunt?.phase === 'pinned' && 'player:'+a.record.wolfHunt.targetId === b.id);
+  const hunt=a.record?.wolfHunt;
+  const bound = hunt?.phase === 'pinned' && 'player:'+hunt.targetId === b.id &&
+    (!b.record?.wolfGrip || b.record.wolfGrip.enemyId===actor.slice(6) && b.record.wolfGrip.gripId===hunt.gripId);
   const shadow = behind(id), spin = id === 'spin';
   const direction = a.id === b.id ? a.dir : Math.sign(b.x-a.x) || a.dir;
   const dir = shadow ? -direction : direction;
@@ -1185,7 +1186,7 @@ function wolf(s,u,v,f) {
   const d=f-hit, tear=id==='maul', miss=!bound && !preview;
   u.missed=miss;
   u.z=Math.max(a.y,b.y)+5;
-  if (!tear && v && (d<2 || !bound)) {
+  if (!tear && v && (d<2 || !bound) && !(bound && id==='response')) {
     v.pinned=false;
     if(v.action==='floor') pose(v,'idle',0);
   }

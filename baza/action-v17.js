@@ -1,4 +1,4 @@
 ---
-# GitHub Pages concatenates both source files verbatim. Use the built URL for local copies.
+# GitHub Pages combines the HF46.3 source blocks into the original action-v17.js.
 ---
-{% include hf43-v17-1.txt %}{% include hf43-v17-2.txt %}
+{% include hf46-3-v17-1.txt %}{% include hf46-3-v17-2.txt %}

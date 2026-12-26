@@ -3484,7 +3484,7 @@ function buildScene(){
    const record=active.actorRecord,cls=record.cls||data.cls;
    const role=active.actorRole||data.role;
    const isRogue=active.actorType==='player'&&global.CombatRules.isRogue({...record,...(record.slots||{})});
-   data={...data,record,cls,role,...(active.actorType==='player'?{art:global.heroArt({cls,gender:record.gender||data.record?.gender,race:record.race||data.record?.race,isRogue,variant:record.portrait||data.record?.portrait||1,where:(Number(record.drunk)||0)>=3?'drunk':'streamer'})}:{})};
+   data={...data,record,cls,role,...(active.actorType==='player'?{art:global.GBSpook45?.is(record)?global.GBSpook45.src(record):global.heroArt({cls,gender:record.gender||data.record?.gender,race:record.race||data.record?.race,isRogue,variant:record.portrait||data.record?.portrait||1,where:(Number(record.drunk)||0)>=3?'drunk':'streamer'})}:{})};
   }
   const original=data.el;if(!original||!original.isConnected)continue;const r=original.getBoundingClientRect();if(!r.width||!r.height)continue;
   const el=original.cloneNode(true);el.style.boxSizing='border-box';el.removeAttribute('id');el.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));el.classList.add('gvfx-card');if(options.tactical?.()){el.style.transform='none';el.style.transition='none';}

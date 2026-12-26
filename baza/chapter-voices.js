@@ -13,6 +13,11 @@
     }
     function url(file, base) {
         if (!filename.test(file || '')) return '';
+        // Local HF46.1 takes are available even when older assets use GitHub.
+        if (["spirit/ru/g1_p02_s19_t04_ru.mp3","spirit/ru/g1_p03_s31_t03_ru.mp3","spirit/ru/g1_p03_s31_t04_ru.mp3","spirit/ru/g1_p04_s39_t02_ru.mp3","spirit/ru/g1_p04_s39_t03_ru.mp3","bandit/ru/g1_p04_s39_b01_ru.mp3","soldier/ru/g1_p02_s19_g01_ru.mp3","soldier/ru/g1_p02_s19_g03_ru.mp3","spirit/ru/g1_p02_s19_t01_ru.mp3","spirit/ru/g1_p02_s19_t02_ru.mp3","spirit/ru/g1_p04_s39_t01_ru.mp3"].includes(file) &&
+            (!base || [repository, published].includes(String(base))) &&
+            /^(file|https?):/.test(document.baseURI))
+            return new URL(root + file, document.baseURI).href;
         return w.ASSET_MODE === 'offline' ? new URL(root + file, w.GrivensburgSceneAssets.base).href : online(file,base);
     }
     function sources(src, rec) {

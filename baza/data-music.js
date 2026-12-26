@@ -20,7 +20,7 @@
     'use strict';
     const step=(v,min,max)=>typeof v==='number' && Number.isFinite(v) ? Math.max(min,Math.min(max,Math.round(v))) : -3;
     function options(st){
-      return {enabled:st?.enabled===true, cap:-step(-(st?.cap??3),-6,-1), threshold:step(st?.threshold,-8,2),release:st?.release==='fast'?'fast':'slow'};
+      return {enabled:st?.enabled!==false,mono:st?.mono!==false, cap:-step(-(st?.cap??3),-6,-1), threshold:step(st?.threshold,-8,2),release:st?.release==='fast'?'fast':'slow'};
     }
     function createAdaptiveMusic(ctx, input, voice, output, silence){
  const centers=[100,220,480,1050,2300,5100,11000];
@@ -28,6 +28,12 @@
  const attack=.022, fast=.10, slow=.47;
  let enabled=false,cap=3,threshold=-3,release=slow,timer;
  let cuts=centers.map(()=>0);
+ let voiceDb=-130,lastSample=-Infinity;
+ const deltas=centers.map(()=>null);
+ function reading(){
+   const fresh=enabled&&ctx.currentTime-lastSample<.28;
+   return {voiceDb:fresh?voiceDb:-130,delta:fresh?deltas.slice():[],threshold,enabled};
+ }
  const eq=centers.map(hz=>{const n=ctx.createBiquadFilter();n.type='peaking';n.frequency.value=Math.min(hz,ctx.sampleRate*.45);n.Q.value=1.22;n.gain.value=0;return n});
  let previous=input;for(const n of eq){previous.connect(n);previous=n}previous.connect(output);
  function stereoAnalysers(src,size){
@@ -64,7 +70,11 @@
  function tick(){
    if(!enabled)return;
    const total=level(vFull);
-   const aim=total< -57?centers.map(()=>0):targetGains(vd.map(level),md.map(level),total,threshold,cap);
+   voiceDb=total;lastSample=ctx.currentTime;
+   const voiced=total>=-57;
+   const v=voiced?vd.map(level):null,m=voiced?md.map(level):null;
+   for(let i=0;i<centers.length;i++)deltas[i]=voiced&&v[i]>Math.max(-64,total-35)?m[i]-v[i]:null;
+   const aim=voiced?targetGains(v,m,total,threshold,cap):centers.map(()=>0);
    aim.forEach((v,i)=>set(i,v));
  }
  function response(hzs,dbs,amp,phase){
@@ -81,7 +91,7 @@
  let active=false;
  function start(){active=true;if(enabled&&timer==null)timer=setInterval(tick,24)}
  function stop(){active=false;clearInterval(timer);timer=null;cuts.forEach((_,i)=>set(i,0,.025))}
- return {eq, targetGains, readSpectrum,response,maxFrequency:Math.min(18000,ctx.sampleRate*.45),start,stop,
+ return {eq, reading,targetGains, readSpectrum,response,maxFrequency:Math.min(18000,ctx.sampleRate*.45),start,stop,
   configure(values){
    const was=enabled,newRelease=values.release==='fast'?fast:slow,oldRelease=release;
    enabled=!!values.enabled;threshold=clip(+values.threshold,-8,2);cap=clip(+values.cap,1,6);release=newRelease;
@@ -117,6 +127,9 @@
       return {
         configure(value){
           settings=options(value);
+          // The dedicated GainNode downmixes L/R with speaker rules. The music bus stays stereo.
+          if(voice.channelCount!==(settings.mono?1:2))voice.channelCount=settings.mono?1:2;
+          if(voice.channelCountMode!=='explicit')voice.channelCountMode='explicit';
           if(processor)processor.configure(settings);
           else if(settings.enabled)init();
         },
@@ -130,7 +143,7 @@
           }
           fx.response(hz,cut,amps,phases);
           fx.readSpectrum(hz,power);
-          return {max:fx.maxFrequency,cut,power};
+          return {max:fx.maxFrequency,cut,power,...fx.reading()};
         }
       };
     }
@@ -531,7 +544,16 @@
         var R = {kind:null,list:[],idx:-1,playing:false,commandId:'',sceneKey:'',
             volume:opts.volume == null ? 0.6 : opts.volume,position:0,startedAt:now(),overlay:null};
         var commandNo=0,timer=null,clockVersion=0,lastOverlayTrack='';
-        var adaptive=window.GBAdaptive.options(),speechEnabled=true,speechDepth=7,durations=new Map(),measurements=new Map();
+        const mixKey='gb45_music_user_toggles';
+        function userMix(){
+            const prefs={};
+            try{
+                const raw=JSON.parse(localStorage.getItem(mixKey)||'{}');
+                for(const id of ['mono','enabled'])if(typeof raw?.[id]==='boolean')prefs[id]=raw[id];
+            }catch{}
+            return prefs;
+        }
+        var adaptive=window.GBAdaptive.options(userMix()),speechEnabled=true,speechDepth=7,durations=new Map(),measurements=new Map();
         function durationOf(track,cb){
             if(durations.has(track)){cb(durations.get(track));return;}
             if(measurements.has(track)){measurements.get(track).push(cb);return;}
@@ -621,8 +643,16 @@
         };
         R.setSpeech=function(enabled){speechEnabled=!!enabled;publish(false);};
         R.setSpeechDepth=function(value){if(Number.isFinite(Number(value))){speechDepth=Math.min(15,Math.max(3,Number(value)));publish(false);}};
-        R.setAdaptive=function(value){adaptive=window.GBAdaptive.options({...adaptive,...value});publish(false);};
-        R.restoreSpeech=function(st){adaptive=window.GBAdaptive.options(st?.adaptive);speechEnabled=st?.speechEnabled!==false;speechDepth=Math.min(15,Math.max(3,Number(st?.speechDepth)||7));};
+        R.setAdaptive=function(value){
+            adaptive=window.GBAdaptive.options({...adaptive,...value});
+            try{
+                const sticky=userMix();let touched=false;
+                for(const id of ['mono','enabled'])if(typeof value?.[id]==='boolean'){sticky[id]=value[id];touched=true;}
+                if(touched)localStorage.setItem(mixKey,JSON.stringify(sticky));
+            }catch{}
+            publish(false);
+        };
+        R.restoreSpeech=function(st){adaptive=window.GBAdaptive.options({...userMix(),...st?.adaptive});speechEnabled=st?.speechEnabled!==false;speechDepth=Math.min(15,Math.max(3,Number(st?.speechDepth)||7));};
         R.next=function(){var c=R.overlay||R;if(!c.list.length)return;command();c.idx=(c.idx+1)%c.list.length;resetTrack();R.playing=true;publish();};
         R.prev=function(){var c=R.overlay||R;if(!c.list.length)return;command();c.idx=(c.idx-1+c.list.length)%c.list.length;resetTrack();R.playing=true;publish();};
         R.shuffle=function(){var c=R.overlay||R;if(c.list.length<2)return;command();c.idx=(c.idx+1+Math.floor((opts.rng||Math.random)()*(c.list.length-1)))%c.list.length;resetTrack();R.playing=true;publish();};

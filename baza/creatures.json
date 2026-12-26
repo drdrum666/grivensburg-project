@@ -47,7 +47,7 @@
       "name": "Дикий Волк",
       "hp": 16,
       "atk": 4,
-      "init": 3,
+      "init": 1,
       "potionHeal": 0,
       "profile": "animal",
       "params": {
@@ -56,8 +56,7 @@
       },
       "skills": [
         "attack",
-        "potion",
-        "deep_wound"
+        "potion"
       ],
       "tactic": "rules",
       "description": ""
@@ -67,7 +66,7 @@
       "name": "Лютоволк",
       "hp": 42,
       "atk": 5,
-      "init": 4,
+      "init": 3,
       "potionHeal": 0,
       "profile": "animal_boss",
       "params": {
@@ -107,7 +106,7 @@
       "name": "Лучник Бандитов",
       "hp": 17,
       "atk": 4,
-      "init": 2,
+      "init": 1,
       "potionHeal": 0,
       "profile": "archer",
       "params": {
