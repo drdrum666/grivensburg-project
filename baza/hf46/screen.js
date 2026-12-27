@@ -78,6 +78,7 @@ function makeRollCaption(S){
  return canvas
 }
   const frameCode=function(){
+    const glade46=window.WolfGladeView;
     const seats46={"bard_female_drow_base_1":"bardF1","bard_male_drow_base_1":"bardM1","bard_male_drow_base_2":"bardM2","warrior_female_drow_base_1":"warriorF1","warrior_female_drow_base_2":"warriorF2","warrior_male_drow_base_1":"warriorM1","rogue_female_drow_base_1":"rogueF1","rogue_male_drow_base_1":"rogueM1","archer_female_drow_base_1":"archerF1","archer_male_drow_base_1":"archerM1","priest_female_drow_base_1":"priestF1","priest_female_drow_base_4":"priestF2","priest_male_drow_base_2":"priestM1","mage_female_drow_base_1":"mageF1","mage_female_drow_base_2":"mageF2","mage_male_drow_base_3":"mageM1","warrior_male_drow_base_2":"warriorM1"};
 function chooseModel46(a){
  const v=String(a.variant||a.model||a.seatKey||'').replace(/_(?:gaze|combat|back)(?:\.webp)?$/,'');
@@ -87,7 +88,7 @@ function chooseModel46(a){
 const W=11,N=77,X=p=>p%W,Y=p=>Math.floor(p/W);
 const xy=(x,y)=>x+y*W,valid=p=>Number.isInteger(p)&&p>=0&&p<N;
 const dist=(p,q)=>Math.abs(X(p)-X(q))+Math.abs(Y(p)-Y(q));
-const alive=s=>Object.values(s.u).filter(a=>a.hp>0),at=(s,p)=>alive(s).filter(a=>a.p===p);
+const alive=s=>Object.values(s.u).filter(a=>a.hp>0),at=(s,p)=>alive(s).filter(a=>a.p===p||s.glade&&a.wide&&p===a.p+1&&X(p)>0);
 root.Arena={W,N,X,Y,xy,valid,dist,alive,at}
 })(window);
 
@@ -243,6 +244,7 @@ const medals46=(()=>{
 ;
 // Enemy Motion v1. Sync the clip's marked impact to HF45's local pose clock.
 // The floor remains the sole owner of path, orientation, collision and damage.
+const wolfFrames46=new WeakMap();
 const enemyMotion46=(()=>{
  const motion=(t,k)=>window.GB46Atlas?.atlas[t]?.motions[k];
  const N=(t,k)=>motion(t,k)?.frames.length||0;
@@ -398,6 +400,7 @@ const enemyMotion46=(()=>{
   }
   if(u?.fled)return true;
   const drawn=paint(o,o.x,o.y,o.flip,z*o.opacity,clip);
+  if(drawn&&floor44.atlasState?.glade)wolfFrames46.set(o,clip);
   const victim=S&&t>=hitFor(S,o.id)?part?.after?.u[id]||u:u;
   if(drawn&&victim&&victim.hp>0&&victim.hp<victim.max&&clip.action!=='death'){
    c.save();c.globalAlpha*=clamp(z*o.opacity);
@@ -1422,6 +1425,8 @@ function sounds(S){
 function beastGrip(s,a,g,m){
  a.pin=g.id;a.target=g.id;a.link=g.id;g.link=a.id;g.nextTo='';
  g.pinnedBy=a.id;g.status.grip=1;
+ const landing=m.input?.placed44?.landing;
+ if(landing){a.x=landing.x;a.y=landing.y;a.dir=g.x<a.x?-1:1;return}
  const arriving=m.before[a.id].x<g.x?-1:1;
  const side=arriving<0&&g.x-.21*g.h>104?-1:g.x+.21*g.h<W-104?1:-1;
  a.x=g.x+side*g.h*.21;a.y=g.y;a.dir=-side;
@@ -4775,6 +4780,8 @@ function standOver(o,b,q,press,load,clock,shake){
  const [reach,rise]=jawOffset(o.key,h);
  const biteX=q.x+dir*q.h*.251;
  o.x=biteX-dir*reach+dir*h*(-.103+.096*press-.044*load+.011*shake);
+ // При захвате вторая лапа остаётся с нужной стороны от прижатой цели.
+ if(glade46?.projection(window.floor44?.atlasState))o.x=q.x-dir*68+dir*h*(.096*press-.044*load+.011*shake);
  o.y=q.y;
  o.lift=h*(.01+.007*Math.sin(clock*.24)+load*.05);
  if(biting)o.lift+=clamp(.099*q.h-rise,0,.099*h)*press;
@@ -5544,7 +5551,9 @@ function eyes(S,f){
     }else{
     const pack=hero?ribbonPortrait(key):null;
     const src=pack?pack.im:im;
-    const eyex=pack?pack[0]:m[5]*im.width,eyey=pack?pack[1]:m[6]*im.height;
+    // Rogue idle is the crouching first attack cel. Its grip is not its eye.
+    const eye=key==='rogueM1_0'?[.830,.117]:key==='rogueF1_0'?[.816,.122]:null;
+    const eyex=pack?pack[0]:(eye?.[0]??m[5])*im.width,eyey=pack?pack[1]:(eye?.[1]??m[6])*im.height;
     const mag=pack?4.17:hero?9.42:o.type==='chief'?7.15:7.48;
     const scale=mag*(.985+.036*d);
     c.save();c.translate(x,y);c.transform(1,.053,0,1,0,0);
@@ -6544,6 +6553,8 @@ function bolt(g,x,y,s){
 }
 function label(g,a,on,w,h){
  const y=-h+(on?48:43),cx=-y*lean+(on?7:0),numberSize=on?78:72;
+ if(!a.roll)script(g,a.name,cx,y,on?82:70,w-(on?64:32),on);
+ else {
  const str=String(a.roll),gap=on?34:29,bs=on?1.02:.94,icon=32*bs;
  const width=w-(on?60:23);
  g.font='700 '+numberSize+'px Book, Georgia, serif';
@@ -6564,6 +6575,7 @@ function label(g,a,on,w,h){
  const bx=left+nameWidth+gap+icon*.5;
  bolt(g,bx,y+1,bs);
  script(g,str,bx+icon/2+12+rollWidth*.5,y,numberSize,rollWidth,true);
+ }
  const footer=[a.level?'Ур. '+a.level:'',a.bonus?'+1':''].filter(Boolean).join('  ');
  if(footer)script(g,footer,-lean*(h-44),h-40,61,w-42,true);
 }
@@ -6951,7 +6963,7 @@ function update(rows,round,roster){
    renderSlot(el,row,on,w,h);el.address=address;
    el.dataset.race=row.race;el.dataset.role=row.role;el.dataset.actor=row.actor;el.dataset.turn=row.turn;
    el.dataset.active=String(on);el.dataset.face=row.face;
-   el.setAttribute('aria-label',row.name+(row.level?' · ур. '+row.level:'')+' · инициатива '+row.roll+(row.bonus?' · дополнительное действие':''));
+   el.setAttribute('aria-label',row.name+(row.level?' · ур. '+row.level:'')+(row.roll?' · инициатива '+row.roll:'')+(row.bonus?' · дополнительное действие':''));
    el.setAttribute('aria-current',String(on))
   }
   el.setAttribute('aria-posinset',i+1);el.setAttribute('aria-setsize',rows.length);
@@ -7228,7 +7240,7 @@ function effectInfo(key,n,a){
 const fieldTips=(()=>{
  const root=$('stage'),box=document.createElement('div'),face=document.createElement('canvas'),label=document.createElement('div'),actor=document.createElement('div');
  box.id='effectDetail';box.setAttribute('role','tooltip');box.hidden=true;
- box.style.cssText='position:absolute;z-index:20;box-sizing:border-box;pointer-events:none;background:linear-gradient(110deg,#21151afd,#100b10fc);border:1px solid #a27c4f;border-radius:3px;color:#fff2cf;max-width:96%;padding:9px 14px 10px 52px;box-shadow:0 5px 18px #0009;line-height:1.22;text-align:left';
+ box.style.cssText='position:absolute;z-index:20;box-sizing:border-box;pointer-events:none;background:linear-gradient(110deg,#21151afd,#100b10fc);border:1px solid #a27c4f;border-radius:3px;color:#fff2cf;width:max-content;max-width:min(390px,96%);overflow-wrap:anywhere;padding:9px 14px 10px 52px;box-shadow:0 5px 18px #0009;line-height:1.22;text-align:left';
  face.width=face.height=54;face.style.cssText='position:absolute;left:11px;top:50%;transform:translateY(-50%);border-radius:50%;width:31px;height:31px';
  label.style.cssText='font:700 17px Book,Georgia,serif';
  actor.style.cssText='font:13px Text,Arial,sans-serif;color:#edd6b5;margin-top:3px';
@@ -7238,7 +7250,7 @@ const fieldTips=(()=>{
    current=null;locked=false;box.hidden=true;if(stage.style.cursor==='help')stage.style.cursor='default'
  }
  function hit(e){
-   if(!visibleHud||playing)return null;
+   if(!visibleHud)return null;
    const b=stage.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;
    let found=null,best=Infinity;
    for(const pin of fieldPins){
@@ -7260,7 +7272,7 @@ const fieldTips=(()=>{
    current=pin;box.hidden=false;
    const x=pin.x/W*root.clientWidth,y=pin.y/H*root.clientHeight,offset=pin.r/H*root.clientHeight+9;
    box.style.left=clamp(x-box.offsetWidth*.5,4,root.clientWidth-box.offsetWidth-4)+'px';
-   box.style.top=(y>box.offsetHeight+offset+6?y-box.offsetHeight-offset:y+offset)+'px'
+   box.style.top=clamp(y>box.offsetHeight+offset+6?y-box.offsetHeight-offset:y+offset,4,root.clientHeight-box.offsetHeight-4)+'px'
  }
  stage.addEventListener('pointermove',e=>{
    if(e.pointerType==='touch')return;
@@ -7268,7 +7280,7 @@ const fieldTips=(()=>{
    if(pin){
      e.stopImmediatePropagation();stage.style.cursor='help';
      if(hover){hover='';dirty=true}
-     if(!locked)display(pin)
+     if(!locked||current?.rule!==pin.rule){locked=false;display(pin)}
    }else if(current&&!locked){close();stage.style.cursor='default'}
  },true);
  stage.addEventListener('pointerleave',()=>{if(!locked&&current){close();stage.style.cursor='default'}});
@@ -7276,13 +7288,12 @@ const fieldTips=(()=>{
    const pin=hit(e);if(!pin)return;
    e.stopImmediatePropagation();e.preventDefault();
    if(locked&&current?.rule===pin.rule){close();return}
-   display(pin);locked=true
+   display(pin);locked=e.pointerType!=='mouse'
  },true);
  document.addEventListener('pointerdown',e=>{if(current&&(e.target!==stage||!hit(e)))close()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  addEventListener('resize',close);addEventListener('blur',close);
  return {get active(){return !!current},sync(S){
-    if(S&&playing){close();return}
     const pin=fieldPins.find(item=>item.rule===current?.rule);
     if(!pin)close();else display(pin)
  }}
@@ -7320,6 +7331,17 @@ function fieldMedal(a,key,n,x,y,r,opacity,clock,meta){
    }
  }
  c.restore();
+ if(meta?.id==='presence'&&n>0){
+   c.save();c.globalAlpha=opacity;c.font='900 '+Math.round(r*1.45)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#190912';c.fillStyle='#fff7d3';c.strokeText(String(n),x,y+1);c.fillText(String(n),x,y+1);c.restore()
+ }
+ else if(n>0){
+   // Preserve the original artwork and leave room for adjacent effect rows.
+   const bx=x+Math.round(.58*r),by=y+Math.round(.56*r),br=Math.round(.64*r);
+   c.save();c.fillStyle='#100b11';c.strokeStyle=edge;c.lineWidth=1;
+   c.beginPath();c.arc(bx,by,br,0,PI*2);c.fill();c.stroke();
+   c.font='900 '+Math.round(1.18*r)+'px Arial';c.textAlign='center';c.textBaseline='middle';
+   c.fillStyle='#fff7d3';c.fillText(String(n),bx,by+1,br*1.67);c.restore()
+ }
  if(opacity>.4)fieldPins.push({x,y,r,key,n,a,harm,meta,rule:[a.id,key,n,meta?.owner,meta?.tip].join('|')})
 }
 const gaugeNumerals=[
@@ -7496,7 +7518,7 @@ function drawHud(S,f,t,units,cam,clock,rollMask){
 }
 function hoverInfo(o,cam){
  const base=board[o.id],a=turnOrder(board).find(q=>q.id===o.id)||base,ext=extraValue(a);
- const rows=[names[o.id]+(a.level?' · ур. '+a.level:'')+'   ·   Инициатива '+(a.init??0),'HP '+a.hp+'/'+a.maxHP+(a.bad?'':'     MP '+a.mp+'/'+a.maxMP)+'     '+a.mainName+' '+mainValue(a)];
+ const rows=[names[o.id]+(a.level?' · ур. '+a.level:'')+(a.init?'   ·   Инициатива '+a.init:''),'HP '+a.hp+'/'+a.maxHP+(a.bad?'':'     MP '+a.mp+'/'+a.maxMP)+'     '+a.mainName+' '+mainValue(a)];
  if(ext)rows.push(ext);
  const tag=Object.assign({aggro:'Агр',guard:'Оборона',intercept:'Перехват',surrounded:'Окружение',stealth:'Скрытность'},effectNames);
  const items=statuses(a,board);
@@ -7511,6 +7533,12 @@ let clickable=[],frozenTime=0;
 function paint(S,f,ms,clean=false){
  if(S?.follow&&f>=S.followAt)return paint(S.follow,f-S.followAt,ms,clean);
  const cam=view(S,f),clock=ms*.024;
+ const land=window.floor44?.atlasState,glade=glade46?.projection(land);
+ if(glade){
+  cam.z=Math.max(1,cam.z);
+  cam.x=clamp(cam.x,W*(1-cam.z),0);cam.y=clamp(cam.y,H*(1-cam.z),0);
+  floor44.paintedCamera=cam
+ }
  // Only the camera can run before the first or beyond the last pose.
  if(S)f=clamp(f,0,S.total-1);
  const t=S?animeTime(S,f-S.cast):0;
@@ -7521,12 +7549,15 @@ function paint(S,f,ms,clean=false){
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.globalAlpha=1;c.globalCompositeOperation='source-over';
  c.save();c.translate(cam.x,cam.y);c.scale(cam.z,cam.z);
  const terrain=terrainKey(map);
+ if(glade)glade46.draw(c,land,low);
+ else{
  terrainFrame(art[terrain],cam);
  c.save();c.scale(1/cam.z,1/cam.z);c.translate(-cam.x,-cam.y);
  const v=c.createRadialGradient(800,417,339,800,469,997);
  v.addColorStop(0,'#190d1600');v.addColorStop(1,'#0e0617aa');c.fillStyle=v;c.fillRect(0,0,W,H);c.restore();
+ }
  let ordered=Object.values(units).sort((a,b)=>a.y-b.y);
- const alpha=k=>inFocus(S,cam,k)*(window.floor44?.alpha(k,S)??1);
+ const alpha=k=>inFocus(S,cam,k)*(window.floor44?.alpha(k,S)??1)*(glade&&units[k]?.type==='direwolf'?glade46.reveal:1);
  const picked=false;
  drawRemains(S,t,units,ordered);
  window.floor44?.under(S,units);
@@ -7545,7 +7576,11 @@ function paint(S,f,ms,clean=false){
  clickable=[];
  if(window.floor44)ordered=window.floor44.layer(ordered,S);
  const draw=o=>{
-   if(o.prop44){window.floor44.rock(o);return}
+   if(o.prop44){
+    if(glade)glade46.obstacle(c,o,Object.values(units),wolfFrames46,window.GB46Atlas);
+    else window.floor44.rock(o);
+    return
+   }
    if(o.opacity<.01||o.dead||o.collapsed)return;
    const z=alpha(o.id);
    if(!S&&!o.bad&&!o.smoke&&!o.onFloor&&!o.falling&&o.link&&!casterGear[o.id]&&!window.floor44?.walker)o.edge42=true;
@@ -7562,7 +7597,8 @@ function paint(S,f,ms,clean=false){
    for(const o of ordered)if(featured(o))draw(o)
  }else ordered.forEach(draw);
  if(S){chargeFlash(S,t,units);effects(S,units,t);finishFX(S,units,t);danceFX(S,units,t)}
- if(!low)moteLayer(clock,.40,cam.x*.08);
+ if(glade)glade46.front(c,land,cam);
+ else if(!low)moteLayer(clock,.40,cam.x*.08);
  c.restore();
  if(!visibleHud)fieldQueue.hide();
  let hpPlates;
@@ -7614,7 +7650,7 @@ function terrainKey(state){
  return packKind==='wolves'?'forest':packKind==='rats'?'sewer':'hall'
 }
 function baseKeys(state=board){
- let set=new Set([terrainKey(state)]);if(state.chief?.type==='chief')set.add('faceted_club');gearAssets(set);hudAssets(set,state);
+ let set=new Set(glade46?.projection(window.floor44?.atlasState)?[]:[terrainKey(state)]);if(state.chief?.type==='chief')set.add('faceted_club');gearAssets(set);hudAssets(set,state);
  for(let a of Object.values(state)){
   if(a.status.ice)set.add('ice_crust');
   if(a.pinnedBy||a.dead&&!a.bad)set.add(floorKey(a.id));
@@ -9253,14 +9289,14 @@ function buildEvent(part,getBoard,snap,camera,id){
    attack:strike,staff:'pbolt',intercept:src.t==='rogue'?'shadow':src.bad?strike:'strike',
    jump:leap?'wolfLeap':'wolfMaul',roar:'shout',howl:'howl',
    shadow:'shadow',block:'guard',charge:'cry',aggro:'cry',power:'strike',spin:'sweep',
-   ice:'ice',spark:'fire',fire:'fireball',potionmp:'mana',empower50:'manaCloud',empower:'manaCloud',prayer:'prayerStrength',
+   ice:'ice',spark:'fire',fire:'fireball',potionmp:'mana',meditate:'manaCloud',faithMana:'manaCloud',wisdom:'prayerWisdom',revive:'revive',march:'bardTaunt',inspiring:'bardInspire',fortune:'bardFortune',empower50:'manaCloud',empower:'manaCloud',prayer:'prayerStrength',
    heal:'heal',potion:'potion',double:'double',mark:'mark',song:'bardRiff'
  })[k];
  if(!effect)return null;
- const ability=({power:'power_strike',mark:'hunter_mark',prayer:'god_strength',charge:'mass_aggro',
+ const ability=({power:'power_strike',mark:'hunter_mark',prayer:'god_strength',wisdom:'god_wisdom',revive:'resurrection',charge:'mass_aggro',
    aggro:'mass_aggro',intercept:'intercept',ice:'ice_arrow',spark:'fire_arrow'})[k]||'attack';
  const items=fx.events.filter(e=>e.actor===fx.actor&&
-   (e.type==='status'?['prayer','mark','block','empower','empower50','potionmp'].includes(k)&&!e.passive&&e.amount===0:
+   (e.type==='status'?['prayer','wisdom','meditate','faithMana','mark','block','empower','empower50','potionmp'].includes(k)&&!e.passive&&e.amount===0:
     !['wait','move','trap'].includes(e.type)));
  if(!items.length)return null;
  // HF44 keys the camera and first impact off the first enemy. Keep the other
@@ -9274,7 +9310,7 @@ function buildEvent(part,getBoard,snap,camera,id){
    'Тактическое превосходство':'tactical_superiority','Рваная рана':'riven_wound',
    'Истинная вера':'true_faith','Второе дыхание':'second'
  })[proc?.passive]||false;
- const healing=k==='heal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
+ const healing=k==='revive'||k==='heal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
  for(const e of items){
    const v=getBoard(e.target),u=before.u[e.target];if(!v||!u)return null;
    const hpBefore=prev.get(e.target)??u.hp,change=e.amount||0;
@@ -9288,7 +9324,7 @@ function buildEvent(part,getBoard,snap,camera,id){
  }
  const first=items[0],same=first.target===fx.actor,crit=items.some(e=>e.crit);
  const count=k==='spin'?'Целей ×'+targets.length:['charge','aggro'].includes(k)?'Целей ×'+(fx.victims?.length||0):'';
- const verdict=k==='spin'?'Вихрь':guard&&first.hit?(first.glance?'Удар из тумана':'Перехват'):k==='double'&&targets.length>1?
+ const verdict=k==='revive'?'Воскрешение':k==='spin'?'Вихрь':guard&&first.hit?(first.glance?'Удар из тумана':'Перехват'):k==='double'&&targets.length>1?
    'Попаданий '+targets.filter(t=>t.damage>0).length+' / '+targets.length:rows[0].label;
  return {
    movementId:id,ability,placed44:{lanes:true,guard,camera:camera&&!first.glance,glance:!!first.glance},gbPinned:k==='jump'&&!!after.u[fx.actor]?.pinnedTo,
@@ -9302,7 +9338,8 @@ function buildEvent(part,getBoard,snap,camera,id){
 // V17 canvas, effects, focus/return lens, cels, equipment and animated queue.
 window.floor44=(()=>{
  let state=null,epoch=0,model=null,snapshot,bridge=null,walk=null,tempo=1,visualTime=0,serial44=0,err=null;
- const cam=()=>({x:65,y:94,z:.919});
+ let paintedCamera=null;
+ const cam=()=>glade46?.projection(state)?{x:0,y:0,z:1}:{x:65,y:94,z:.919};
  const idFor=u=>(u.bad?'enemy:':'player:')+u.id;
  const local=id=>state?.u[id]&&gbSlots.get(idFor(state.u[id]));
  const find=id=>board[local(id)];
@@ -9310,14 +9347,8 @@ window.floor44=(()=>{
  function makeSnap(st){
   const units={};
   for(const a of Object.values(st.u)){
-   let k=idFor(a),t=a.t,fear=Object.values(st.u).some(o=>o.howled&&o.hp>0),slots=(a.slots||a.record?.slots)||({warrior:{mainhand:'rusty_sword',offhand:'wooden_shield'},priest:{mainhand:'staff'},mage:{mainhand:'staff'},archer:{mainhand:'short_bow'},rogue:{mainhand:'hunting_knife',offhand:'hunting_knife'}})[t]||{};
-   const effects=[];
-   function give(key,value,tip,bad=true){if(value)effects.push({id:key,counter:typeof value==='number'?value:0,tip,name:tip,kind:bad?'debuff':'buff'})}
-   give('intercepted',a.used,'Попытка перехвата',false);give('trap',a.lock,a.hamstring?'Подрезать сухожилие':'Капкан');give('king',a.king||a.royal,'Власть короля',false);give('hunterMark',a.hunted,'Метка охотника');give('frostbite',a.frozen,'Приморозка');give('burn',a.burn,'Горение');give('shield',a.guard,'Глухая оборона',false);
-   give('disorientation',a.stun,'Адский флекс');give('presence',a.mark,'Присутствие');give('stealth',a.hidden,'Скрытность',false);
-   give('taunt',a.forced,'Агр');give('wolf_grip',a.pinned,'Захват');give('riven_wound_bleed',a.bleed,'Рваная рана');
-   give('song',a.song,'Качевый риф',false);give('god_protection',a.armor,'Божья защита',false);
-   give('fury',a.fury,'Ярость',false);give('fear',!a.bad&&fear,'Вой');
+   let k=idFor(a),t=a.t,slots=(a.slots||a.record?.slots)||({warrior:{mainhand:'rusty_sword',offhand:'wooden_shield'},priest:{mainhand:'staff'},mage:{mainhand:'staff'},archer:{mainhand:'short_bow'},rogue:{mainhand:'hunting_knife',offhand:'hunting_knife'}})[t]||{};
+   const effects=window.effectsFor46(a,st);
    units[k]={id:k,cls:t,model:a.bad?t:chooseModel46(a),enemy:a.bad,record:{slots,resourcePools:{version:1,hp:a.tempHP||0,hpBaseMax:a.ordinaryMaxHP||a.max},resource:a.resource||0,power:a.resource||0,enraged:a.enraged,defending:a.guard},
     name:a.name,role:a.isRanged||t==='bowman'?'back':'front',hp:a.hp,maxHP:a.max,mp:a.mp,maxMP:a.maxMP,level:a.level,init:a.init,resourceMax:a.maxResource,attack:a.atk,
     phase:a.pinnedTo?'pinned':undefined,contact:a.pinnedTo?idFor(st.u[a.pinnedTo]):undefined,number:a.bad&&!a.isBoss?(Number(a.name.match(/\d+$/)?.[0])||undefined):undefined,effects};
@@ -9334,7 +9365,8 @@ window.floor44=(()=>{
   else if(Math.abs(dy)>.25)a.dir=-Math.sign(dy)
  }
  function park(st){
-  state=st;snapshot=makeSnap(st);gbSync(snapshot);
+  state=st;if(glade46?.projection(st))glade46.enter(st);
+  snapshot=makeSnap(st);gbSync(snapshot);
   for(const u of Object.values(st.u)){
    const a=find(u.id),p=bridge.pos(st,u.p,u),base=u.bad?u.t+'_idle':heroes[a.id];
    const h=bridge.scale(st,u.p,u)*(HEIGHT[base]||110)/110;
@@ -9352,7 +9384,8 @@ window.floor44=(()=>{
    const a=find(u.id),b=find(u.contact);
    if(u.pinnedTo&&find(u.pinnedTo)){
     const v=find(u.pinnedTo);a.pin=v.id;a.link=v.id;v.pinnedBy=a.id;v.link=a.id;v.status.grip=1;
-    a.x=v.x+(v.x>1280?-1:1)*v.h*.21;a.y=v.y;a.dir=v.x>1280?1:-1;
+    if(st.glade&&u.wide){a.x=bridge.pos(st,u.p,u).x;a.y=v.y;a.dir=v.x<a.x?-1:1}
+    else{a.x=v.x+(v.x>1280?-1:1)*v.h*.21;a.y=v.y;a.dir=v.x>1280?1:-1}
    }else if(b&&!b.dead&&!a.dead&&!u.pinned){a.link=b.id;b.link||=a.id;face42(a,b)}
   }
   // Some intercepts create a one-sided contact. A contact takes precedence
@@ -9362,7 +9395,7 @@ window.floor44=(()=>{
    const a=find(u.id);
    if(!u.contact&&a.link&&!u.hidden)face42(a,board[a.link]);
    if(u.t==='rogue'&&u.hidden){
-    const near=v=>v?.bad&&v.hp>0&&Math.abs(u.p%11-v.p%11)+Math.abs(Math.floor(u.p/11)-Math.floor(v.p/11))===1;
+    const near=v=>v?.bad&&v.hp>0&&(Arena.dist(u.p,v.p)===1||st.glade&&v.wide&&Arena.dist(u.p,v.p+1)===1);
     const last=st.u[source(a.lastShadow)];
     const victim=near(last)?last:Object.values(st.u).find(v=>v.mark&&near(v));
     if(victim)face42(a,find(victim.id))
@@ -9410,6 +9443,10 @@ window.floor44=(()=>{
     const end={x:p.x,y:p.y,dir:a.dir};face42(end,goal);a.dir=end.dir
    }
   }else if(dx)a.dir=Math.sign(dx);
+  if(q.before.glade&&b.height){
+   const unit=q.before.u[q.fx.actor],base=unit.bad?unit.t+'_idle':heroes[a.id];
+   a.h=b.height*(HEIGHT[base]||110)/110
+  }
   a.x=b.x;a.y=b.y;walk={id:a.id,dist:b.dist,shadow:b.shadow,t:q.t,x:b.x,y:b.y};
   const r=Object.values(q.before.u).find(u=>u.t==='rogue'&&u.hidden&&path.includes(u.p));
   if(a.bad&&r?.hidden&&path.includes(r.p)){
@@ -9437,7 +9474,7 @@ window.floor44=(()=>{
  function config(m){
   model=m;peek42=null;
   if(m&&state&&!m.cell&&!m.anim&&m.hover!=null){
-   const pick=Object.values(state.u).find(v=>v.p===m.hover&&v.hp>0&&!v.pinnedTo);
+   const pick=Arena.at(state,m.hover).find(v=>!v.pinnedTo);
    if(pick)peek42=find(pick.id)
   }
   if(!m)return;
@@ -9464,13 +9501,18 @@ window.floor44=(()=>{
     let dest=find(part.goal)?.gbID||'';
     GBViewer.eyes({stage:'attempt',movementId:id,playerMove:a.bad,interceptorId:a.gbID,enemyId:v.gbID,runnerId:v.gbID,guardId:a.gbID,targetId:dest},snapshot)
   }
-  if(event.gbPinned)snapshot.units[event.presentation.actor].phase='pinned';
+  if(event.gbPinned){
+   snapshot.units[event.presentation.actor].phase='pinned';
+   const u=part.after.u[part.fx.actor];
+   if(part.after.glade&&u.wide)event.placed44.landing=bridge.pos(part.after,u.p,u)
+  }
   return GBViewer.play(event,snapshot,notify)
  }
  let dtCarry=0;
  function step(m,delta,redraw){
   if(!gbBound||!bridge)return;
   const p=m.anim;config(m);
+  if(glade46?.projection(m.s))glade46.tick(delta);
   if(!p&&state!==m.s){walk=null;scene=null;park(m.s)}
   if(!p&&walk){walk=null;park(m.s)}
   if(p?.fx.action==='stride')travel(p);
@@ -9562,7 +9604,8 @@ window.floor44=(()=>{
   for(const b of queueBoxes)if(x>=b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h&&visibleHud&&!m.cell){
    let id=source(b.id);if(state.u[id])return {id,p:state.u[id].p}
   }
-  return bridge.pickAt((x-cam().x)/cam().z,(y-cam().y)/cam().z,m,clickable.map(b=>({...b,id:source(b.id)})),cam())
+  const view=glade46?.projection(state)&&paintedCamera||cam();
+  return bridge.pickAt((x-view.x)/view.z,(y-view.y)/view.z,m,clickable.map(b=>({...b,id:source(b.id)})),view)
  }
  function inFront42(k){
   if(!peek42||peek42.id===k||!board[k]||board[k].dead)return false;
@@ -9596,7 +9639,7 @@ window.floor44=(()=>{
   o.lean=-o.dir*shock*(e.crit?.15:.072);o.lift=3*shock;
   o.box=coords(o);if(casterGear[o.id])gearBeat(o,null,0);return true
  }
- return {rainPose,get atlasState(){return state},get atlasPart(){return model?.anim},get atlasWalk(){return walk},get crowded(){return !!state?.cfg?.encircle},cam,reset,run,step,pick,under,rims,layer,rock,overlay,runningUnit,alpha,config,setAudio(active,ctx){const before=mute;gbSound({...settings(),muted:!active});if(!active)return;if(ctx)audioctx=ctx;enableSound();if(before&&playing&&scene)prepareSound(scene)},
+ return {rainPose,set paintedCamera(v){paintedCamera=v},get atlasState(){return state},get atlasPart(){return model?.anim},get atlasWalk(){return walk},get crowded(){return !!state?.cfg?.encircle},cam,reset,run,step,pick,under,rims,layer,rock,overlay,runningUnit,alpha,config,setAudio(active,ctx){const before=mute;gbSound({...settings(),muted:!active});if(!active)return;if(ctx)audioctx=ctx;enableSound();if(before&&playing&&scene)prepareSound(scene)},
   get walker(){return walk?.id},get speed(){return tempo},get camera(){return model?.camera!==false},get time(){return visualTime},get activeKeys(){return state?bridge.tracks(state):[]},
   hud:k=>walk&&k!==walk.id?.6:inFront42(k)?.26:model?.action==='rain'&&!model.anim&&model.plan?.area?.length&&!model.plan.area.includes(state.u[source(k)]?.p)?.45:1,get info(){return {id:scene?.id,t:frame,hit:scene?.hit,total:scene?.total,cast:scene?.cast,busy,playing,err}},
   abort(){epoch++;gbCancel(true);walk=null;state=null;model=null},
@@ -10097,19 +10140,29 @@ const cache=new WeakMap();
 const pitch=148, bottom=(900-94)/.919;
 const edges=[350,415,484,556,631,710,792,bottom];
 const centre=i=>(edges[i]+edges[i+1])*.5;
-const five=[350,444,544,649,760,bottom],three44=[365,527,697,bottom],seams43=s=>s?.rows===3?three44:s?.rows===5?five:edges;
+const plan46=s=>glade46?.projection(s);
+const five=[350,444,544,649,760,bottom],three44=[365,527,697,bottom],seams43=s=>plan46(s)?.yy||(s?.rows===3?three44:s?.rows===5?five:edges);
 function floorY(y,s){
  const edges=seams43(s),i=lim(Math.floor(y+.5),0,edges.length-2);
+ if(plan46(s)){
+  const f=y+.5-i;
+  return mix(edges[i],edges[i+1],f<.5?f*1.4:.7+(f-.5)*.6)
+ }
  return mix(edges[i],edges[i+1],y+.5-i)
 }
-function plane(x,y,s){return {x:800+(x-5)*pitch,y:floorY(y,s)}}
-function pt(s,p){return plane(A.X(p),A.Y(p),s)}
-function footprint(s,p){
+function plane(x,y,s){return {x:800+(x-5)*(plan46(s)?136:pitch),y:floorY(y,s)}}
+function pt(s,p){return plan46(s)?.feetPosition(A.X(p),A.Y(p))||plane(A.X(p),A.Y(p),s)}
+function footprint(s,p,u){
  const edges=seams43(s);
+ if(plan46(s)){
+  const q=pos(s,p,u),r=A.Y(p),seam=(edges[r+1]-edges[r])*.5;
+  return {...q,seam,rx:u?.wide?136:68,ry:Math.min(38,seam*.6)}
+ }
  const r=A.Y(p),q=pt(s,p);q.rx=pitch*.5;q.seam=(edges[r+1]-edges[r])*.5;q.ry=Math.min(q.seam,43);return q
 }
 function pos(s,p,u){
  const q=pt(s,p);
+ if(plan46(s)){if(u?.wide)q.x+=68;return q}
  // Only the painted stance moves. The cell, collision, ring and reach stay put.
  if(!u||!u.hp||u.pinned||u.pinnedTo)return q;
  if(s.cfg?.encircle&&!u.bad&&u.contact)q.x+=pitch*.115;
@@ -10130,6 +10183,13 @@ function pos(s,p,u){
 const pair=(s,p)=>{const q=pt(s,p);return [q.x,q.y]};
 function scale(s,p,u){
  const n=Object.keys(s.u).length,row=A.Y(p);
+ if(plan46(s)){
+  // Фигуры и их позы нормализованы HF46 через HEIGHT. Поправку числа рядов
+  // применяем один раз к росту на исходной глубине из сцены 1.7.1.
+  const ground=416+(plan46(s).ys[row]-393.75)*484/472.5;
+  const [base,reference]=u.t==='wolf'?[136*110/60,548]:u.t==='direwolf'?[195*110/75,642]:[270,642];
+  return base*(1+.00072*(ground-reference))*window.WolfGladeRules.Glade.unitScale(s.rows)
+ }
  if(s.cfg?.encircle)return (s.rows===7?(u.bad?199:222):(u.bad?215:246))*(.989+.03*row/(s.rows-1));
  let k=(n<7?319:n<=10?290:n<=13?273:n<=17?249:238)*(.991+.028*row/6);
  if(u.t==='wolf'||u.t==='direwolf'||u.t==='rat')k*=1.055;
@@ -10150,6 +10210,7 @@ function shade(c,x,y,r,alpha=.7){
 }
 
 function props(s){
+ if(plan46(s))return glade46.props(s);
  if(s.cfg.encircle||s.cfg.field==='hall')return [];
  const parts=s.props||Fields.all[s.cfg.field].props,edges=seams43(s);
  if(propLayout43.has(parts))return propLayout43.get(parts);
@@ -10278,7 +10339,7 @@ function pickAt(x,y,m,boxes,cam){
   let floorPick=null;
   for(const a of contacts(s).fighters){
    if(a.pinnedTo)continue;
-   const r=footprint(s,a.p);
+   const r=footprint(s,a.p,a);
    const d=((x-r.x)/r.rx)**2+((y-r.y)/r.ry)**2;
    if(d<1&&(!floorPick||d<floorPick.d))floorPick={id:a.id,p:a.p,d}
   }
@@ -10295,6 +10356,10 @@ function pickAt(x,y,m,boxes,cam){
   }
   if(floorPick)return floorPick
  }
+ if(plan46(s)){
+  const cell=plan46(s).cell(x,y);if(!cell)return null;
+  const p=A.xy(cell.c,cell.r),a=A.at(s,p)[0];return {p,id:a?.id}
+ }
  let row=edges.findIndex(edge=>edge>y)-1;
  if(row<0||row>=edges.length-1)return null;
  for(let col=0;col<11;col++){
@@ -10304,6 +10369,7 @@ function pickAt(x,y,m,boxes,cam){
  return null
 }
 function boundary(s,col,row){
+ if(plan46(s))return plan46(s).xx[col];
  const X=x=>pt(s,A.xy(x,row)).x;
  if(!col)return X(0)-Math.min(85,(X(1)-X(0))*.5);
  if(col===11)return X(10)+Math.min(85,(X(10)-X(9))*.5);
@@ -10350,11 +10416,15 @@ function contacts(s){
  let data=byState.get(s);if(data)return data;
  const fighters=A.alive(s),edges=[],linked=new Set(),done=new Set();
  for(const a of fighters){
-  const b=s.u[a.contact];if(!b?.hp||a.bad===b.bad||a.hidden||b.hidden||a.pinned||b.pinned||a.pinnedTo||b.pinnedTo||A.dist(a.p,b.p)!==1||!!s.high[a.p]!==!!s.high[b.p])continue;
+  const b=s.u[a.contact];if(!b?.hp||a.bad===b.bad||a.hidden||b.hidden||a.pinned||b.pinned||a.pinnedTo||b.pinnedTo||!!s.high[a.p]!==!!s.high[b.p])continue;
+  const sa=plan46(s)&&a.wide&&A.dist(a.p+1,b.p)<A.dist(a.p,b.p)?a.p+1:a.p;
+  const sb=plan46(s)&&b.wide&&A.dist(sa,b.p+1)<A.dist(sa,b.p)?b.p+1:b.p;
+  if(A.dist(sa,sb)!==1)continue;
   const code=Math.min(a.p,b.p)*A.N+Math.max(a.p,b.p);if(done.has(code))continue;
   done.add(code);linked.add(a.id);linked.add(b.id);
-  const q=footprint(s,a.p),dx=Math.sign(A.X(b.p)-A.X(a.p)),dy=Math.sign(A.Y(b.p)-A.Y(a.p));
-  edges.push({a,b,x:q.x+q.rx*dx,y:q.y+q.seam*dy,dx,dy})
+  const q=footprint(s,sa),dx=Math.sign(A.X(sb)-A.X(sa)),dy=Math.sign(A.Y(sb)-A.Y(sa));
+  const y=dy&&plan46(s)?plan46(s).yy[Math.max(A.Y(sa),A.Y(sb))]:q.y+q.seam*dy;
+  edges.push({a,b,x:q.x+q.rx*dx,y,dx,dy})
  }
  data={fighters,edges,linked};byState.set(s,data);return data
 }
@@ -10363,8 +10433,8 @@ function footprints(c,m){
  c.save();c.lineCap='round';
  for(const a of links.fighters){
   if(a.pinnedTo||anim?.fx.actor===a.id)continue;
-  const {x,y,rx,ry}=footprint(s,a.p);
-  const active=a.id===(m.actor??s.hero),chosen=a.id===target,hover=m.hover===a.p,combat=links.linked.has(a.id);
+  const {x,y,rx,ry}=footprint(s,a.p,a);
+  const active=a.id===(m.actor??s.hero),chosen=a.id===target,hover=m.hover===a.p||plan46(s)&&a.wide&&m.hover===a.p+1,combat=links.linked.has(a.id);
   const color=chosen?'#ffd654':combat?'#ff553b':active?gold:hover?mint:'#e9c189';
   const lit=active||chosen||hover||combat;
   c.globalAlpha=(m.fade??1)*(anim?.55:1)*(lit?1:a.hidden?.15:.31);
@@ -10391,7 +10461,7 @@ function joints(c,m){
  // only on the section that connects a pair of engaged units.
  for(const e of contacts(s).edges){
   for(const u of [e.a,e.b]){
-   const q=footprint(s,u.p),t=Math.atan2(e.y-q.y,e.x-q.x),w=e.dy?.34:.47;
+   const q=footprint(s,u.p,u),t=Math.atan2(e.y-q.y,e.x-q.x),w=e.dy?.34:.47;
    if(e.dy&&q.seam>q.ry+2){
     const dir=Math.sign(e.y-q.y);
     c.beginPath();c.moveTo(q.x,q.y+dir*q.ry);c.lineTo(e.x,e.y-9*dir);
@@ -10419,13 +10489,16 @@ function floor(c,m,U,slot){
  const edges=seams43(m.s);
  let {s,plan:v,anim,target}=m;
  c.save();
- if(!anim&&m.grid){
+ if(m.grid){
+  for(let i=0;i<=11;i++){
+   const x=plane(i-.5,0,s).x;c.beginPath();c.moveTo(x,edges[0]);c.lineTo(x,edges.at(-1));c.strokeStyle='#ffe8ba94';c.lineWidth=1.35;c.stroke()
+  }
   for(let i=0;i<edges.length;i++){
    let l=plane(-.5,i-.5,s).x,r=plane(10.5,i-.5,s).x;
    c.beginPath();c.moveTo(l,edges[i]);c.lineTo(r,edges[i]);
    c.setLineDash([6,8]);c.lineWidth=3.5;c.strokeStyle='#26151450';c.stroke();
    c.lineWidth=1.35;c.strokeStyle='#ffe8ba94';c.stroke();c.setLineDash([]);
-   if(i<edges.length-1)label(c,String(i+1),-39,(edges[i]+edges[i+1])*.5+7,19,gold)
+   if(i<edges.length-1)label(c,String(i+1),plan46(s)?26:-39,(edges[i]+edges[i+1])*.5+7,19,gold)
   }
  }
  if(!anim&&m.action==='rain')rainPreview43(c,m,false);
@@ -10475,6 +10548,7 @@ function walk(part){
  const a=nodes(s,trail).slice(),len=a.length-1;
  const u=s.u[fx.actor],end=part.after.u[fx.actor];
  const start=pos(s,u.p,u),finish=pos(part.after,end.p,end);
+ if(plan46(s)&&u.wide)for(let j=1;j<len;j++)a[j]=[a[j][0]+68,a[j][1]];
  a[0]=[start.x,start.y];a[len]=[finish.x,finish.y];
  if(len<1)return null;
  const r=(.51*t+.49*ease(t))*len,i=Math.min(Math.floor(r),len-1),p=r-i;
@@ -10487,10 +10561,11 @@ function walk(part){
  }
  const others=[];
  for(const h of trail.yield||[]){
-  let k=1-ease((Math.abs(r-h.step)-.17)/.86),u=pos(s,h.origin),v=pos(s,h.side);
+  let k=1-ease((Math.abs(r-h.step)-.17)/.86),u=pos(s,h.origin,plan46(s)&&s.u[h.id]),v=pos(s,h.side,plan46(s)&&s.u[h.id]);
   others.push([h.id,{x:mix(u.x,v.x,k),y:mix(u.y,v.y,k)}])
  }
- return {x,y,others,dist:r*141,shadow}
+ const height=plan46(s)?mix(scale(s,trail.path[i],u),scale(s,trail.path[i+1],u),shadow?Number(t>=.5):p):0;
+ return {x,y,others,dist:r*(plan46(s)?136:141),shadow,height}
 }
 function extra(c,m,U,slot){
  const a=m.anim,q=U[slot(a.fx.actor)],k=a.fx.action;
@@ -10714,7 +10789,7 @@ function rainFX43(c,m,U,slot,front){
 function rainPreview43(c,m,front){
  const {s,plan:z,target:p}=m;
  if(!z?.area?.length||!A.valid(p))return;
- const edges=seams43(s),x=pt(s,p).x,y=A.Y(p),l=x-pitch*1.5,r=x+pitch*1.5,t=edges[y-1],b=edges[y+2];
+ const edges=seams43(s),x=pt(s,p).x,y=A.Y(p),step=plan46(s)?136:pitch,l=x-step*1.5,r=x+step*1.5,t=edges[y-1],b=edges[y+2];
  c.save();c.lineJoin='round';
  if(!front){
   for(const j of z.area){
@@ -10758,7 +10833,9 @@ const loaded=g.assembled;
 async function live(s){
  const j=++job;
  if(host)host.abort();
- [host]=await Promise.all([loaded,s.cfg.field==='hall'?null:sheet.decode(),s.props?.some(p=>p.type==='tree'||p.type==='pillar')||!s.props&&s.cfg.field!=='hall'?load46():null]);
+ if(s.glade&&!plan46(s))throw Error('Не загружен модуль Волчьей поляны');
+ const forest=!!plan46(s);
+ [host]=await Promise.all([loaded,glade46?.open(s),forest||s.cfg.field==='hall'?null:sheet.decode(),!forest&&(s.props?.some(p=>p.type==='tree'||p.type==='pillar')||!s.props&&s.cfg.field!=='hall')?load46():null]);
  if(j===job)await host.reset(s,bridge)
 }
 function pick(x,y,m){return host?.pick(x,y,m)}
@@ -10766,7 +10843,7 @@ g.Stage={live,pick,run:(p,m,notify)=>host.run(p,m,notify),tick:(m,dt,redraw)=>ho
 })(globalThis);
 
 ;
-const actions46={faithMana:'Вера-мана',hamstring:'Подрезать сухожилие',attack:'Атака',fire:'Огненный шар',spark:'Огненная стрела',ice:'Ледяная стрела',heal:'Исцеляющий луч',spin:'Вихрь',power:'Усиленный удар',aggro:'Агр на месте',charge:'Рывок и агр',block:'Глухая оборона',trap:'Капкан',shadow:'Удар из тени',song:'Качевый риф',retreat:'Отступить',climb:'Подняться',descend:'Спуститься',pass:'Пропустить ход',double:'Две стрелы в цель',mark:'Метка охотника',potion:'Зелье здоровья',howl:'Устрашающий вой',jump:'Прыжок',roar:'Ярость бандитов',prayer:'Божья защита',empower:'Влить аркану'};
+const actions46={meditate:'Медитация',revive:'Воскрешение',wisdom:'Божья мудрость',fortune:'Госпожа Удача',inspiring:'Бодрящий фон',march:'Колкая подъёбочка',faithMana:'Вера-мана',hamstring:'Подрезать сухожилие',attack:'Атака',fire:'Огненный шар',spark:'Огненная стрела',ice:'Ледяная стрела',heal:'Исцеляющий луч',spin:'Вихрь',power:'Усиленный удар',aggro:'Агр на месте',charge:'Рывок и агр',block:'Глухая оборона',trap:'Капкан',shadow:'Удар из тени',song:'Качевый риф',retreat:'Отступить',climb:'Подняться',descend:'Спуститься',pass:'Пропустить ход',double:'Две стрелы в цель',mark:'Метка охотника',potion:'Зелье здоровья',howl:'Устрашающий вой',jump:'Прыжок',roar:'Ярость бандитов',prayer:'Божья защита',empower:'Влить аркану'};
 ;
 function pieces(before,res,description){
  const {s:after,fx}=res,id=fx.actor,who=before.u[id],out=[];
@@ -10830,6 +10907,7 @@ function pieces(before,res,description){
    if(allow)fxAudio.unlock();
    fxAudio.mute(!allow);
    frames.host?.setAudio(allow,fxAudio.audio);
+   glade46?.audio(allow,g.__volume??.68,model().paused);
  }
  function configure(o={}){
   options={...options,...o};
@@ -10929,7 +11007,7 @@ function pieces(before,res,description){
  }
  async function present(next,o,force){
   configure(o);paintIssue=null;
-  const group=JSON.stringify([next.cfg.field,next.stage,next.number,Object.values(next.u).map(u=>[u.id,u.t,u.variant,u.model,u.slots])]);
+  const group=JSON.stringify([next.cfg.field,next.stage,next.number,next.glade?.battleId,next.glade?.layoutSeed,Object.values(next.u).map(u=>[u.id,u.t,u.variant,u.model,u.slots])]);
   if(part||force||roster!==group||!state){
     stop();
     const ticket=token;
@@ -10952,7 +11030,7 @@ function pieces(before,res,description){
   return new Promise((yes,no)=>{complete=yes;rejectPart=no;try{advancePart()}catch(e){fail(e)}})
  }
  function destroy(){
-  alive=false;stop();cancelAnimationFrame(animHandle);g.GBViewer?.stop();
+  alive=false;stop();cancelAnimationFrame(animHandle);glade46?.close();g.GBViewer?.stop();
   if(fxAudio.audio)fxAudio.audio.close().catch(()=>{});
   if(audioctx&&audioctx!==fxAudio.audio)audioctx.close().catch(()=>{})
  }
@@ -11035,8 +11113,11 @@ function pieces(before,res,description){
     if(!started){
      const table=Object.fromEntries(Object.entries(media).map(([k,path])=>[k,new URL(path,root).href]));
      if(offline)Object.assign(table,w.GB46Offline);
+     view.effectsFor46=w.GB46UI.effectsFor;
      view.HF45Media=table;
      view.HF45Source=source;
+     view.WolfGladeRules=w.WolfGladeRules;
+     view.WolfGladeView=w.WolfGladeView?.create(doc.getElementById('field'));
      const engine=doc.createElement('script');
      engine.textContent=makeRollCaption.toString()+';('+frameCode.toString()+')()';
      doc.body.append(engine);engine.remove();
@@ -11089,18 +11170,45 @@ function pieces(before,res,description){
 function create(api,{root,wrap,stage,strip,notice}){
  const doc=root.ownerDocument, panel=doc.createElement('section');
  panel.id='audience';panel.hidden=true;
- const markup='<div id="aq"></div><div id="aresult" role="status" hidden></div><div id="arCard" hidden><slot name="roll-card"></slot></div><div id="astatus" role="status" hidden></div><div id="actrl"><button data-mode="tactics">Тактика</button><button data-mode="action">Экшн</button><button data-roll="card">Карточка</button><button data-roll="line">Таблица</button><button data-roll="combo">Комбо</button><button id="aretry" hidden>Повторить загрузку</button></div>';
+ const markup='<div id="aq"></div><div id="aresult" role="status" hidden></div><div id="arCard" hidden><slot name="roll-card"></slot></div><div id="astatus" role="status" hidden></div><div id="actrl"><button data-mode="tactics">Тактика</button><button data-mode="action">Экшн</button><button data-roll="card">Карточка</button><button data-roll="line">Таблица</button><button data-roll="combo">Комбо</button><button id="grid46" aria-pressed="false">Сетка</button><button id="aretry" hidden>Повторить загрузку</button></div>';
  panel.innerHTML=markup;
+ const flash=doc.createElement('div');flash.id='flash46';panel.append(flash);
+ let grid=false,noticeKey='';
+ const gridBtn=panel.querySelector('#grid46');
+ gridBtn.onclick=()=>{grid=!grid;gridBtn.classList.toggle('on',grid);gridBtn.setAttribute('aria-pressed',String(grid));screen?.configure({grid})};
+ function announce(t,s){
+  const n=t.announcement,launch=t.launched&&g.GB46Core.now()-t.launched<2100;
+  const key=n?t.id+'-'+t.pending.id+'-'+n.index:launch?t.id+'-open':'';
+  if(!key||noticeKey===key)return;
+  noticeKey=key;
+  const a=s.u[n?.actor],b=s.u[n?.target],reaction=n?.type==='intercept';
+  const name=b?.name?.replace(/^Нажористый Пацюк/,'Нажористого Пацюка').replace(/^Волк( |$)/,'Волка$1');
+  flash.textContent=!n?'В бой!':a===b||!b?(a?.name||'')+' · '+(g.GBDuel46.actions(s).find(o=>o.id===n.action)?.name||'Приём'):
+    (reaction?'Перехват · ':'')+a.name+(reaction?' перехватывает ':n.action==='heal'?' лечит ':n.action==='revive'?' воскрешает ':n.action==='fortune'?' дарует удачу герою ':' атакует ')+name;
+  flash.className=!n?'launch':reaction?'reaction':'';
+  flash.getAnimations().forEach(x=>x.cancel());
+  flash.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,offset:.1,transform:'scale(1)'},{opacity:1,offset:.83},{opacity:0}],{duration:reaction?2600:2000});
+  if(reaction&&a&&b){
+   const frame=stage.querySelector('iframe')?.contentWindow;
+   frame?.GBViewer?.eyes({stage:'attempt',movementId:key,playerMove:!!a.bad,interceptorId:a.id,guardId:a.id,runnerId:b.id,enemyId:b.id,targetId:t.pending?.target},{battleNo:t.no})
+  }
+ }
  const styles=doc.createElement('style');
  styles.textContent=`
  #wrap #audience #aresult{display:block;top:calc(50% - var(--u)*19.1);width:calc(var(--u)*66.25);max-width:none;height:auto;background:none;padding:0;border:none;box-shadow:none}
  #wrap[data-mode=tactics] #audience #aresult{top:5.3%}
  #wrap.cinematic[data-mode=tactics]:has(#aresult:not([hidden])) #map>canvas{top:18%;height:77%}
  #audience #aresult canvas{width:100%;height:auto;cursor:default}
+ /* На поляне HUD помещается над дальним рядом, обе камеры совпадают. */
+ #wrap.cinematic[data-glade][data-mode=tactics] #map>canvas{top:0!important;height:100%!important}
+ #wrap.cinematic[data-mode=action] #stage iframe{pointer-events:auto}
  #arCard{position:absolute;inset:calc(50% - var(--u)*18.7) 0 4.5%;display:flex;align-items:center;justify-content:center}
  #arCard.combo{inset:0;margin:auto;height:calc(var(--u)*22.5)}
  #aq>span:not(.total){display:flex;align-items:center;min-width:0}
  #aq .stat,#aq .total{flex:none}
+ #flash46{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;font:bold calc(var(--u)*3) Georgia;color:#ffe0a0;text-shadow:0 3px 6px black,0 0 14px black;z-index:12}
+ #flash46.launch{color:#ed3427;font-size:calc(var(--u)*7);-webkit-text-stroke:1px #ffb968;text-shadow:0 4px 2px #530606,0 0 28px #210403}
+ #flash46.reaction{padding-top:calc(var(--u)*43);font-size:calc(var(--u)*2.15)}
  #actrl button[data-roll=card]{margin-left:.65em}
  @media(max-width:540px){#actrl{flex-wrap:wrap;justify-content:flex-end}}
  `;
@@ -11182,10 +11290,10 @@ function create(api,{root,wrap,stage,strip,notice}){
  }
  function present(){
   clearTimeout(resultTimeout);clearTimeout(cardTimeout);
-  const left=deadline-performance.now();
+  const left=live.phase==='dice'&&live.need?.kind==='defense'?7000:deadline-performance.now();
   if(left<=0){hideResult();return}
   // Original art, three seconds of reading time. In combo both views start together.
-  const withCard=live.phase==='cast'&&format!=='line'&&!!g.gbRollResult46;
+  const withCard=(live.phase==='cast'||live.phase==='dice'&&live.need?.kind==='defense'&&format==='card')&&format!=='line'&&!!g.gbRollResult46;
   const showLine=format!=='card'||!g.gbRollResult46;
   result.hidden=!showLine;
   box.classList.toggle('combo',showLine);
@@ -11195,21 +11303,21 @@ function create(api,{root,wrap,stage,strip,notice}){
    const caption=card.querySelector('.combat-result-caption');
    if(caption)caption.style.display=format==='combo'?'none':'';
    fitCard();
-   cardTimeout=setTimeout(()=>{box.hidden=true},left-4000)
+   if(live.phase!=='dice')cardTimeout=setTimeout(()=>{box.hidden=true},left-4000)
   }
   if(showLine&&!result.childElementCount){
    result.append(g.GB46Screen.caption(shown));
    result.setAttribute('aria-label',shown.label)
   }
   screen?.configure({calcActive:showLine});
-  resultTimeout=setTimeout(hideResult,left)
+  if(live.phase!=='dice')resultTimeout=setTimeout(hideResult,left)
  }
  function calc(r){
   if(!r?.id||r.id===lastRoll)return;
   lastRoll=r.id;hideResult();
   const c=r.calc||{},faces=Object.values(r.faces||{}),raw=c.raw??r.total,total=c.total??raw,def=r.kind==='defense';
-  const unit=snap.u[r.actor],victim=snap.u[c.target],who=r.who||unit?.name||'';
-  const targetName=c.target===r.actor?'':victim?.name||'';
+  const unit=snap.u[r.actor],victim=snap.u[c.target??r.target],who=r.who||unit?.name||'';
+  const targetName=(c.target??r.target)===r.actor?'':victim?.name||'';
   const verdict=!r.calc?'Бросок':def?({half:'Половина урона',parry:'Парирование',dodge:'Уклонение',block:'Полный блок',fail:'Полный урон'}[c.outcome]||'Защита'):
    ({crit:'Крит!',graze:'Касание',hit:'Попадание',miss:'Промах',heal:'Лечение',empty:'Нет цели',clean:'Чисто',sloppy:'Фальшь'}[c.outcome]|| (c.hit?'Успех':'Неудача'));
   const gain=total-raw,pair=faces.length>1?faces.join(' + '):'';
@@ -11221,15 +11329,15 @@ function create(api,{root,wrap,stage,strip,notice}){
   const path=def||unit?.bad?'':g.resolveCard?.({cls,isRogue:cls==='rogue',outcome:c.outcome==='heal'?'hit':c.outcome==='empty'?'miss':c.outcome})||'';
   // Prefer bundled illustration files when launched from disk; a hosted game uses its configured asset root.
   const remote=doc.location.protocol!=='file:';
-  const song=!def&&c.type==='song';
+  const song=!def&&['song','inspiring','march'].includes(c.type);
   const portrait=song||(!def&&!miss&&!path&&unit?.bad);
   const art=song?(g.GB46Offline?.b_card_chord||'assets/animations/combat/shared/cards/card_chord.webp'):
    portrait?'assets/animations/combat/shared/portraits/face_'+encodeURIComponent(unit.t)+'.webp':remote?path:path.slice(path.indexOf('assets/cards_def_attack/'));
   const ev={who,targetName,raw,total,outcome:verdict,card:art,portrait,remote,damage:c.damage,pair,
     defenseOutcome:def?c.outcome:miss?'miss':null,tags:threshold?[...tags,{text:threshold,kind:'crit'}]:tags};
   if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
-  shown={ev,label:[who,targetName,pair,raw,note,total,threshold,verdict].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
-   result:{name:who,target:targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,delta:-(c.damage||0),hd:true}};
+  shown={ev,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,def?'':targetName,pair,raw,note,total,threshold,verdict].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
+   result:{name:def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,delta:-(c.damage||0),hd:true}};
   deadline=performance.now()+7000;
   present()
  }
@@ -11237,9 +11345,9 @@ function create(api,{root,wrap,stage,strip,notice}){
   ticket++;screen?.destroy();screen=null;
   stamp=lastSnap=lastRoll='';id=live=snap=target=null;
   hideResult();say('');
-  panel.hidden=retry.hidden=result.hidden=true;delete wrap.dataset.mode
+  panel.hidden=retry.hidden=result.hidden=true;delete wrap.dataset.mode;delete wrap.dataset.glade
  }
- const config=()=>({target,calcActive:!result.hidden,externalRoll:true,volume:vol,audio:vol>0,queue:true,hud:true});
+ const config=()=>({target,grid,eyes:false,calcActive:!result.hidden,externalRoll:true,volume:vol,audio:vol>0,queue:true,hud:true});
  function fault(e){
   console.error('HF46 Action',e);retry.hidden=false;
   say('Экшн · '+(e?.message||'Не удалось загрузить анимацию')+'. Повторите загрузку или выберите тактику.')
@@ -11287,7 +11395,8 @@ function create(api,{root,wrap,stage,strip,notice}){
   screen?.destroy();screen=null;stamp='';show(live,snap)
  };
  function update(t,s){
-  if(id!==t.id){close();id=t.id;choose('action')}
+  if(id!==t.id){close();id=t.id;choose(t.camera?.mode||'action')}
+  wrap.toggleAttribute('data-glade',!!g.WolfGladeView?.projection(s));
   live=t;snap=s;updateChoice(t);panel.hidden=t.phase==='deploy';strip.hidden=true;
   if(panel.hidden)return;
   queue.replaceChildren();add(queue,'Раунд '+s.round,'total');
@@ -11295,13 +11404,19 @@ function create(api,{root,wrap,stage,strip,notice}){
    const a=s.u[q.id];if(!a)continue;
    const slot=doc.createElement('span');slot.className=a.bad?'bad':'ok';
    add(slot,a.name,'name');
-   add(slot,(!a.bad&&a.level?' · ур. '+a.level:'')+' ⚡ '+(a.init??0),'stat');
+   add(slot,(!a.bad&&a.level?' · ур. '+a.level:'')+(a.init?' ⚡ '+a.init:''),'stat');
    slot.title=slot.textContent;queue.append(slot)
   }
-  const next=t.phase==='anim'?null:t.pending?.target??t.preview?.target??t.need?.target??null;
+  const next=t.phase==='anim'?null:t.announcement?.target??(t.need?.type==='intercept'?t.need.target:null)??t.pending?.target??t.preview?.target??t.need?.target??null;
   const chosen=s.u[next]?.hp>0?next:null;
   if(target!==chosen){target=chosen;screen?.configure({target})}
+  announce(t,s);
+  if(t.phase==='announce'||!t.last&&shown)hideResult();
   if(t.phase==='cast')calc(t.last);
+  else if(t.phase==='dice'&&t.need?.kind==='defense'&&t.last?.kind==='attack'){
+   if(!shown)calc(t.last);
+   if(shown){deadline=performance.now()+7000;present();clearTimeout(resultTimeout)}
+  }
   else if(t.phase==='anim')box.hidden=true;
   show(t,s)
  }

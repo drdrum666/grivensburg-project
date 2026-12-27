@@ -40,11 +40,14 @@ function install(api){
   const at=roomId;
   try{await api.tx(ref(db,path(at)),t=>t?.phase==='anim'&&t.event?.id===id&&t[field]!==id?{...t,[field]:id}:undefined,{applyLocally:false})}catch(e){console.warn('HF46 playback receipt',e)}
  }
+ let recentBattle=null;
  function refresh(t){
+  if(gm&&t?.id&&recentBattle?.battle!==t.id)recentBattle=null;
+  if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
   const before=live;live=t;if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
   document.documentElement.classList.toggle('hf46-on',active());
-  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',t?.mode,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
+  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
   if(lastKey!==key){
    lastKey=key;
    view.update(t);
@@ -70,7 +73,7 @@ function install(api){
    catch(e){reason=e.message||'Операция отменена';if(!pid)return;out=room}
    if(input.kind==='act'&&!reason&&api.undo){
     const {players,enemies,battle}=room;
-    undo=structuredClone({players,enemies,battle})
+    undo=structuredClone({players,enemies,battle,actionId:input.id})
    }
    if(pid){
     const next=out.battle.hf46;delete next.inbox[pid];next.responses??={};
@@ -129,15 +132,15 @@ function install(api){
    if(at<t.min||(at<(t.watching===t.event?.id?t.watch:t.due)&&t.ack!==t.event?.id))return;
    cmd={kind:'tick'};
   }else if(at>=(t.due||0)){
-   if(t.phase==='cast')cmd={kind:'tick'};
+   if(t.phase==='cast'||t.phase==='announce')cmd={kind:'tick'};
    else if(t.phase==='play'||t.phase==='dice'){
     const s=B.state(t),a=s.u[t.need?.actor||s.hero];
     const automatic=Object.values(t.autoIds||{}).includes(a?.id);
-    const auto=api.auto?.()||{};
+    const auto=t.camera?.mode==='tactics'?(api.auto?.()||{}):{attack:true,defense:true,intercept:true};
     if(t.phase==='play'&&(automatic||a?.bad&&auto.attack)){
      const action=D.ai(s);
      if(action)cmd={kind:'act',actor:a.id,...action,confirmMove:true}
-    }else if(t.phase==='dice'&&(automatic||a?.bad&&(t.need.kind==='defense'?auto.defense:auto.attack)||!a?.bad&&t.need.kind==='defense'&&t.autoDef?.[a?.id])){
+    }else if(t.phase==='dice'&&(automatic||a?.bad&&(t.need.kind==='defense'?auto.defense:t.need.type==='intercept'?auto.intercept:auto.attack)||!a?.bad&&t.need.kind==='defense'&&t.autoDef?.[a?.id])){
      cmd={kind:'roll',actor:a.id,input:rolled(t.mode),needId:t.need.id}
     }
    }
@@ -152,7 +155,7 @@ function install(api){
  function bind(){
   const id=api.room()||'';
   if(roomId!==id){
-   stop?.();stop=null;roomId=id;seen='';refresh(null);
+   stop?.();stop=null;recentBattle=null;roomId=id;seen='';refresh(null);
    if(id)stop=onValue(ref(db,path(id)),snap=>{if(id===roomId)refresh(snap.val())},error)
   }else if(getPid()!==prevActor){prevActor=getPid();refresh(live)}
   if(stream)view.volume?.(api.volume?.());if(gm)pump().catch(error);
@@ -205,7 +208,7 @@ function install(api){
   },at);
   if(!tx.committed)view.notice('Дождитесь завершения текущего действия.')
  }
- g.GB46Room={active,send,preview,rolled,rollFormat,syncFormat,control,camera,diceMode,open,refresh,view,exportLog,get current(){return live},show:()=>view.expand()};
+ g.GB46Room={active,send,preview,rolled,rollFormat,syncFormat,control,camera,diceMode,open,refresh,view,exportLog,lastRecord:()=>recentBattle,get current(){return live},show:()=>view.expand()};
  if(!stream){g.GB46CanTrap=()=>view.canTrap();g.GB46UseTrap=()=>view.trap()}
  syncFormat();bind();setInterval(bind,gm?220:500);
 }

@@ -86,3 +86,7 @@ input[type=checkbox]{accent-color:#399375}label{display:flex;align-items:center;
 .command .line{flex-wrap:wrap}.command button{padding:7px 10px;min-height:36px}
 @media(max-width:700px),(max-height:580px){#wrap.command{inset:auto 4px 4px;width:auto;max-height:calc(100dvh - 8px)}#wrap.command #page{max-height:calc(100dvh - 8px);gap:4px;padding:7px}.command #side{max-height:57dvh}.command #foot{max-height:50px}.command h1{font-size:16px}.command #side .actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #wrap.cinematic[data-mode=tactics] #stage{opacity:0;pointer-events:none}
+
+#wrap.cinematic[data-mode=tactics] #map>canvas{pointer-events:auto;cursor:default}
+#mapEffectTip{position:absolute;z-index:3;width:max-content;max-width:min(390px,96%);pointer-events:none;background:linear-gradient(110deg,#21151afd,#100b10fc);border:1px solid #a27c4f;border-radius:3px;color:#fff2cf;padding:9px 14px 10px;box-shadow:0 5px 18px #0009;line-height:1.35;overflow-wrap:anywhere}
+#wrap:not([data-mode=tactics]) #mapEffectTip{display:none}

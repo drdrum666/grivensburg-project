@@ -710,25 +710,44 @@ host.terrainNames=Object.freeze(names);
    урона или перехватов. Все подсказки взяты из решённого плана хода. */
 (function(g){
 'use strict';
-const A=g.Arena, TAU=Math.PI*2, CW=138, OX=41, OY=34, W=CW*A.W, H=840;
-let rows43=7,CH=120;
-function fit43(s){rows43=s.rows||7;CH=H/rows43}
+const A=g.Arena,TAU=Math.PI*2,OX=41,OY=34,W=138*A.W,H=840;
+const glade=window.WolfGladeView,latest=new WeakMap();
+let rows43=7,CH=120,CW=138,plan=null;
+function fit43(s){
+ plan=glade?.projection(s);
+ rows43=s.rows||7;CW=plan?136:138;CH=plan?472.5/rows43:H/rows43
+}
+function height(p){return plan?plan.yy[A.Y(p)+1]-plan.yy[A.Y(p)]:CH}
+function bounds(p){
+ const r=A.Y(p),x=A.X(p);
+ return [plan?plan.xx[x]:OX+CW*x,plan?plan.yy[r]:OY+CH*r,CW,height(p)]
+}
+function fillCell(c,p,inset,...colors){
+ const [x,y,w,h]=bounds(p);
+ rect(c,x+inset,y+inset,w-2*inset,h-2*inset,...colors)
+}
+function locate(a,p=a.p){
+ const q=point(p);
+ if(plan&&a.wide)q[0]+=68;
+ return q
+}
 const ally='#73dbc0',enemy='#fa8874',gold='#ffda8a',ink='#fff1cf',red='#ff6656';
 
-const point=p=>A.valid(p)?[OX+CW*(A.X(p)+.5),OY+CH*(A.Y(p)+.5)]:[0,0],clamp=v=>Math.max(0,Math.min(1,v));
+const point=p=>A.valid(p)?plan?[plan.xs[A.X(p)],plan.ys[A.Y(p)]]:[OX+CW*(A.X(p)+.5),OY+CH*(A.Y(p)+.5)]:[0,0],clamp=v=>Math.max(0,Math.min(1,v));
 const mix=([x,y],[u,v],t)=>[x+t*(u-x),y+t*(v-y)];
 const pics=Object.create(null),tiles=Object.create(null),cache=new Map(),tokens=new Map();
 let pending;
 const layer=(w,h)=>{let el=document.createElement('canvas');el.width=w;el.height=h;return el};
-async function prepare(){
+async function prepare(s){
  if(!pending)pending=Promise.all([[faces,pics],[surfaces,tiles]].flatMap(([src,dict])=>Object.entries(src).map(async([key,url])=>{
   const im=new Image();im.src=url;try{await im.decode();dict[key]=im}catch(e){console.warn('Пропущена миниатюра',key)}
  }))).then(()=>{cache.clear();tokens.clear()});
- return pending
+ return s?.glade?Promise.all([pending,glade.prepare(s)]):pending
 }
 function pick(x,y,model){fit43(model.s);
- if(x<OX||x>=OX+W||y<OY||y>=OY+H)return null;
- const p=A.xy(Math.floor((x-OX)/CW),Math.floor((y-OY)/CH));
+ const cell=plan?.cell(x,y);
+ if(plan?!cell:x<OX||x>=OX+W||y<OY||y>=OY+H)return null;
+ const p=cell?A.xy(cell.c,cell.r):A.xy(Math.floor((x-OX)/CW),Math.floor((y-OY)/CH));
  const units=A.at(model.s,p);
  const a=units.length<2?units[0]:units.find(a=>x<point(p)[0]?!a.bad:a.bad)||units[0];
  return {p,id:a?.id??null}
@@ -910,7 +929,21 @@ function border(c,show){
  line(c,[[565,890],[1035,890]],gradient(c,565,0,1035,0,['#c8995800','#d5b177','#c8995800']));
  diamond(c,800,890,5,'#261b15','#cfad71',1.6)
 }
+function gladeFloor(c,s,show){
+ const {xx,yy,xs,ys}=plan;
+ glade.background(c,s);
+ for(const o of glade.props(s))glade.obstacle(c,o);
+ glade.foreground(c,s);
+ if(show){
+  for(let i=0;i<xx.length;i++)line(c,[[xx[i],yy[0]],[xx[i],yy.at(-1)]],'#f2e1b974',1.4);
+  for(const y of yy)line(c,[[xx[0],y],[xx.at(-1),y]],'#f2e1b974',1.4);
+  xs.forEach((x,i)=>text(c,A.name(i)[0],x,yy[0]-16,20,'#efcf98',40,3,true));
+  ys.forEach((y,i)=>{for(const x of [26,1574])text(c,i+1,x,y,20,'#efcf98',30,3,true)});
+  for(const o of s.glade.objects)for(const q of o.blocked)fillCell(c,A.xy(q.c,q.r),2,'#17162025',o.key.includes('Cover')?'#A8E1CC9A':'#caa771a8',2)
+ }
+}
 function floor(c,s,show){
+ if(plan){gladeFloor(c,s,show);return}
  const k=JSON.stringify([s.theme,s.ob,s.high,s.props,show,rows43]);
  let img=cache.get(k);
  if(!img){
@@ -934,10 +967,10 @@ function trap(c,x,y){
  text(c,'Капкан',0,43,19,'#ffca7b',110,4,true);c.restore()
 }
 function brackets(c,p,color,extra=0){
- const [x,y]=point(p);
+ const [left,top,w,h]=bounds(p),x=left+w/2,y=top+h/2;
  c.save();c.translate(x,y);
  for(let sx of [-1,1])for(let sy of [-1,1]){
-  c.save();c.scale(sx,sy);c.translate(CW/2-5-extra,CH/2-5-extra);
+  c.save();c.scale(sx,sy);c.translate(w/2-5-extra,h/2-5-extra);
   line(c,[[-17,0],[0,0],[0,-17]],'#15101799',5);
   line(c,[[-17,0],[0,0],[0,-17]],color,2.6);c.restore()
  }
@@ -946,12 +979,12 @@ function brackets(c,p,color,extra=0){
 function marks(c,m){
  const {s,plan:v,target:k,hover}=m;
  const selected=Number.isInteger(k)?k:s.u[k]?.p;
- const occupied=new Set(A.alive(s).map(a=>a.p));
+ const occupied=new Set(A.alive(s).flatMap(a=>plan&&a.wide?[a.p,a.p+1]:[a.p]));
  for(const p of m.action==='rain'?[]:m.valid||[]){
   if(!A.valid(p)||s.ob[p]||p===selected)continue;
   const [x,y]=point(p);
   if(!occupied.has(p)){
-   rect(c,x-CW/2+1,y-CH/2+1,CW-2,CH-2,'#eab75e25');
+   fillCell(c,p,1,'#eab75e25');
    diamond(c,x,y,10,'#403328d0','#fdd99b',2.5);diamond(c,x,y,3,'#e9c479')
   }else if(p!==s.u[s.hero]?.p){
    const col=A.at(s,p)[0]?.bad?'#ffae8990':'#92ffdf90';
@@ -960,13 +993,16 @@ function marks(c,m){
  }
  for(const p of v?.area||[]){
   const [x,y]=point(p),friend=['rain','spin'].includes(m.action)&&A.at(s,p).some(a=>!a.bad);
-  rect(c,x-CW/2+2,y-CH/2+2,CW-4,CH-4,friend?'#ff534a49':'#ef9d3c40',friend?red:'#daa65c88',2);
+  fillCell(c,p,2,friend?'#ff534a49':'#ef9d3c40',friend?red:'#daa65c88',2);
   if(friend)brackets(c,p,red)
  }
- if(A.valid(selected))brackets(c,selected,v?.ok===false?red:gold);
+ if(A.valid(selected)){
+  brackets(c,selected,v?.ok===false?red:gold);
+  if(plan&&s.u[k]?.wide)brackets(c,selected+1,v?.ok===false?red:gold)
+ }
  if(A.valid(hover)&&hover!==selected){
   const [x,y]=point(hover);
-  rect(c,x-CW/2,y-CH/2,CW,CH,'#ffeea514');brackets(c,hover,'#f9e8bfbe')
+  fillCell(c,hover,0,'#ffeea514');brackets(c,hover,'#f9e8bfbe')
  }
 }
 // Путь и луч выведены раздельно, включая точку, где луч входит в преграду.
@@ -976,7 +1012,7 @@ function barrier(c,b,r){
  const [x,y]=point(p),[x2,y2]=point(q),[bx,by]=point(b.block);
  let u=0;
  if(x!==x2)u=Math.max(u,(bx-x-Math.sign(x2-x)*CW/2)/(x2-x));
- if(y!==y2)u=Math.max(u,(by-y-Math.sign(y2-y)*CH/2)/(y2-y));
+ if(y!==y2)u=Math.max(u,(by-y-Math.sign(y2-y)*height(b.block)/2)/(y2-y));
  // Если выход начинается по линии прямой атаки, раздвигаем штрихи,
  // сохраняя точки входа в те же клетки. В противном случае один исчезнет.
  const overlap=r?.path?.length>1&&b.path[1]===r.path[1];
@@ -995,7 +1031,7 @@ function parts(c,v,s,time,action){
  if(v?.originShot?.blocked)barrier(c,v.originShot,r);
  else if(v?.shot?.blocked)barrier(c,v.shot,r);
  if(r?.path?.length>1){
-  const path=r.path.map(point),color=action==='shadow'?'#d6bffa':gold;
+  const path=r.path.map(p=>plan&&s.u[s.hero]?.wide?locate(s.u[s.hero],p):point(p)),color=action==='shadow'?'#d6bffa':gold;
   const end=path[path.length-1],pre=path[path.length-2];
   line(c,path,'#100c12c9',9);line(c,path,color,4.5,[14,10],-time*23);
   for(let i=1;i<path.length-1;i++)dot(c,...path[i],5,'#473826',color,2);
@@ -1058,7 +1094,29 @@ function chevron(c,angle,r,accent){
  if(accent)line(c,[[1,-9],[12,0],[1,9]],'#ffe2b3',2);
  c.restore()
 }
-function token(c,a,active,sel){
+// Keep the compact tactical flags. Hit regions use the same transform
+// as the token, including the reduced scale on a seven-row glade.
+const effectGlyph={intercepted:'↯',trap:'×',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',presence:'×',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+function flags46(c,a,s,pins){
+ const rows=window.GB46UI.effectsFor(a,s);
+ if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
+ if(a.enraged)rows.push({id:'rage',name:'Бешенство',tip:'Бешенство: вожак прыгает на героев',kind:'buff'});
+ if(a.charged)rows.push({id:'empower',name:'Аркана',tip:'Аркана: +'+a.charged+'% к урону следующего заклинания',kind:'buff'});
+ const paired=!!(a.pinned||a.pinnedTo),cols=paired?2:3;
+ c.save();
+ if(paired){c.translate(a.bad?27:-27,0);c.scale(.74,.77)}
+ for(let i=0;i<rows.length;i++){
+  const e=rows[i],col=i%cols,row=Math.floor(i/cols),width=Math.min(cols,rows.length-row*cols);
+  const label=(effectGlyph[e.id]||({grip:'↓',rage:'!',empower:'✦'})[e.id]||'•')+(e.counter||'');
+  const x=rows.length===1?-30:(col-(width-1)*.5)*(width===2&&!paired?60:38),y=rows.length===1?-25:-33+row*26;
+  const color=({song:e.kind==='debuff'?'#ff9879':'#73b3fc',presence:'#f3c0ff',frostbite:'#b1ecff',shield:'#99dcff',stealth:'#d8b3ff'})[e.id]||(e.kind==='debuff'?red:ally);
+  flag(c,x,y,label,color);
+  const matrix=c.getTransform(),center=matrix.transformPoint({x,y});
+  pins.push({x:center.x,y:center.y,w:Math.max(12,label.length*5.9+5)*matrix.a,h:12*matrix.d,who:a.name,e})
+ }
+ c.restore()
+}
+function token(c,a,active,sel,showBadge){
  const bad=!!a.bad,team=bad?enemy:ally,life=clamp(a.hp/a.max),r=active?42:39;
  c.save();
  if(a.pinned||a.pinnedTo){c.translate(a.bad?27:-27,0);c.scale(.74,.77)}
@@ -1090,7 +1148,7 @@ function token(c,a,active,sel){
   const width=a.hp>=100?47:36;
   c.beginPath();c.roundRect(-width/2,-13,width,26,10);paint(c,'#171217','#150e13',5);paint(c,null,team,1.8);
   text(c,a.hp,0,1,19,life<=.3?'#ffa485':'#fff7db',width-6,0);c.restore();
-  const status=badge(a);if(status)flag(c,-30,-25,...status);
+  const status=badge(a);if(showBadge&&status)flag(c,-30,-25,...status);
   const labelWidth=Math.max(66,Math.min(131,18+a.name.length*12));
   const under=gradient(c,-labelWidth/2,0,labelWidth/2,0,['#0b0b1100','#0b0b11bf','#0b0b11df','#0b0b11bf','#0b0b1100']);
   rect(c,-labelWidth/2,43,labelWidth,24,under);
@@ -1101,13 +1159,19 @@ function token(c,a,active,sel){
 function avatar(c,a,pos,s,m){
  const [x,y]=pos,active=!s.phaseOver&&s.hero===a.id,sel=a.id===m.target,r=active?42:39,
   contact=Object.values(s.u).filter(v=>v.hp&&(a.contact===v.id||v.contact===a.id)),
-  key=[a.t,a.name,a.hp,a.max,active,sel,a.hidden,a.frozen,a.enraged,a.pinned,a.pinnedTo,badge(a)].join('|');
- c.save();c.translate(x,y-10);
+  key=[a.t,a.name,a.hp,a.max,active,sel,a.hidden,a.frozen,a.enraged,a.pinned,a.pinnedTo,m.effectPins?'flags46':badge(a)].join('|');
+ c.save();
+ const size=plan?Math.min(1,height(a.p)/118):1;
+ if(plan&&a.wide){
+  c.beginPath();c.roundRect(x-CW+3,y-height(a.p)/2+3,2*CW-6,height(a.p)-6,12);
+  paint(c,'#592c3170',sel||active?gold:'#f28472ac',sel?3.5:2)
+ }
+ c.translate(x,y-10*size);if(plan)c.scale(size,size);
  let img=tokens.get(key);
  if(!img){
   img=layer(160,160);
   const ctx=img.getContext('2d');ctx.lineJoin=ctx.lineCap='round';
-  ctx.translate(80,80);token(ctx,a,active,sel);
+  ctx.translate(80,80);token(ctx,a,active,sel,!m.effectPins);
   if(tokens.size>=96)tokens.delete(tokens.keys().next().value);
   tokens.set(key,img)
  }
@@ -1118,16 +1182,17 @@ function avatar(c,a,pos,s,m){
  c.drawImage(img,-80,-80);
  if(contact.length)dot(c,0,0,r+3,null,'#ea4a42',2.4);
  for(let other of contact){
-  const [u,v]=point(other.p);chevron(c,Math.atan2(v-y,u-x),Math.abs(v-y)>1?r+3:r+8,false)
+  const [u,v]=locate(other);chevron(c,Math.atan2(v-y,u-x),Math.abs(v-y)>1?r+3:r+8,false)
  }
  for(let guard of m.plan?.guards||[])if(guard.id===a.id){
   const [u,v]=point(guard.pt);chevron(c,Math.atan2(v-y,u-x),Math.abs(v-y)>1?r-3:r+10,true)
  }
+ if(m.effectPins)flags46(c,a,s,m.effectPins);
  c.restore()
 }
-function walking(path,v){
+function walking(path,v,a){
  const f=Math.max(0,Math.min(path.length-1,v)),i=Math.floor(f);
- return mix(point(path[i]),point(path[i+1]??path[i]),f-i)
+ return mix(locate(a,path[i]),locate(a,path[i+1]??path[i]),f-i)
 }
 function flight(c,from,to,kind,t){
  if(kind==='intercept'||kind==='melee'){
@@ -1170,21 +1235,21 @@ function animate(c,m){
  const first=activeEvents.find(e=>e.actor===a.id)||activeEvents[0]||{},victim=s.u[first.target]||s.u[fx.target],
   jump=fx.action==='jump'&&victim;
  if(path.length>1){
-  const p=path.map(point);line(c,p,'#171217ae',8);line(c,p,'#f6c47ac9',3.6,[8,10]);
+  const p=path.map(n=>locate(a,n));line(c,p,'#171217ae',8);line(c,p,'#f6c47ac9',3.6,[8,10]);
   if(!impact)for(const b of fx.guards||[])if(A.valid(b.pt)&&s.u[b.id])line(c,[point(s.u[b.id].p),point(b.pt)],'#ff8173',3,[6,9]);
  }
  const positions={};
  for(const unit of A.alive(s)){
   if(!next.u[unit.id]?.hp&&progress>.9)continue;
-  let pos=point(unit.p);
+  let pos=locate(unit);
   if(unit.id===a.id&&fx.action==='trap')pos=point(t<.24?unit.p:t<.7?fx.target:after.u[unit.id].p);
-  else if(unit.id===a.id&&path.length>1)pos=walking(path,travel);
+  else if(unit.id===a.id&&path.length>1)pos=walking(path,travel,unit);
   else if(unit.id===a.id&&jump){
-   let f=clamp(progress*2.1);pos=mix(point(unit.p),point(victim.p),f);pos[1]-=59*Math.sin(Math.PI*f)
-  }else if(impact&&after.u[unit.id])pos=point(after.u[unit.id].p);
+   let f=clamp(progress*2.1);pos=mix(locate(unit),plan&&unit.wide?locate(after.u[unit.id]):locate(victim),f);pos[1]-=59*Math.sin(Math.PI*f)
+  }else if(impact&&after.u[unit.id])pos=locate(after.u[unit.id]);
   const yielding=fx.trail?.yield?.find(r=>r.id===unit.id&&Math.abs(travel-r.step)<1);
-  if(yielding)pos=mix(point(unit.p),point(yielding.side),clamp((1-Math.abs(travel-yielding.step))*2.6));
-  if(unit.id===a.id&&first.type==='melee'&&victim)pos=mix(pos,point(victim.p),Math.sin(progress*Math.PI)*.27);
+  if(yielding)pos=mix(locate(unit),locate(unit,yielding.side),clamp((1-Math.abs(travel-yielding.step))*2.6));
+  if(unit.id===a.id&&first.type==='melee'&&victim)pos=mix(pos,locate(victim),Math.sin(progress*Math.PI)*.27);
   positions[unit.id]=pos
  }
  for(const [key,p] of Object.entries(positions)){
@@ -1237,9 +1302,9 @@ function rainTop43(c,m){
  c.save();
  for(const p of fx.area){
   const [x,y]=point(p);
-  rect(c,x-CW/2+2,y-CH/2+2,CW-4,CH-4,'#ef71273d','#ffb35c',2)
+  fillCell(c,p,2,'#ef71273d','#ffb35c',2)
  }
- for(const a of A.alive(s))avatar(c,a,point(a.p),s,m);
+ for(const a of A.alive(s))avatar(c,a,locate(a),s,m);
  for(const [i,p] of fx.area.entries()){
   const [x,y]=point(p),z=t-.48-.02*i;
   if(z<-.31)continue;
@@ -1265,14 +1330,29 @@ function draw(c,m){
  if(!m?.s)return;
  if(!pending)prepare();
  const s=m.anim?.before||m.s;
+ latest.set(c.canvas,m);fit43(s);
+ if(m.effectPins)m.effectPins.length=0;
+ if(plan&&!glade.ready(s)){
+  c.clearRect(0,0,1600,900);
+  prepare(s).then(()=>{if(latest.get(c.canvas)===m)draw(c,m)}).catch(e=>console.error('Волчья поляна',e));
+  return
+ }
+ if(!plan)glade?.reset(c.canvas);
  c.save();c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
- fit43(s);floor(c,s,m.grid!==false);
+ floor(c,s,m.grid!==false);
 
  if(m.anim?.fx.action==='rain')rainTop43(c,m);
  else if(m.anim)animate(c,{...m,plan:null});
  else{
   marks(c,m);parts(c,m.plan,s,m.time||0,m.action);
-  for(const a of A.alive(s))avatar(c,a,point(a.p),s,m);
+  for(const a of A.alive(s))avatar(c,a,locate(a),s,m);
+ }
+ if(plan){
+  if(m.deployment)for(const a of A.alive(s).filter(a=>!a.bad)){
+   const active=a.id===m.deployment.seat;
+   fillCell(c,a.p,3,null,active?'#ffdc8d':m.deployment.ready?.[a.id]?'#65e6aa':'#80604a',active?5:2)
+  }
+  glade.shields(c,s,undefined,undefined,()=>{if(latest.get(c.canvas)===m)draw(c,m)})
  }
  c.restore()
 }

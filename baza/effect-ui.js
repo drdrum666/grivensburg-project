@@ -15,12 +15,47 @@
         const active=rules.classPassive(player),other=buffs.filter(x=>!x.passive);
         return active?[active,...other]:other;
     }
+    // Card-only projection. Never feed the projected modifiers into combat calculations.
+    // Enemy marks, control and several timers exist only in the confirmed HF46 snapshot.
+    let lastSnap46=null, battle46=null;
+    const managed46=new Set(['presence','stealth','song','inspiring_riff','fortune','god_protection','god_wisdom',
+        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','disorientation','taunt','intercepted']);
+    function cardEffects(id,base,world,enemy=false) {
+        const room=root.GB46Room, t=room?.current;
+        if(!room?.active() || !t?.snap || !world?.battleOpen || t.no!==Number(world.battleNo) ||
+           !root.GB46UI?.effectsFor || !root.GB46Core?.state) return base;
+        if(lastSnap46!==t.snap){battle46=root.GB46Core.state(t);lastSnap46=t.snap;}
+        const a=battle46.u?.[id];
+        if(!a || a.bad!==enemy)return base;
+        const active=root.GB46UI.effectsFor(a,battle46);
+        const liveIds=new Set(active.map(e=>e.id));
+        const key=e=>e.id==='hamstring'?'trap':e.id==='spookPresence'?'presence':e.id;
+        const keep=e=>!managed46.has(key(e))&&!liveIds.has(key(e));
+        const out={buffs:base.buffs.filter(keep),debuffs:base.debuffs.filter(keep)};
+        const old=[...base.buffs,...base.debuffs];
+        const C=root.CombatRules,icons=C.EFFECT_ICONS;
+        const art={
+            trap:a.hamstring?icons.hamstring:'assets/icons/trap_icon.png',
+            song:C.SONGS[a.song<0?'funeral_march':'groovy_riff'].icon,
+            fortune:'assets/interface/lady_luck_store.webp',inspiring_riff:C.SONGS.inspiring_riff.icon,
+            intercepted:icons.intercept,taunt:'assets/gear/spells/aggro.webp',wolf_grip:icons.deep_wound,
+            riven_wound_bleed:icons.deep_wound,empowered:icons.god_wisdom,enraged:'assets/fx/wolf-rage.webp'
+        };
+        for(const e of active){
+            const prev=old.find(row=>key(row)===e.id);
+            const amount=e.id==='song'?a.song:e.id==='fury'?a.fury:e.id==='fear'?-1:0;
+            out[e.kind+'s'].push({...e,hf46Tip:e.tip,icon:art[e.id]||prev?.icon||icons[e.id],
+                modifiers:amount?{atk:amount,def:amount}:prev?.modifiers});
+        }
+        return out;
+    }
     function remaining(e, round) {
         if (Number(e.counter) > 0) return Number(e.counter);
         if (e.duration === 'turns') return Math.max(0,Number(e.turnsLeft) || 0);
         return Number(e.duration) > 0 ? Math.max(0,(Number(e.setRound) || 0) + Number(e.duration) - (Number(round) || 1)) : 0;
     }
     function text(e, round) {
+        if(e.hf46Tip)return e.hf46Tip;
         let out = explanations[e.id] || e.tooltip || e.name || e.id || 'Эффект';
         if(e.id==='presence' || e.id==='spookPresence')out=e.name+'\n'+explanations.presence;
         const mods = e.modifiers || {};
@@ -50,6 +85,7 @@
         if(e.passive&&e.unlocked===false)classes+=' passive-preview';
         const label = text(e, round), mod = e.id === 'drunk' && e.stage ? -e.stage : Number((e.modifiers || {}).atk) || 0;
         const counter = remaining(e,round);
+        if(e.hf46Tip&&mod&&counter>0)classes+=' live-pair';
         return '<span class="effect-icon ' + escape(kind + ' ' + classes) + '" tabindex="0" role="button" data-effect-tip="' + escape(label) + '" aria-label="' + escape(label) + '">'
             + '<span class="effect-letter">' + escape(e.id === 'hell_flex' ? '♫' : String(e.name || e.tooltip || e.id || '?')[0]) + '</span>'
             + (url ? '<img src="' + escape(url) + '" alt="" onerror="this.remove()">' : '')
@@ -87,6 +123,8 @@
         .effect-icon.debuff{--effect-color:#e8746a}.effect-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
         .effect-icon .effect-count,.effect-icon .effect-mod{position:absolute;z-index:3;right:-1px;bottom:-2px;min-width:16px;padding:1px 3px;box-sizing:border-box;border:1px solid var(--effect-color);border-radius:9px;background:#18120e;color:#fff;font:800 11px/1.2 'Segoe UI',sans-serif;text-align:center}
         .effect-icon .effect-mod{right:auto;left:-2px;color:var(--effect-color)}.effect-icon:focus-visible{outline:2px solid #f2d99c;outline-offset:2px}
+        .effect-icon.live-pair .effect-mod{bottom:auto;top:-2px}
+        :is(.buff-row,.debuff-row,.fx-marks,.marks,.gm-phone .enemy-eff-row) .effect-icon.live-pair :is(.effect-count,.effect-mod){font-size:10px;line-height:1;padding-block:0}
         .effect-icon.passive{box-shadow:0 0 7px #da913d;border-color:#eab961;color:#ffd78e}
         .skill-hint{display:inline-flex;max-width:100%;align-items:center;justify-content:center}.vit-skills .skill-hint{align-self:flex-start}.skill-hint:focus-visible{outline:2px solid #f2d99c;outline-offset:2px;border-radius:6px}.skill-hint>button:disabled{pointer-events:none}.list .skill-hint{display:flex;width:100%}\n        #effect-tooltip{position:fixed;z-index:2147483647;max-width:min(320px,calc(100vw - 20px));box-sizing:border-box;padding:10px 12px;border:1px solid #ba975b;border-radius:7px;background:#211b15;color:#f3eadb;box-shadow:0 5px 24px #000b;font:14px/1.4 'Segoe UI',sans-serif;white-space:pre-line;pointer-events:none}\n        #effect-tooltip.interactive{pointer-events:auto;max-height:calc(100vh - 20px);overflow:auto}#effect-tooltip .tip-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}#effect-tooltip button{font:inherit;padding:6px 12px;border:1px solid #b89965;border-radius:5px;background:#443525;color:#ffedc9;cursor:pointer}`;
         doc.head.appendChild(style);
@@ -174,7 +212,7 @@
         doc.addEventListener('scroll',e => { cancelPress(); if (!tip.contains(e.target)) hide(); },true); root.addEventListener('resize',()=>{cancelPress();hide();});
 
     }
-    root.EffectUI = {text,icon,remaining,spellText,cardBuffs,install,configureSkills,refreshSkills,hide:() => dismiss()};
+    root.EffectUI = {text,icon,remaining,spellText,cardBuffs,cardEffects,install,configureSkills,refreshSkills,hide:() => dismiss()};
     if (root.document?.head) {
         const badgeStyle=root.document.createElement('style');
         badgeStyle.textContent='.effect-icon.passive.passive-preview{filter:saturate(.55);border-style:dashed;box-shadow:none}';

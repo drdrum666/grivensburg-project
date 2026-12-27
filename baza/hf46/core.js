@@ -15,7 +15,7 @@ function cfg(room,opts){
  const b=room.battle,w=room.world,field=scenarios[b.scenarioId];
  const ids=opts.ids||Object.keys(room.players||{});
  const players=Object.fromEntries(ids.filter(k=>room.players?.[k]?.hp>0).map(k=>[k,room.players[k]]));
- return {field,players,enemies:room.enemies,items:opts.items||room.config?.items,seed:opts.seed,
+ return {field,players,id:opts.id,layoutSeed:opts.layoutSeed,classic:opts.classic??room.settings?.classic===true,enemies:room.enemies,items:opts.items||room.config?.items,seed:opts.seed,
    title:opts.title,d:({easy:0,normal:1,hard:2})[b.difficulty]??1,mode:room.settings?.diceMode==='d10'?'2d10':'d20',
    isDark:!!b.isDark,allow:room.settings?.allow!==false,number:w.battleNo??0,day:w.day||1,round:b.round||1,stage:b.scenarioId==='sc4_alpha'?1:0,previous:opts.previous}
 }
@@ -46,8 +46,8 @@ function open(room,opts){
     w.battleRecovery.wolfPause=null;b.wolfContinuation=null;w.storyChapter.wolfLink=null;
     note(room,'wave-'+opts.id,'Вожак вступает в бой. Раунд '+s.round+'. Отряд продолжает без отдыха.',opts.at);
  }
- note(room,opts.id,'Расстановка отряда · выберите позиции и подтвердите готовность',opts.at);
- if(living(s).every(a=>t.ready[a.id]))start(room,t,s,opts.at,opts,opts);
+ if(!s.glade?.continuation)note(room,opts.id,'Расстановка отряда · выберите позиции и подтвердите готовность',opts.at);
+ if(s.glade?.continuation||living(s).every(a=>t.ready[a.id]))start(room,t,s,opts.at,opts,opts);
  return room
 }
 function queue(room,s,t,stamp){
@@ -59,20 +59,24 @@ function queue(room,s,t,stamp){
  b.queueScope={battleNo:t.no,restoreId:room.world?.restoreId||''};
 }
 function positions(s,id){
- return A.cells.filter(p=>A.X(p)<4&&A.Y(p)<(s.rows||7)&&!s.ob[p]&&!values(s.u).some(a=>a.hp>0&&a.id!==id&&a.p===p))
+ return A.cells.filter(p=>A.X(p)<4&&A.Y(p)<(s.rows||7)&&A.floor(s,p)&&!A.at(s,p).some(a=>a.id!==id))
 }
 function require46(cond,msg){if(!cond)throw new Error(msg)}
 
 function start(room,t,s,at,cmd,ctx){
  const ids=living(s).map(a=>a.id);
- const next=D.begin({...cfg(room,{items:ctx.items,ids,seed:t.seed,previous:t.previous?JSON.parse(t.previous):null}),positions:Object.fromEntries(ids.map(k=>[k,s.u[k].p]))});
+ const validation=D.validateDeploy(s);
+ require46(validation.ok,validation.reason);
+ const next=D.begin({...cfg(room,{id:t.id,items:ctx.items,ids,seed:t.seed,classic:s.cfg.classic,previous:t.previous?JSON.parse(t.previous):null}),
+  glade:s.glade,legacyLayout:!s.glade,initial46:s.initial46,positions:Object.fromEntries(ids.map(k=>[k,s.u[k].p]))});
  require46(ids.every(k=>next.u[k]?.hp>0),'Состав отряда изменился');
- t.phase='play';t.snap=j(next);t.start=t.snap;t.previous=null;t.ready=null;t.due=at+500;
+ if(t.previous)D.sync(next,room.players,room.enemies);
+ t.phase='ready';t.awaitStart=true;t.snap=j(next);t.start=t.snap;t.previous=null;t.ready=null;t.due=at+500;
  queue(room,next,t,cmd.id);
- note(room,cmd.id,'Бой начался · '+next.queue.map(q=>next.u[q.id].name).join(' → '),at);
+ note(room,cmd.id,'Отряд готов · '+next.queue.map(q=>next.u[q.id].name).join(' → '),at);
 }
 function stageDice(room,t,s,need,at){
- const a=s.u[need.actor],def=need.kind==='defense',id=t.id+'-'+t.serial+'-'+need.index;
+ const a=s.u[need.actor],def=need.kind==='defense',id=t.id+'-'+t.pending.id+'-'+need.index;
  require46(a,'Нет участника для броска');
  t.need={...need,id};t.phase='dice';t.due=at+480;
  const pair=t.mode==='2d10';
@@ -91,20 +95,26 @@ function action(room,t,s,cmd,at){
   const caster=s.u[s.hero],max=C.faithManaOptions({...caster,power:caster.resource}).maxMana;
   require46(Number.isInteger(cmd.mana)&&cmd.mana>0&&cmd.mana<=max,'Неверное количество маны');
  }
- t.serial++;t.pending={...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
+ if(a==='double'&&cmd.secondTarget!=null)require46(v.secondTargets?.includes(cmd.secondTarget),'Вторая цель недоступна из позиции выстрела');
+ if(a==='revive')require46(D.actions(s).find(x=>x.id==='revive')?.levels.includes(cmd.level)&&room.players?.[target]?.hp===0,'Проверьте цель, Веру и уровень воскрешения');
+ t.serial++;t.pending={...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
  return resume(room,t,s,at);
 }
 function resume(room,t,s,at){
  const p=t.pending,rolls=values(p.rolls);
- const r=D.step(clone(s),p.action,p.target,{rolls,mana:p.mana,confirmMove:p.confirmMove===true});
+ const r=D.step(clone(s),p.action,p.target,{rolls,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
  require46(r,'Расчёт действия устарел');
- if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');stageDice(room,t,s,r.need,at);return}
+ if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
+   t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
+   room.battle.diceRoll=null;
+  }else stageDice(room,t,s,r.need,at);
+  return}
  const next=r.s,fx=r.fx,actor=room.players?.[p.actor];
  if(p.action==='trap'){
   const after=next.u[p.actor];
   require46(actor&&values(actor.inv).includes('trap')&&after.hidden&&after.p===fx.retreat&&
    after.p!==p.target&&next.traps.includes(p.target)&&after.trapCount===s.u[p.actor].trapCount-1&&
-   !next.extra&&next.hero===p.actor,'Клетка для капкана недоступна')
+   (s.mainSpent===p.actor ? !next.mainSpent&&after.extraRound===s.round : !next.extra&&next.hero===p.actor),'Клетка для капкана недоступна')
  }
  const changed={};
  for(const h of values(next.u).filter(x=>!x.bad)){
@@ -117,13 +127,19 @@ function resume(room,t,s,at){
    }
  }
  D.sync(next,room.players,room.enemies);
+ if(actor&&!s.queue[0]?.bonusAttack){
+   if(next.mainSpent===p.actor||!next.reply&&p.action!=='wait'&&p.action!=='sneak'&&next.u[p.actor]?.turn>s.u[p.actor]?.turn)actor.mainActionRound=s.round;
+   if(next.u[p.actor]?.extraRound===s.round)actor.extraActionRound=s.round
+ }
  for(const id of Object.keys(changed)){const a=room.players[id];a.itemRevision=p.id;a.battleVitalsId=p.id}
  const rows=values(fx.events),name=s.u[p.actor]?.name||'',dst=typeof p.target==='string'&&s.u[p.target]?.name;
  const msg=rows.map(x=>x.txt||x.text||x.message||x.detail).filter(x=>typeof x==='string').join(' · ');
  const label=D.actions(s).find(q=>q.id===p.action)?.name||p.action;
- note(room,p.id,name+' · '+label+(dst?' → '+dst:'')+(msg?' · '+msg.slice(0,650):''),at);
+ note(room,p.id,(rows.some(x=>x.type==='intercept')||fx.guards?.length?'Перехват · ':'')+name+' · '+label+(dst?' → '+dst:'')+(msg?' · '+msg:''),at);
  next.log=values(next.log).slice(-25);
- t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.mana!=null?{mana:p.mana}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
+ t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
+   ...(p.level!=null?{level:p.level}:{}),...(p.secondTarget!=null?{secondTarget:p.secondTarget}:{}),
+   ...(p.fortune?{fortune:p.fortune}:{}),...(p.kept?{kept:p.kept}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
  t.event={id:p.id,before:t.snap,fx:j(fx),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
@@ -159,12 +175,22 @@ function apply(room,cmd,ctx={}){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
- if(t.phase==='deploy'){
+ if(t.phase==='ready'){
+  require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
+  t.phase='play';t.awaitStart=null;t.launched=at;t.due=at+2100;t.camera={uid:cmd.id,mode:'action'};
+  note(room,cmd.id,'В бой!',at)
+ }else if(t.phase==='announce'&&cmd.kind==='tick'){
+  require46(ctx.gm&&at>=t.due,'Объявление атаки');
+  stageDice(room,t,s,t.announcement,at);t.announcement=null
+ }else if(t.phase==='deploy'){
   require46(a&&!a.bad&&a.hp>0,'Выберите своего героя');
   t.seatRev??={};t.ready??={};
   if(cmd.kind==='place'){
     require46(positions(s,who).includes(cmd.cell),'Клетка занята');
-    a.p=cmd.cell;t.ready[who]=false;t.snap=j(s)
+    a.p=cmd.cell;
+    const validation=D.validateDeploy(s);
+    require46(validation.ok,validation.reason);
+    t.ready[who]=false;t.snap=j(s)
   }else if(cmd.kind==='ready'){
     require46(cmd.cell===a.p,'Сначала выберите клетку');
     t.ready[who]=cmd.on===true;
@@ -174,7 +200,7 @@ function apply(room,cmd,ctx={}){
  }else if(cmd.kind==='tick'){
   require46(ctx.gm,'Ожидание ведущего');
   if(t.phase==='anim'&&at>=t.min&&(at>=(t.watching===t.event.id?t.watch:t.due)||t.ack===t.event.id)){
-   t.phase=s.phaseOver?'ended':'play';t.due=at+380;t.ack=null;
+   t.phase=s.phaseOver?'ended':'play';t.due=at+(s.u[s.hero]?.bad&&t.last?.kind==='defense'?3000:380);t.ack=null;
    if(s.phaseOver){
      t.pending=null;t.need=null;t.watching=null;
      room.battle.queue=null;room.battle.awaitingRoll=null;
@@ -184,17 +210,58 @@ function apply(room,cmd,ctx={}){
   else throw Error('Идёт показ результата')
  }else if(t.phase==='dice'){
   require46(cmd.kind==='roll'&&cmd.needId===t.need.id&&t.need.actor===who,'Бросок уже принят или принадлежит другому участнику');
-  const roll=C.parseRollInput(cmd.input,t.mode==='d20'?'d20':'d10');
+  const prior=t.need.fortune===true,keep=prior&&cmd.keep===true;
+  const roll=keep?{faces:values(t.need.firstFaces),rawTotal:t.need.first}:C.parseRollInput(cmd.input,t.mode==='d20'?'d20':'d10');
   require46(roll,t.mode==='d20'?'Введите число 1–20':'Введите обе грани от 1 до 10 через пробел');
   const b=room.battle;
   require46(b.diceRoll?.rollId===t.need.id,'Устаревший запрос броска');
+  if(cmd.boost!=null){
+   const p=t.pending;
+   require46(!prior&&p?.actor===who&&who===s.hero&&!a.bad&&!s.reply&&!s.queue[0]?.bonusAttack&&
+    t.need.kind==='attack'&&t.need.type!=='intercept'&&t.need.index===0&&!values(p.rolls).length,'Усиление недоступно для этого броска');
+   if(a.t==='warrior'&&p.action==='attack'&&['power','spin'].includes(cmd.boost)){
+    const id=cmd.boost,tar=id==='spin'?'self':p.target;
+    const plan=D.plan(s,id,tar);
+    require46(plan.ok&&(id!=='spin'||plan.victims.includes(p.target)),plan.reason||'Цель вне радиуса Вихря');
+    const ask=D.step(s,id,tar,{confirmMove:p.confirmMove})?.need;
+    require46(ask&&ask.actor===who&&ask.index===0&&ask.kind==='attack'&&ask.type===id,'Нельзя менять порядок перехватов');
+    p.action=id;p.target=tar;t.need={...t.need,...ask}
+   }else{
+    require46(a.t==='mage'&&['fire','spark','ice','rain'].includes(p.action)&&['50','100','current'].includes(cmd.boost),'Недоступное усиление');
+    const cost=cmd.boost==='current'?a.resource:Number(cmd.boost);
+    const move=cost===a.resource?'empower':cost===50&&a.resource>50?'empower50':'';
+    require46(cost>0&&cost<=a.resource&&D.actions(s).some(o=>o.id===move&&!o.disabled),'Недостаточно Арканы или дополнительное действие уже потрачено');
+    p.arcana=move
+   }
+  }
+  // A fortune choice has a separate id and revision. No partial roll reaches the
+  // damage tape, and retries can never spend two charges for the same attack.
+  const p=t.pending,world={battleNo:s.number},eligible=!a.bad&&who===s.hero&&!s.reply&&!s.queue[0]?.bonusAttack&&
+   t.need.kind==='attack'&&t.need.type!=='intercept'&&!p.fortune?.spent&&
+   ['attack','staff','shadow','hamstring','power','spin','double','fire','rain','ice','spark','heal'].includes(p.action);
+  const choice=eligible?C.startFortuneChoice(a.facts,world,prior?t.need.first:roll.rawTotal,true):null;
+  if(!prior&&choice&&!values(t.autoIds).includes(who)){
+   const id=t.need.id+'-fortune';
+   t.need={...t.need,fortune:true,id,first:roll.rawTotal,firstFaces:roll.faces};
+   b.diceRoll={...b.diceRoll,rollId:id,updatedAt:at};
+   t.rev++;t.updated=at;
+   return room
+  }
+  if(prior){
+   require46(choice,'Переброс уже использован');
+   const accepted=C.acceptFortune(a.facts,world,keep?choice:C.rerollFortune(choice,roll.rawTotal),false,p.action==='double');
+   const spent=accepted.fortuneCharges[choice.chargeId].spent===true;
+   if(spent)p.fortune={...accepted.choice,spent,index:t.need.index,firstFaces:t.need.firstFaces};
+   else p.kept={...p.kept,['i'+t.need.index]:t.need.first};
+   note(room,cmd.id+'-fortune','Госпожа Удача · '+a.name+' · '+(keep?'оставлено '+t.need.first:'переброс '+t.need.first+' → '+roll.rawTotal),at)
+  }
   b.diceRoll={...b.diceRoll,...roll,phase:'resolved',updatedAt:at};
   t.pending.rolls=values(t.pending.rolls);t.pending.rolls.push(roll.rawTotal);
   t.pending.dice=values(t.pending.dice);t.pending.dice.push({actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal});
   // Replay the immutable tape to the next unsupplied die. This is a read-only
   // preview of exactly the same arithmetic resume() will eventually commit.
   const calculations=[];
-  D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,confirmMove:t.pending.confirmMove,
+  D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
     onCalc:r=>{
       // Replaying the tape also emits earlier intercepts and defenses.
       if(r.actor!==who||r.kind!==t.need.kind||r.raw!==roll.rawTotal)return;
@@ -202,8 +269,8 @@ function apply(room,cmd,ctx={}){
       calculations.push(r)
     }});
   const calc=t.need.kind==='defense'?calculations.at(-1):calculations[0];
-  t.last={who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
-  note(room,cmd.id,a.name+' · '+(t.need.kind==='defense'?'защита':'атака')+' · '+roll.faces.join(' + ')+(roll.faces.length>1?' = '+roll.rawTotal:''),at);
+  t.last={at,type:t.need.type,target:t.need.target,who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
+  note(room,cmd.id,(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':t.need.type==='heal'?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · '+roll.faces.join(' + ')+(roll.faces.length>1?' = '+roll.rawTotal:''),at);
   t.phase='cast';t.due=at+(['card','combo'].includes(t.rollFormat)?3000:1750);t.need=null
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
@@ -218,7 +285,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.3 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.8 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -242,10 +309,12 @@ function gmAdjust46(room,edit){
   }
   const p=room.players?.[a.id];
   require46(p,'Состав отряда изменился.');
-  for(const key of ['hp','mp','resource','secondWindDay','tempHP']){
+  for(const key of ['hp','mp','resource','secondWindDay','tempHP','tempMP']){
    if(a[key]===was[key])continue;
    if(previous?.u?.[a.id])previous.u[a.id][key]=a[key];
-   if(key==='tempHP'){
+   if(key==='tempMP'){
+    if(a.hasWisdom||p.resourcePools?.version===1)p.resourcePools={...p.resourcePools,version:1,mp:a.tempMP||0}
+   }else if(key==='tempHP'){
     if(a.hasPrayer||p.resourcePools?.version===1)p.resourcePools={...p.resourcePools,version:1,hp:a.tempHP||0}
    }else p[key==='resource'&&['priest','mage'].includes(a.t)?'power':key]=a[key];
    p.battleVitalsId=edit.id
@@ -263,5 +332,30 @@ function gmAdjust46(room,edit){
  note(room,edit.id,next.event,edit.at);
  return room
 }
-g.GB46Core={gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
+// HF46: play the two short bard cues only after the GM has accepted the roll.
+// The long background belongs to the existing GM music overlay, not this queue.
+function onBardRoll(screen,play){
+ const key='gb46:bard:'+screen;
+ let seen=new Set();
+ try{seen=new Set(JSON.parse(g.sessionStorage.getItem(key)||'[]'))}catch{}
+ return ()=>{
+  const t=g.GB46Room?.current,last=t?.last;
+  if(last?.type!=='song'||!last.id||seen.has(last.id)||Math.abs(now()-last.at)>6000)return;
+  const cast=t.phase==='cast',event=cast?t.pending:t.phase==='anim'?t.event:null;
+  if(!event?.id||last.id!==t.id+'-'+event.id+'-0')return;
+  // A slow receiver may see the animation before it sees the cast.
+  const fx=cast?event:JSON.parse(event.fx);
+  const spell=fx.action==='song'?'groovy_riff':fx.action==='march'?'funeral_march':'';
+  if(!spell||fx.actor!==last.actor)return;
+  const a=state(t).u[last.actor];
+  if(a?.t!=='bard'||a.bad||!g.resolveSpellSound)return;
+  seen.add(last.id);
+  if(seen.size>12)seen.delete(seen.values().next().value);
+  try{g.sessionStorage.setItem(key,JSON.stringify([...seen]))}catch{}
+  const pick=(parseInt(event.id.slice(-6),36)||0)/36**6;
+  const cue=g.resolveSpellSound(spell,a.facts?.race,a.facts?.gender,()=>pick);
+  if(cue)play(last.actor,spell,cue)
+ }
+}
+g.GB46Core={onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
 })(window);

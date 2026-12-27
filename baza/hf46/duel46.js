@@ -2,6 +2,11 @@
 (function(host){
 "use strict";
 const realm={CombatRules:host.CombatRules};
+const gladeRules=()=>{
+ const R=host.WolfGladeRules;
+ if(!R?.Ground||!R.Cover||!R.Glade)throw Error('Не загружены правила «Волчьей поляны». Проверьте wolf-glade-rules.js.');
+ return R
+};
 (function(root){
 'use strict';
 const TRAP_PRICE=2,AGGRO_RADIUS=2,W=11,H=7,N=W*H,C=root.CombatRules;
@@ -11,8 +16,16 @@ const name=p=>valid(p)?'АБВГДЕЖЗИКЛ'[X(p)]+(Y(p)+1):'—';
 const dist=(p,q)=>Math.abs(X(p)-X(q))+Math.abs(Y(p)-Y(q));
 const around=p=>[p+1,p-W,p+W,p-1].filter(i=>valid(i)&&dist(i,p)===1);
 const dup=o=>JSON.parse(JSON.stringify(o));
-const alive=s=>Object.values(s.u).filter(a=>a.hp>0),at=(s,p)=>alive(s).filter(a=>a.p===p);
-const free=(s,p)=>valid(p)&&!s.ob[p]&&!at(s,p).length;
+const alive=s=>Object.values(s.u).filter(a=>a.hp>0);
+// All paths are anchor paths. A large actor is still one target and one ID.
+const tiles=(a,p=a.p)=>a.wide&&X(p)<W-1?[p,p+1]:[p];
+const at=(s,p)=>alive(s).filter(a=>a.p===p||a.wide&&X(a.p)<W-1&&a.p+1===p);
+const floor=(s,p)=>valid(p)&&!s.ob[p]&&(!s.glade||Y(p)<s.rows&&!s.glade.activeBossReserve?.includes(p));
+const free=(s,p)=>floor(s,p)&&!at(s,p).length;
+const fits=(s,a,p)=>floor(s,p)&&(!a.wide||X(p)<W-1&&floor(s,p+1));
+const stand=(s,a,p,except)=>fits(s,a,p)&&tiles(a,p).every(q=>at(s,q).every(b=>b===a||b===except));
+const distance=(a,b,p=a.p,q=b.p)=>!a.wide&&!b.wide?dist(p,q):
+ Math.abs(Y(p)-Y(q))+Math.max(0,X(p)-X(q)-Number(!!b.wide),X(q)-X(p)-Number(!!a.wide));
 const linked=(s,a)=>alive(s).some(b=>b.contact===a.id||a.contact===b.id);
 const grade=(p,t)=>dist(p,t);
 const options={trap:'Капкан',pass:'Уступи дорогу',spin:'Вихрь',aggro:'Агр',wolf:'Лютоволк',area:'Прицел'};
@@ -20,11 +33,11 @@ const role={warrior:'Варрен',priest:'Элира',rogue:'Шейд',archer:'
 const base={warrior:43,priest:28,archer:25,rogue:25,bard:22,mage:22,bandit:24,chief:49,bowman:19,direwolf:22,wolf:16};
 const cells=Array.from({length:N},(_,n)=>n);
 function area(p,r,include=true){return cells.filter(i=>dist(i,p)<=r&&(include||i!==p))}
-function affected(s,loc,except){return alive(s).filter(o=>loc.includes(o.p)&&o.id!==except)}
-function openSide(s,ally,pathY){
- if(linked(s,ally)||ally.lock||ally.pinned||ally.stun||ally.frozen)return -1;
+function affected(s,loc,except){return alive(s).filter(o=>(loc.includes(o.p)||o.wide&&loc.includes(o.p+1))&&o.id!==except)}
+function openSide(s,ally,pathY,used){
+ if(linked(s,ally)||ally.lock||ally.pinned||ally.pinnedTo||ally.stun||ally.frozen)return -1;
  const p=ally.p;
- const v=[p-W,p+W].find(i=>free(s,i)&&!s.traps.includes(i)&&Y(i)!==pathY);
+ const v=[p-W,p+W].find(i=>Y(i)!==pathY&&fits(s,ally,i)&&tiles(ally,i).every(q=>free(s,q)&&!s.traps.includes(q)&&!used.has(q)));
  return v??-1
 }
 /* A step into a friendly cell is a complete horizontal transit. It cannot
@@ -32,9 +45,11 @@ function openSide(s,ally,pathY){
 function route(s,id,goals,config={}){
  // Во время поиска позиции неизменны. Лютоволк и его жертва могут делить клетку.
  const occupied=new Array(N);
- for(const u of alive(s))if(valid(u.p))(occupied[u.p]??=[]).push(u);
- const vacant=p=>valid(p)&&!s.ob[p]&&!occupied[p];
- const a=s.u[id],start=a.p,targets=goals.filter(p=>vacant(p)||p===start||config.trigger?.includes(p));
+ const a=s.u[id],start=a.p;
+ for(const u of alive(s))if(u!==a&&valid(u.p))for(const q of tiles(u))(occupied[q]??=[]).push(u);
+ const busy=p=>occupied[p]||a.wide&&occupied[p+1];
+ const vacant=p=>fits(s,a,p)&&!busy(p);
+ const targets=goals.filter(p=>vacant(p)||p===start||!a.wide&&fits(s,a,p)&&config.trigger?.includes(p));
  if(!targets.length)return null;
  // Keep the real occupancy when choosing destinations. Only passing through
  // a concealed opponent is possible, never ending the move on that opponent.
@@ -54,18 +69,30 @@ function route(s,id,goals,config={}){
   let cost=v.cost;
   for(let added=mask^v.mask;added;added&=added-1)cost++;
   for(let to of around(p)){
-   if(seen.has(offset+to)||s.ob[to])continue;
+   if(seen.has(offset+to)||!fits(s,a,to))continue;
    let via=[],motion=[];
-   if(!config.mist&&occupied[to]){
+   if(!config.mist&&busy(to)){
     if(!s.allow||Y(p)!==Y(to))continue;
-    const dx=to-p;
-    while(valid(to)&&Y(p)===Y(to)&&!s.ob[to]&&occupied[to]){
-     const occupants=occupied[to],friend=occupants[0];
-     if(occupants.length!==1||friend.id===id||friend.bad!==a.bad)break;
-     const side=openSide(s,friend,Y(p));if(side<0)break;
-     via.push(to);motion.push({id:friend.id,origin:to,side,step:v.path.length+via.length-1});to+=dx
+    const dx=to-p,shifts=new Map(),used=new Set();
+    // A horizontal crossing can span several steps of the same wide unit.
+    // Book one side niche per ally, with no risk roll during that transit.
+    let allowed=true;
+    while(Y(p)===Y(to)&&fits(s,a,to)&&busy(to)){
+     for(const q of tiles(a,to)){
+      const occupants=occupied[q];if(!occupants)continue;
+      const friend=occupants[0];
+      if(occupants.length!==1||friend.bad!==a.bad){allowed=false;break}
+      if(shifts.has(friend.id))continue;
+      const side=openSide(s,friend,Y(p),used);if(side<0){allowed=false;break}
+      for(const n of tiles(friend,side))used.add(n);
+      const yieldStep={id:friend.id,origin:friend.p,side,step:v.path.length+via.length};
+      shifts.set(friend.id,yieldStep);motion.push(yieldStep)
+     }
+     if(!allowed)break;
+     via.push(to);to+=dx
     }
-    if(!vacant(to)||Y(to)!==Y(p)||seen.has(offset+to))continue
+    if(!allowed||!vacant(to)||Y(to)!==Y(p)||seen.has(offset+to))continue;
+    if(s.glade)for(const shift of motion)shift.until=v.path.length+via.length-1
    }
    open.push({p:to,path:v.path.concat(via,to),yield:v.yield.concat(motion),mask,cost})
   }
@@ -91,11 +118,11 @@ function intercept(s,plan,id,goalId){
     (b.init||0)-(a.init||0)||a.id.localeCompare(b.id))
  }
  for(let step=0;step<plan.path.length-1;step++){
-  const yielding=plan.yield.some(a=>a.step===step);
+  const yielding=plan.yield.some(a=>step>=a.step&&step<=(a.until??a.step));
   const pt=plan.path[step];
   for(const g of candidates){
    if(yielding&&!g.hidden)continue;
-   if(dist(pt,g.p)!==1||events.some(u=>u.id===g.id))continue;
+   if(distance(s.u[id],g,pt)!==1||events.some(u=>u.id===g.id))continue;
    const event={id:g.id,step,pt};
    if(g.t==='rogue'&&g.hidden)event.glance=true;
    events.push(event)
@@ -103,7 +130,7 @@ function intercept(s,plan,id,goalId){
  }
  return events
 }
-root.Arena={TRAP_PRICE,AGGRO_RADIUS,W,H,N,xy,X,Y,name,dist,valid,cells,around,area,free,linked,at,alive,dup,role,options,route,interceptors,intercept};
+root.Arena={tiles,fits,stand,distance,affected,floor,TRAP_PRICE,AGGRO_RADIUS,W,H,N,xy,X,Y,name,dist,valid,cells,around,area,free,linked,at,alive,dup,role,options,route,interceptors,intercept};
 })(realm);
 (function(g){
  const A=g.Arena,all={},p=(type,x,y,w=1,h=1)=>({type,x,y,w,h});
@@ -189,7 +216,7 @@ const level=(s,p)=>s.high?.[p]?1:0;
 const neighbours=A.cells.map(around);
 const rays=new Array(N*N);
 const steps=(p,q)=>Math.max(Math.abs(X(p)-X(q)),Math.abs(Y(p)-Y(q)));
-const occupied=s=>new Set(A.alive(s).map(a=>a.p));
+const occupied=s=>new Set([...A.alive(s).flatMap(a=>A.tiles(a)),...(s.glade?.activeBossReserve||[])]);
 const movable=a=>a&&a.hp>0&&!a.frozen&&!a.lock&&!a.stun&&!a.pinned&&!a.pinnedTo;
 /* Проход через центры клеток. Время пересечения вертикальной и горизонтальной
    границы сравнивается целыми числами, поэтому луч симметричен при смене сторон.
@@ -222,8 +249,14 @@ function stop(ob,r){
  return null
 }
 function line(s,from,to){
- if(!valid(from)||!valid(to))return {path:[],blocked:true,block:null,cover:false,penalty:0,low:[]};
+ if(!valid(from)||!valid(to)||s.glade&&(Y(from)>=s.rows||Y(to)>=s.rows))return {path:[],blocked:true,block:null,cover:false,penalty:0,low:[]};
  const r=ray(from,to),{path}=r,ob=s.ob,block=stop(ob,r),low=[];
+ if(s.glade){
+  if(block!==null)return {path,blocked:true,block,cover:false,penalty:0,low};
+  const R=gladeRules(),shot=R.Cover.check(R.Glade.catalog,s.glade.objects,R.fromIndex(from,s.rows),R.fromIndex(to,s.rows));
+  const cell=shot.covered?R.toIndex(shot.cell,s.rows):null;
+  return {path,blocked:false,block:null,cover:shot.covered,coverCell:cell,blocker:shot.blocker?.id||null,penalty:0,low:shot.covered?[cell]:[]}
+ }
  let penalty=0,cover=false;
  // Один куст 2×2 считается один раз от ближайшего края. Вплотную к цели
  // даёт +1 защиты. Одна свободная клетка с любой стороны мешает обоим.
@@ -238,6 +271,14 @@ function line(s,from,to){
   }
  }
  return {path,blocked:block!==null,block,cover,penalty,low}
+}
+// Resolve the closest legal ray at the final firing position. Do not use
+// perceived cover as a reason to aim through the front half of a target.
+function shot(s,p,t){
+ if(!t.wide)return line(s,p,t.p);
+ const [a,b]=A.tiles(t).sort((x,y)=>A.dist(p,x)-A.dist(p,y));
+ const near=line(s,p,a);
+ return near.blocked?line(s,p,b):near
 }
 // Перепад высоты непроходим для обычного хода, тумана и уступающего союзника.
 // Временная маска не меняет исходное поле.
@@ -257,7 +298,8 @@ function route(s,id,goals,config={}){
    // Hitting a hidden occupied trap stops the runner at its near edge. It
    // cannot finish on the rogue or push the concealed unit out of the cell.
    if(s.traps.includes(shade.p)){transit.push(shade.p);trigger.push(shade.p);continue}
-   if(!A.interceptors(s,id,config.goalId).some(b=>!b.hidden&&A.dist(b.p,shade.p)===1&&eligible44(s,a,b,shade.p)))transit.push(shade.p)
+   const anchors=a.wide&&X(shade.p)>0?[shade.p,shade.p-1]:[shade.p];
+   if(!A.interceptors(s,id,config.goalId).some(b=>!b.hidden&&anchors.some(q=>A.fits(s,a,q)&&A.distance(a,b,q)===1)&&eligible44(s,a,b,shade.p)))transit.push(shade.p)
   }
   config={...config,mistTransit:transit,trigger};
  }
@@ -282,23 +324,25 @@ function approachSafe(s,id,goals,goalId=null){
   if(b.hidden||!eligible44(s,a,b,a.p))continue;
   // Если перехват уже на старте, его нельзя избежать ни на одном пути.
   // Сама попытка всё равно рассчитывается в guards().
-  if(A.dist(a.p,b.p)===1)continue;
+  if(A.distance(a,b)===1)continue;
   risk??=new Uint32Array(N);
-  for(const p of neighbours[b.p])risk[p]|=bit;
+  if(a.wide||b.wide){
+   for(const p of A.cells)if(A.fits(s,a,p)&&A.distance(a,b,p)===1)risk[p]|=bit
+  }else for(const p of neighbours[b.p])risk[p]|=bit;
   bit*=2
  }
  return route(s,id,goals,{risk,goalId})
 }
 function aim(s,id,target,trail){
- return {...trail,guards:guards(s,trail,id),line:line(s,trail.p,target.p)}
+ return {...trail,guards:guards(s,trail,id),line:shot(s,trail.p,target)}
 }
 // Смещение является частью конкретного выстрела. Выбирать произвольную
 // клетку нельзя. Обычная траектория сначала пробует 1–2 шага вверх или вниз.
 function shift(s,id,targetId){
  const a=s.u[id],t=s.u[targetId];
- if(!movable(a)||!t||!t.hp||stop(s.ob,ray(a.p,t.p))===null)return null;
+ if(!movable(a)||!t||!t.hp||!shot(s,a.p,t).blocked)return null;
  const start=a.p,busy=occupied(s),f=flat(s,level(s,start));
- const clear=p=>stop(s.ob,ray(p,t.p))===null;
+ const clear=p=>t.wide?!shot(s,p,t).blocked:stop(s.ob,ray(p,t.p))===null;
  let dirs=[-W,W];
  for(let n=1;n<=2;n++){
   dirs=dirs.filter(d=>valid(start+n*d)&&!busy.has(start+n*d)&&!f.ob[start+n*d]);
@@ -415,7 +459,7 @@ function planStairs(s,id,goals,config={}){
  }
  return best
 }
-g.Sight={opaque,line,shift,route,approachSafe,guards,level,stairs,planStairs,stairOptions};
+g.Sight={opaque,line,shot,shift,route,approachSafe,guards,level,stairs,planStairs,stairOptions};
 })(realm);
 
 
@@ -432,6 +476,8 @@ const spells={
 const names={attack:'Атака',fire:'Огненный шар',spark:'Огненная стрела',ice:'Ледяная стрела',heal:'Исцеляющий луч',spin:'Вихрь',power:'Усиленный удар',aggro:'Агр на месте',charge:'Рывок и агр',block:'Глухая оборона',trap:'Капкан',shadow:'Удар из тени',song:'Качевый риф',retreat:'Отступить',climb:'Подняться',descend:'Спуститься',pass:'Пропустить ход',double:'Две стрелы в цель',mark:'Метка охотника',potion:'Зелье здоровья',howl:'Устрашающий вой',jump:'Прыжок',roar:'Ярость бандитов',prayer:'Божья защита',empower:'Влить аркану'};
 names.staff='Разряд посоха';names.wait='Ожидание';names.potionmp='Зелье маны';names.empower50='Влить 50%';
 names.rain='Огненный дождь';
+Object.assign(names,{meditate:'Медитация',revive:'Воскрешение',wisdom:'Божья мудрость',
+ march:C.SONGS.funeral_march.name,inspiring:C.SONGS.inspiring_riff.name,fortune:'Госпожа Удача',double:'Двойной выстрел'});
 names.faithMana='Вера → мана';names.hamstring='Подрезать сухожилие';
 const rainCenters43=new Map();
 function rainCenters(s){
@@ -452,6 +498,21 @@ const team=(s,bad)=>A.alive(s).filter(a=>a.bad===bad);
 const boss=a=>['ratKing','chief','direwolf'].includes(a.t);
 const same=(s,p,q)=>G.level(s,p)===G.level(s,q);
 const sides=(s,p)=>A.around(p).filter(q=>A.Y(q)<(s.rows||7)&&same(s,p,q));
+// Anchors whose footprints touch the target by an edge, including above
+// or below the right cell. Do not treat the seam inside a boss as a side.
+function contactCells(s,a,t){
+ if(!a.wide&&!t.wide)return sides(s,t.p);
+ const out=new Set();
+ for(const q of A.tiles(t))for(const p of sides(s,q)){
+  for(const anchor of a.wide?[p,p-1]:[p]){
+   if(A.fits(s,a,anchor)&&A.distance(a,t,anchor)===1)out.add(anchor)
+  }
+ }
+ return [...out]
+}
+function flank(a,t,dir){
+ return A.X(t.p)+(dir>0?(t.wide?2:1):-(a.wide?2:1))
+}
 const ids=arr=>arr.map(t=>t.id);
 const blocked=a=>a.frozen||a.stun||a.pinned;
 function rng(s){
@@ -466,7 +527,7 @@ function newRound(s){
  for(const a of A.alive(s)){
   a.used=false;
   if(!a.bad)expirePrayer(s,a);
-  if(a.songUntil<s.round)a.song=0;
+  if(a.songUntil<s.round){a.song=0;delete a.facts.song}
   if(a.markUntil<s.round)a.hunted=false;
   if(a.armorUntil<s.round)a.armor=0;
   if(a.furyUntil<s.round)a.fury=0;
@@ -477,7 +538,8 @@ function newRound(s){
   const i=s.queue.findIndex(q=>q.id===s.cfg.first);
   if(i>0)s.queue.unshift(s.queue.splice(i,1)[0])
  }
- s.interceptOrder=s.queue.map(b=>b.id)
+ s.interceptOrder=s.queue.map(b=>b.id);
+ refreshSupport46(s)
 }
 // The short hall has a sealed back edge. Logical movement, aim, pathfinding,
 // lane highlights and both cameras share the same active row count.
@@ -526,7 +588,7 @@ function player(id,p,opts){
  // HF45 stores faith/arcana in power and rage/mood in resource.
  const resource=cls==='archer'?0:number(powers?p.power:p.resource,t==='warrior'?C.rageOnBattleStart(0,0,world.day,maxResource):0);
  const concealed=p.hidden46?.battleNo===world.battleNo?p.hidden46.hidden:p.hidden;
- const facts=select(p,'drunk hangoverAfterBattle effects prayer prayers song mercenary companionKey secondWindDay meditateUsedDay inspiringSong fortuneCharges race raceBonus gender portrait resourcePools');
+ const facts=select(p,'drunk hangoverAfterBattle effects prayer prayers song mercenary companionKey secondWindDay meditateUsedDay reviveUsedDay fortuneUsedDay learnedSongs inspiringSong fortuneCharges race raceBonus gender portrait resourcePools');
  if(facts.effects)facts.effects=values(facts.effects);
  return {id,t,type:t,cls,bad:false,facingX:1,name:p.name||A.role[t]||id,...identify(t,p),slots,
   init:combat.init,hp:Math.max(0,number(p.hp,max)),max,maxHP:max,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
@@ -537,6 +599,9 @@ function player(id,p,opts){
   pots:inv.filter(k=>k==='potion_hp').length,mpPots:inv.filter(k=>k==='potion_mp').length,trapCount:inv.filter(k=>k==='trap').length,
   secondWindDay:p.secondWindDay,ordinaryMaxHP:p.resourcePools?.hpBaseMax||(vit.temporaryMaxHP?vit.ordinaryMaxHP:max),
   tempHP:Math.min(number(p.hp),C.resourceView(p,vit).hp.temporary),hasLight,
+  ordinaryMaxMP:p.resourcePools?.mpBaseMax??(vit.temporaryMaxMP?vit.ordinaryMaxMP:maxMP),
+  tempMP:Math.min(number(p.mp),C.resourceView(p,vit).mp.temporary),hasWisdom:!!C.activePrayer(p,world,'god_wisdom'),
+  ...(C.songActive(p,world.round,world.battleNo)?{song:C.songModifier(p,world.round,world.battleNo),songUntil:p.song.until}:{}),
   baseStats:stats.total,hasPrayer:!!C.activePrayer(p,world,'god_protection'),
   mercenary:!!p.mercenary,facts}
 }
@@ -575,6 +640,116 @@ function enemy(id,e){
 }
 const firstOf=(s,t)=>values(s.u).find(a=>a.t===t&&a.hp>0);
 const dire=s=>values(s.u).find(a=>a.t==='direwolf');
+// Glade 1.7.1. Only the opener of a new battle asks the generator for a
+// layout. Deploy/ready, replay and the second phase consume the saved plan.
+function startCells(s,R){
+ return {heroes:team(s,false).map(a=>R.fromIndex(a.p,s.rows)),
+         enemies:team(s,true).map(a=>R.fromIndex(a.p,s.rows))}
+}
+function validateDeploy(s){
+ if(!s.glade)return {ok:true};
+ const R=gladeRules(),v=s.glade,actors=A.alive(s);
+ for(const a of actors)if(!A.stand(s,a,a.p))return {ok:false,reason:'Клетка занята или выходит за границы поля'};
+ // A continuation has fixed survivors, not a deployment. The placement of
+ // their last turn is final, even when several allies have surrounded one.
+ if(v.continuation)return {ok:true};
+ const opts=R.Glade.options(s.rows,v.layoutSeed),pack=v.phase==='pack';
+ const base=R.Ground.validate({...opts,starts:pack?startCells(s,R):null},v.objects);
+ if(!base.ok||pack)return base;
+ // With the boss already present, test real widths and every live slot.
+ // The editor's pack validation alone would treat the boss as a wall.
+ const shape=a=>a.wide?[[0,0],[1,0]]:[[0,0]];
+ const pos=a=>R.fromIndex(a.p,s.rows);
+ for(const a of actors){
+  const held=v.objects.flatMap(o=>o.blocked).concat(actors.filter(b=>b!==a).flatMap(b=>A.tiles(b).map(q=>R.fromIndex(q,s.rows))));
+  if(!actors.some(t=>a.bad!==t.bad&&R.Ground.melee(s.rows,held,pos(a),pos(t),{footprint:shape(a),targetFootprint:shape(t)}).length))
+   return {ok:false,reason:'Расстановка перекрывает все подходы к противникам для '+a.name}
+ }
+ return {ok:true}
+}
+// Preferred game slots use the full depth of each board so the initial
+// portraits and health bars stay readable. These are not editor actors.
+const gladeSeats={
+ 3:{front:[[3,1],[1,0]],rear:[[1,2],[3,0]],
+    pack:[[6,1],[9,0],[9,2]],alpha:[[6,0],[7,2]]},
+ 5:{front:[[3,1],[2,4],[1,0],[0,3]],rear:[[0,3],[1,0],[2,4],[3,1]],
+    pack:[[8,2],[6,0],[9,4],[9,0],[6,4],[10,2]],alpha:[[9,0],[9,4],[10,2],[6,0]]},
+ 7:{front:[[2,3],[3,0],[3,6],[1,0],[1,6],[0,3],[2,1],[2,5]],
+    rear:[[0,3],[1,0],[1,6],[2,3],[3,0],[3,6],[0,0],[0,6]],
+    pack:[[8,3],[6,0],[9,6],[9,0],[6,6],[10,3],[7,2],[7,5],[10,1],[8,4],[5,3]],
+    alpha:[[9,1],[9,5],[6,0],[6,6],[10,3],[8,3],[8,6]]}
+};
+function gladeSlots(s,prior,formation){
+ const n=s.rows,mid=(n-1)/2,alpha=dire(s),heroes=team(s,false),enemies=team(s,true);
+ const rows=Array.from({length:n},(_,y)=>y).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
+ const taken=new Set(s.glade.reserved.slice(0,2));
+ if(alpha){alpha.wide=true;alpha.p=s.glade.reserved[0]}
+ function seat(a,p){
+  if(p==null||!A.floor(s,p)||taken.has(p))throw Error('Нет места для '+a.name+' на поляне');
+  a.p=p;taken.add(p)
+ }
+ for(const a of heroes)if(prior?.u[a.id]?.hp>0)seat(a,prior.u[a.id].p);
+ const valid=p=>A.floor(s,p)&&!taken.has(p)&&!s.traps.includes(p);
+ // Leave a clear row between groups. This also works for an eight-player
+ // single-class party and eleven wolves with ally yielding disabled.
+ const preferred=kind=>formation<0?gladeSeats[n][kind].map(([x,y])=>A.xy(x,y)):[];
+ const stagger=rows.filter(y=>y%2===formation);
+ const spread=(cols,lanes)=>cols.flatMap(x=>lanes.map(y=>A.xy(x,y)));
+ for(const a of heroes.filter(a=>a.p==null).sort((a,b)=>Number(b.t==='warrior')-Number(a.t==='warrior'))){
+  const columns=a.isRanged?[0,2,1,3]:[3,1,2,0];
+  seat(a,preferred(a.isRanged?'rear':'front').concat(spread(columns,stagger),spread(columns,rows)).find(valid))
+ }
+ const columns=[8,7,9,10,6,5],slots=preferred(alpha?'alpha':'pack').concat(spread(columns,stagger),spread(columns,rows));
+ for(const a of enemies)if(!a.wide)seat(a,slots.find(valid))
+}
+function gladeLineUp(s,opts){
+ const R=gladeRules(),prior=opts.stage&&opts.previous?.glade?opts.previous:null;
+ const saved=opts.glade||prior?.glade;
+ const rows=s.rows=saved?.rows||g.Fields.rowCount(s.cfg),alpha=dire(s);
+ const layoutSeed=String(saved?.layoutSeed??opts.layoutSeed??(s.cfg.seed+'-'+(opts.id||s.number)));
+ const params=R.Glade.options(rows,layoutSeed);
+ const reserved=params.reserved.map(q=>R.toIndex(q,rows));
+ s.glade={version:R.version,location:params.location,battleId:opts.id||'wolf-'+layoutSeed,
+   layoutSeed,rows,unitScale:params.unitScale,reserved,...(saved?plain(saved):{}),
+   phase:alpha?'alpha':'pack',activeBossReserve:alpha?[]:reserved.slice(0,2),continuation:!!prior};
+ const v=s.glade;
+ if(saved){
+  Object.assign(s,R.terrain(rows,v.objects));
+  if(prior)s.traps=arr(prior.traps).filter(p=>A.floor(s,p));
+  if(opts.glade&&opts.initial46){
+   if(alpha)alpha.wide=true;
+   for(const a of A.alive(s)){
+    a.p=opts.initial46[a.id];
+    if(!A.valid(a.p))throw Error('Состав отряда изменился во время расстановки')
+   }
+  }else gladeSlots(s,prior,-1);
+  return
+ }
+ // Validate and commit exactly one shrub plus one obstacle. A failed first
+ // draft may be retried here only, never after players have seen a layout.
+ let reason='Недоступная расстановка на поляне';
+ for(let i=0;i<12;i++){
+  s.ob={};for(let p=rows*A.W;p<A.N;p++)s.ob[p]='edge';
+  for(const a of A.alive(s))delete a.p;
+  gladeSlots(s,null,i<2?-1:(Math.floor(rows/2)+i)%2);
+  v.starts=startCells(s,R);v.layoutSeed=i?layoutSeed+'-'+i:layoutSeed;
+  const rules={...params,starts:v.starts,seed:v.layoutSeed,keepBossFree:!alpha};
+  const empty=R.Ground.validate(rules,[]);
+  if(!empty.ok){reason=empty.reason;continue}
+  v.objects=R.Ground.generate(rules);
+  if(v.objects.length!==2||v.objects.filter(o=>params.catalog[o.key].cover).length!==1)continue;
+  Object.assign(s,R.terrain(rows,v.objects));
+  const check=validateDeploy(s);
+  if(!check.ok){reason=check.reason;continue}
+  v.foreground={left:'rimL',right:'rimR'};
+  for(const obj of v.objects){
+   const edge=params.catalog[obj.key].edge;
+   if(edge)v.foreground[edge]=obj.key
+  }
+  return
+ }
+ throw Error(reason)
+}
 function lineUp(s){
  const layout=g.Fields.layout(s.cfg), mid=(layout.rows-1)/2;
  Object.assign(s,plain({rows:layout.rows,props:layout.props,ob:layout.ob,high:layout.high}));
@@ -606,25 +781,49 @@ function begin(opts={}){
  if(!n||n===Object.keys(u).length)throw Error('Для боя нужны обе стороны');
  numbered({u});
  const d=[0,1,2].includes(+opts.d)?+opts.d:1;
- const cfg={field,n,d,isDark:!!opts.isDark,passives:true,secondWind:opts.secondWind!==false,seed:number(opts.seed,1)>>>0};
+ const cfg={field,n,d,...(field==='forest'&&opts.classic?{classic:true}:{}),isDark:!!opts.isDark,passives:true,secondWind:opts.secondWind!==false,seed:number(opts.seed,1)>>>0};
  const s={u,cfg,day:opts.day||1,number:opts.number??1,stage:+opts.stage||0,round:Math.max(0,(opts.round||1)-1),count:0,
   title:opts.title||map.name,theme:map.theme,mode:'duel',diceMode:opts.mode==='2d10'?'2d10':'d20',phaseOver:false,
   fatigue:opts.fatigue??(opts.number>=4),allow:opts.allow!==false,seed:cfg.seed,queue:[],traps:[],log:[],extra:true,event:'',revision:0};
- lineUp(s);
+ if(field==='forest'&&!opts.legacyLayout&&(!opts.previous||opts.previous.glade))gladeLineUp(s,opts);
+ else lineUp(s);
  const chosen=team(s,false).map(t=>opts.positions?.[t.id]??t.p);
- if(chosen.some(p=>!A.valid(p)||A.X(p)>=4||s.ob[p])||new Set(chosen).size!==n)throw Error('Недопустимая расстановка отряда');
+ if(chosen.some(p=>!A.floor(s,p)||!s.glade?.continuation&&A.X(p)>=4)||new Set(chosen).size!==n)throw Error('Недопустимая расстановка отряда');
  team(s,false).forEach((a,i)=>a.p=chosen[i]);
+ const deployment=validateDeploy(s);
+ if(!deployment.ok)throw Error(deployment.reason);
  s.initial46=Object.fromEntries(A.alive(s).map(o=>[o.id,o.p]));
  if(opts.previous&&opts.stage){
   const prev=opts.previous;
+  for(const old of values(prev.u))if(!old.bad&&old.hp===0&&!s.u[old.id]){
+   const body=plain(old);body.p=A.valid(old.p)&&A.Y(old.p)<s.rows?old.p:A.xy(0,Math.floor(s.rows/2));
+   s.u[old.id]=body
+  }
   // Traps are attached to floor cells. Discard only cells outside the new map.
   s.traps=arr(prev.traps).filter(p=>A.valid(p)&&A.Y(p)<s.rows&&!s.ob[p]);
   for(const a of team(s,false)){
    const old=prev.u[a.id];if(!old)continue;
    // Continuation consumes one round, not a complete battle reset.
-   for(const key of ['hp','mp','tempHP','guard','safeUsed','charged','hidden','resource','secondWindDay','turn','armor','song','burn','burnDamage','burnSource','stun','frozen','fury','fear','prayerExpired'])if(old[key]!=null)a[key]=old[key];
-   for(const key of ['shotCD','markCD','guardCD','hamstringCD','armorUntil','songUntil','furyUntil','fearUntil'])if(old[key]!=null)a[key]=Math.max(0,old[key]-prev.round+s.round);
-   if(old.hasPrayer&&!a.hasPrayer){a.hp=Math.max(1,a.hp-(old.tempHP||0));a.tempHP=0}
+   for(const key of ['hp','mp','tempHP','tempMP','guard','safeUsed','charged','sneakNextHit','hidden','resource','secondWindDay','turn','armor','song','burn','burnDamage','burnSource','stun','frozen','fury','fear','prayerExpired'])if(old[key]!=null)a[key]=old[key];
+   for(const key of ['shotCD','markCD','guardCD','sneakCD','hamstringCD','armorUntil','songUntil','furyUntil','fearUntil'])if(old[key]!=null)a[key]=Math.max(0,old[key]-prev.round+s.round);
+   // Carry the exact unspent temporary pools. A prayer ending on this
+   // transition must remove its cap as well as its remaining grant.
+   const shift=s.round-prev.round;
+   if(old.hasPrayer||old.hasWisdom){
+    const map=C.prayerMap(old.facts),env={round:s.round+1,battleNo:s.number};
+    for(const [id,tag] of Object.entries(map)){
+     map[id]={...tag,round:tag.round+shift,battleNo:s.number};
+     if(!C.activePrayer({prayers:map},env,id))delete map[id]
+    }
+    delete a.facts.prayer;a.facts.prayers=map;
+    if(old.ordinaryMaxHP!=null)a.ordinaryMaxHP=old.ordinaryMaxHP;
+    if(old.ordinaryMaxMP!=null)a.ordinaryMaxMP=old.ordinaryMaxMP;
+    updatePrayer({...s,round:env.round},a,null)
+   }
+   const song=old.facts?.song,bg=old.facts?.inspiringSong;
+   if(bg?.until!=null)a.facts.inspiringSong={...bg,battleNo:s.number,until:bg.until+shift};
+   if(song&&a.songUntil!=null)a.facts.song={...song,battleNo:s.number,until:a.songUntil};
+   for(const key of ['fortuneCharges','meditateUsedDay','reviveUsedDay','fortuneUsedDay'])if(old.facts?.[key]!=null)a.facts[key]=plain(old.facts[key]);
    a.hp=Math.min(a.hp,a.maxHP);a.mp=Math.min(a.mp,a.maxMP);
   }
  }
@@ -655,19 +854,32 @@ function sync(s,players,enemies){
    // and must never be offered for trophy harvesting by the GM.
    if(a.fled){delete enemies[a.id];continue}
    Object.assign(e,{currentHP:a.hp,turnNo:a.turn,aggroTargetId:a.target||null,meleeContactId:a.contact||null});
+   if(a.facts.song)e.song=a.facts.song;
+   else if(e.song?.battleNo===s.number)e.song=null;
    if(a.enraged)e.enraged=true;
    if(a.t==='direwolf')e.ballDropped=!!a.ballDropped;
    continue
   }
   const p=players[a.id];if(!p)continue;
+  if(a.revived46&&a.hp>0&&p.hp<=0)Object.assign(p,C.resurrectionCleanse());
   p.hp=a.hp;p.mp=a.mp;
-  if(a.hasPrayer||a.prayerExpired){
+  for(const key of ['meditateUsedDay','reviveUsedDay','fortuneUsedDay','inspiringSong','fortuneCharges','song','effects']){
+   if(a.facts[key]!==undefined)p[key]=a.facts[key];
+   else if(['song','inspiringSong'].includes(key)&&p[key]?.battleNo===s.number)p[key]=null;
+  }
+  if(a.hasPrayer||a.hasWisdom||a.prayerExpired){
    p.prayers={...a.facts.prayers};p.prayer=null;
    // normalizePlayerResources otherwise treats a new shield as ordinary
    // healing *and* a temporary grant whenever the hero starts below max.
    p.resourcePools={...p.resourcePools,version:1,hp:a.tempHP||0,
     hpBaseMax:a.ordinaryMaxHP,hpCap:Math.max(0,a.maxHP-a.ordinaryMaxHP)};
-   p.maxHP=a.maxHP;
+   const mpBase=a.ordinaryMaxMP??a.maxMP;
+   Object.assign(p.resourcePools,{mp:a.tempMP||0,mpBaseMax:mpBase,mpCap:Math.max(0,a.maxMP-mpBase)});
+   p.maxHP=a.maxHP;p.maxMP=a.maxMP;
+  }
+  if(a.t==='rogue'){
+   p.sneakNextHit=!!a.sneakNextHit;
+   if(a.sneakCD)Object.assign(p,{sneakHitBattle:s.number,sneakHitRound:a.sneakCD-5})
   }
   if(a.hamstringCD)Object.assign(p,{hamstringBattle:s.number,hamstringRound:a.hamstringCD-C.HAMSTRING_COOLDOWN});
   
@@ -697,12 +909,13 @@ function reconcile(input,players,enemies,items){
  const sameSlots=(lhs={},rhs={})=>[...new Set([...Object.keys(lhs),...Object.keys(rhs)])].every(k=>(lhs[k]||'')===(rhs[k]||''));
  let changed=false;
  const join=actor=>{
-  const room=g.Fields.layout(s.cfg);
-  const preferred=actor.bad?(actor.isRanged?room.shooters:room.melee):[];
+  const room=s.glade?null:g.Fields.layout(s.cfg);
+  if(s.glade&&actor.t==='direwolf')actor.wide=true;
+  const preferred=room&&actor.bad?(actor.isRanged?room.shooters:room.melee):[];
   const columns=actor.bad?[10,9,8,7,6,5]:[0,1,2,3];
   const mid=(s.rows-1)/2;
   const rows=Array.from({length:s.rows},(_,k)=>k).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
-  const p=preferred.concat(columns.flatMap(x=>rows.map(y=>A.xy(x,y)))).find(k=>A.free(s,k)&&!s.traps.includes(k));
+  const p=preferred.concat(columns.flatMap(x=>rows.map(y=>A.xy(x,y)))).find(k=>A.stand(s,actor,k)&&!A.tiles(actor,k).some(p=>s.traps.includes(p)));
   if(!A.valid(p))throw Error('Нет безопасной клетки для подкрепления');
   actor.p=p;actor.used=true;
   s.u[actor.id]=actor;s.initial46[actor.id]=p;
@@ -716,17 +929,24 @@ function reconcile(input,players,enemies,items){
   if(!old){if(p.mercenary||p.companionKey==='spook')join(player(id,p,data));continue}
   if(old.bad||old.hp<=0)continue;
   const next=player(id,p,data);
+  if(old.t==='bard'&&JSON.stringify(C.learnedBardSongs(old.facts))!==JSON.stringify(C.learnedBardSongs(p))){
+   old.facts.learnedSongs=C.learnedBardSongs(p);changed=true
+  }
   const equip=!sameSlots(old.slots,p.slots), inventory=['pots','mpPots','trapCount','canFire','canAggro','canRain'].some(k=>old[k]!==next[k]);
   // Refresh the displayed stats without rerolling or reordering the current round.
   if(old.init!==next.init||old.level!==next.level){old.init=next.init;old.level=next.level;changed=true}
+  if(s.hero===id&&!s.queue[0]?.bonusAttack){
+   if(p.extraActionRound===s.round&&s.extra){s.extra=false;old.extraRound=s.round;changed=true}
+   if(p.mainActionRound===s.round&&!s.mainSpent&&!s.reply){s.mainSpent=id;changed=true}
+  }
   if(!equip&&!inventory)continue;
   if(equip){
-   Object.assign(old,select(next,'t type cls gear combat total facts ordinaryMaxHP tempHP hasLight baseStats hasPrayer slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
+   Object.assign(old,select(next,'t type cls gear combat total facts ordinaryMaxHP ordinaryMaxMP tempHP tempMP hasLight baseStats hasPrayer hasWisdom slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
    old.hp=Math.min(old.hp,old.maxHP);
    old.mp=Math.min(old.mp,old.maxMP);
    if(old.t!=='rogue')old.hidden=false;
    if(old.guard&&!old.hasShield){old.guard=0;old.guardCD=s.round+4}
-   if(s.hero===id&&p.extraActionRound===s.round){s.extra=false;old.extraRound=s.round}
+   
   }
   Object.assign(old,select(next,'pots mpPots trapCount canAggro canFire canRain'));
   changed=true;
@@ -742,13 +962,14 @@ function toWorld(s){
  const players={},enemies={};
  for(const a of values(s.u)){
   if(a.bad){
-   enemies[a.id]={...a.facts,id:a.id,key:a.key,name:a.name,hp:a.hp,currentHP:a.hp,maxHP:a.max,atk:a.atk,human:a.human,
+   enemies[a.id]={...a.facts,song:null,id:a.id,key:a.key,name:a.name,hp:a.hp,currentHP:a.hp,maxHP:a.max,atk:a.atk,human:a.human,
     role:a.isRanged?'back':'front',isRanged:a.isRanged,aggroTargetId:a.target||'',meleeContactId:a.contact||'',turnNo:a.turn};
    continue
   }
   const {id,cls,level,name,hp,mp,maxHP,maxMP,resource,total,combat,slots}=a,mainStat=C.CLASS_TABLE[cls].main;
   const shield=a.guard?{...C.planShield(s.round,s.number),shieldCharges:a.guard}:{};
-  players[id]={...a.facts,...shield,id,cls,name,hp,mp,maxHP,maxMP,level,mainStat,total,main:total[mainStat],
+  // The HF46 modifier already includes the song once on attack and defense.
+  players[id]={...a.facts,...shield,song:null,id,cls,name,hp,mp,maxHP,maxMP,level,mainStat,total,main:total[mainStat],
     stats:{mainStat,total},slots,combat,def:combat.def,resource,power:resource,
     hasShield:a.hasShield,twoHanded:a.twoHanded,isRogue:a.t==='rogue',role:a.hidden?'stealth':a.isRanged?'back':'front'}
  }
@@ -758,31 +979,33 @@ function toWorld(s){
 // rogue uses the same rear/flank priority without the hidden transit privilege.
 function approachMelee(s,a,t,adj){
  if(adj.includes(a.p))return {p:a.p,path:[a.p],yield:[]};
- const front=adj.find(p=>A.X(p)===A.X(t.p)+(t.facingX||(t.bad?-1:1)));
+ const front=adj.find(p=>A.X(p)===flank(a,t,t.facingX||(t.bad?-1:1)));
  // Enemy movement retains the original risk-aware choice of path. Reactions are
  // always derived from the actual chosen path, including its first square.
- const prefer=front!=null&&A.free(s,front)&&G.approachSafe(s,a.id,[front],t.id);
+ const prefer=front!=null&&A.stand(s,a,front)&&G.approachSafe(s,a.id,[front],t.id);
  if(prefer&&!a.bad)return prefer;
  const other=G.approachSafe(s,a.id,adj,t.id);
  if(!prefer)return other;
  const risk=r=>G.guards(s,r,a.id,t.id).filter(g=>!g.glance).length;
- return !other||risk(prefer)<=risk(other)?prefer:other
+ if(!other)return prefer;
+ const diff=risk(prefer)-risk(other);
+ return diff<0||diff===0&&prefer.path.length<=other.path.length?prefer:other
 }
 function behind(s,a,t,adj){
- const prior=a.contact===t.id||t.contact===a.id||s.reply;
+ const prior=s.glade||a.contact===t.id||t.contact===a.id||s.reply;
  if(prior&&adj.includes(a.p))return {p:a.p,path:[a.p],yield:[]};
  const dir=t.facingX||-1;
  const candidates=adj.map(p=>{
    const path=G.route(s,a.id,[p],{mist:a.hidden});
    if(!path)return null;
-   const rank=A.X(p)===A.X(t.p)-dir?0:A.X(p)===A.X(t.p)?1:2;
+   const rank=A.X(p)===flank(a,t,-dir)?0:A.Y(p)!==A.Y(t.p)?1:2;
    const danger=a.hidden?0:G.guards(s,path,a.id,t.id).filter(g=>!g.glance).length;
    return {path,rank,danger,p}
  }).filter(Boolean);
  return candidates.sort((a,b)=>a.rank-b.rank||a.danger-b.danger||a.path.path.length-b.path.path.length||a.p-b.p)[0]?.path||null
 }
 function face(a,b){
- const direction=Math.sign(A.X(b.p)-A.X(a.p));
+ const direction=Math.sign(A.X(b.p)+(b.wide?0.5:0)-A.X(a.p)-(a.wide?0.5:0));
  if(direction)a.facingX=direction
 }
 // Pending rolls are replayed from the same room revision and seed. No partial
@@ -801,12 +1024,12 @@ function targets(s,a){
  return a.forced?list.filter(t=>t.id===a.target):list
 }
 function shoutTargets(s,p,goal){
- return team(s,true).filter(b=>!b.enraged&&A.dist(p,b.p)<=A.AGGRO_RADIUS).sort((a,b)=>A.dist(p,a.p)-A.dist(p,b.p)||Number(b.id===goal)-Number(a.id===goal)||a.id.localeCompare(b.id)).slice(0,4)
+ return team(s,true).filter(b=>!b.enraged&&A.distance({p},b)<=A.AGGRO_RADIUS).sort((a,b)=>A.distance({p},a)-A.distance({p},b)||Number(b.id===goal)-Number(a.id===goal)||a.id.localeCompare(b.id)).slice(0,4)
 }
 function retreat(s,a){
  if(!A.linked(s,a))return [];
  const special=a.t==='archer'&&!a.safeUsed;
- const safe=p=>A.free(s,p)&&!s.traps.includes(p)&&same(s,p,a.p)&&!team(s,!a.bad).some(b=>A.dist(p,b.p)===1&&same(s,p,b.p)&&!b.hidden);
+ const safe=p=>A.stand(s,a,p)&&!A.tiles(a,p).some(q=>s.traps.includes(q))&&same(s,p,a.p)&&!team(s,!a.bad).some(b=>A.distance(a,b,p)===1&&same(s,p,b.p)&&!b.hidden);
  if(special)return A.area(a.p,3,false).filter(safe).map(p=>G.route(s,a.id,[p])).filter(r=>r&&r.path.length<=4);
  const backwards=a.p+(a.bad?1:-1);
  const choices=sides(s,a.p).filter(p=>(p===backwards||A.X(p)===A.X(a.p))&&safe(p));
@@ -825,12 +1048,21 @@ function trapReturn(s,a,cell){
  }
  return a.p
 }
+function leapAnchor(s,a,t){
+ if(!a.wide)return t.p;
+ // Pinning is the only legal overlap. If the victim stands in the last
+ // column (or the right cell is obstructed), use the right paw instead.
+ return [t.p,t.p-1].find(p=>A.stand(s,a,p,t)&&A.tiles(a,p).includes(t.p))
+}
+function leapTargets(s,a){
+ return targets(s,a).filter(t=>leapAnchor(s,a,t)!=null)
+}
 function actions(s,skipStairs=false){
  if(s.phaseOver)return [];
  const a=s.u[s.hero],foe=targets(s,a),enemies=ids(foe),list=[];
  function add(id,desc,options={}){
   const {kind='actor',extra=false,targets=kind==='self'?['self']:enemies,name=names[id]}=options;
-  const disabled=options.disabled||(extra&&!s.extra?'Дополнительное действие потрачено':!targets.length?'Нет подходящих целей':'');
+  const disabled=options.disabled||(s.mainSpent===a.id&&!extra&&id!=='pass'?'Основное действие потрачено':extra&&!s.extra?'Дополнительное действие потрачено':!targets.length?'Нет подходящих целей':'');
   list.push({id,name,desc,kind,targets,extra,disabled,...(options.trails?{trails:options.trails}:{})})
  }
  const self=(id,desc,options)=>add(id,desc,{kind:'self',...options});
@@ -845,7 +1077,7 @@ function actions(s,skipStairs=false){
   if(a.bad)return list;
   return pass('Не бить перехватчика и закончить ход.')
  }
- if(a.t==='direwolf'&&a.enraged&&(!a.lock||a.pinnedTo)){
+ if(a.t==='direwolf'&&a.enraged&&(!a.lock||a.pinnedTo)&&(!a.wide||a.pinnedTo||!enemies.length||leapTargets(s,a).length)){
   if(a.pinnedTo||enemies.length)self('jump','Прижимает случайного видимого героя и наносит полный урон.',{name:a.pinnedTo?'Терзание':names.jump});
   else return pass('Видимых героев нет.');
   return list
@@ -858,13 +1090,14 @@ function actions(s,skipStairs=false){
  else add('attack',ranged(a)?'Прямая траектория. За преградой потребуется сменить позицию.':'Подойти на расстояние удара и остаться у цели.',{name:bow(a.t)?'Выстрел':a.t==='mage'?'Разряд посоха':a.t==='bard'?'Удар по струнам':['wolf','rat','direwolf'].includes(a.t)?'Укус':'Обычная атака'});
  if(a.t==='warrior'){
   add('power','Усиленный удар за 5 ярости.',{disabled:low});
-  const near=foe.filter(t=>A.dist(a.p,t.p)===1&&same(s,a.p,t.p));
+  const near=foe.filter(t=>A.distance(a,t)===1&&same(s,a.p,t.p));
   self('spin','5 ярости. Общий бросок по четырём соседним клеткам. Задевает своих.',{disabled:low||(near.length<2?'Нужно двое врагов вплотную':'')});
   if(a.canAggro)self('aggro','До четырёх врагов в радиусе двух клеток. Только удачный крик стоит 5 ярости.',{disabled:low||(!shoutTargets(s,a.p).length?'Нет целей в радиусе двух клеток':'')});
   if(a.canAggro)add('charge','Рывок до врага и крик. Перехват может сорвать рывок. Затраты только при успехе.',{disabled:low});
   self('block','Четыре заряда обороны. Бонус зависит от щита. Атака прервёт стойку.',{extra:true,disabled:a.guard?'Стойка активна':cd(a.guardCD)})
  }
  if(a.t==='mage'){
+  self('meditate','Раз в день восстановить половину максимальной маны.',{disabled:C.whyCantMeditate({...a,meditateUsedDay:a.facts.meditateUsedDay},s)});
   if(a.canFire)add('fire','17 маны. Урон 150% интеллекта и горение на 2 хода.',{disabled:mp(17)});
   if(a.canRain)add('rain','12 маны · 3×3 · 75% ИНТ. Огонь сверху задевает всех, в том числе своих. Горение на 1 ход.',{kind:'cell',targets:rainCenters(s),disabled:mp(spells.rain.manaCost)});
   add('ice','5 маны. Урон 110% интеллекта. Снимает захват и замораживает на ход.',{disabled:mp(5)});
@@ -876,23 +1109,46 @@ function actions(s,skipStairs=false){
   const exch=C.faithManaOptions({...a,power:a.resource});
   self('faithMana','Обменять до '+exch.maxMana+' маны за '+C.faithManaCost(exch.maxMana,a.maxMP)+' веры.',{extra:s.extra,disabled:!exch.missing?'Мана уже полная':!exch.maxMana?'Недостаточно веры':''});
   add('heal','8 маны. Исцеление на 30% от полного здоровья.',{targets:ids(team(s,false).filter(t=>t.hp<t.max)),disabled:mp(8)});
-  add('prayer','25 веры. +1 к защите на 5 раундов, на себя +2.',{targets:ids(team(s,false).filter(h=>!h.hasPrayer)),disabled:a.resource<C.PRAYER_COST?'Нужно 25 веры':'',extra:true})
+  const who={...a.facts,cls:a.cls,power:a.resource},levels=C.reviveLevels(who,s);
+  add('revive','Раз в день. Восстановить 25, 50, 75 или 100% HP за столько же Веры.',{
+   targets:ids(values(s.u).filter(h=>!h.bad&&h.hp===0&&reviveCell46(s,h)!=null)),disabled:C.whyCantRevive(who,s)});
+  list.at(-1).levels=levels;
+  for(const [id,key,info] of [['prayer','god_protection','Сила +10%, защита +1. На себя +15% и +2.'],['wisdom','god_wisdom','Интеллект +10%, на себя +15%.']]){
+   add(id,'25 Веры на 5 раундов. '+info,{targets:ids(team(s,false).filter(h=>!C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key))),
+    disabled:C.whyCantPray(who,s),extra:s.extra});
+   if(!s.extra)list.at(-1).viaMain=true
+  }
  }
  if(a.t==='archer'&&a.canBow){
-  add('double','Один бросок атаки и два отдельных броска защиты.',{disabled:cd(a.shotCD)});
+  add('double','Одна цель — общий бросок. Две цели — отдельные броски. Один расход основного действия.',{disabled:cd(a.shotCD)});
   add('mark','Метка даёт +2 к выстрелам из лука на 3 раунда.',{disabled:cd(a.markCD),extra:true})
  }
+ if(a.t==='rogue')self('sneak','Подготовка без расхода действий. Следующий обычный удар не меняет Присутствие. Перезарядка 5 раундов.',{name:'Без палева',disabled:a.sneakNextHit?'Уже подготовлено':cd(a.sneakCD)});
  if(a.t==='rogue')add('hamstring','Скрытный удар. При нанесении урона цель не может перемещаться один ход.',{disabled:!a.hidden?'Нужна невидимость':cd(a.hamstringCD)});
  if(a.t==='rogue'&&!a.bad&&a.hidden&&!a.lock&&a.trapCount>0){
   const cells=A.cells.filter(p=>A.Y(p)<(s.rows||A.H)&&same(s,a.p,p)&&A.free(s,p)&&!s.traps.includes(p));
   add('trap','Поставить скрытый капкан и уйти в тумане на три клетки влево и по возможности на одну вниз.',{kind:'cell',targets:cells,extra:true})
  }
- if(a.t==='bard')self('song','5 настроения. Бонус отряду к атаке и защите на два раунда.',{extra:true,disabled:a.resource<C.SONG_COST?'Нужно 5 настроения':''});
+ if(a.t==='bard'){
+  const who=bard46(a),world=toWorld(s);
+  for(const [id,key,info] of [['song','groovy_riff','Отряду к атаке и защите на два раунда.'],
+   ['march','funeral_march','Ослабляет атаку и защиту врагов на два раунда. Звери не понимают насмешек.'],
+   ['inspiring','inspiring_riff','Снимает контроль и защищает от новых эффектов контроля.']]){
+   const background=id==='inspiring';
+   const disabled=!C.knowsBardSong(who,key)?'Сначала изучите песню в магазине':
+    background?C.whyCantInspiring(who,world):C.whyCantSing(who,key);
+   self(id,(background?C.INSPIRING_COST:C.SONG_COST)+' настроения. '+info,{extra:s.extra,disabled});
+   const row=list.at(-1);
+   if(!s.extra)row.viaMain=true;
+   if(!background&&C.inspiringActive(who,world))row.breakBackground=true
+  }
+  add('fortune','Раз в день дать союзнику один переброс атаки или лечения.',{targets:ids(team(s,false)),disabled:C.whyCantFortune(who,world)})
+ }
  if(a.t==='direwolf'&&!a.howled&&a.turn>=1&&!a.forced)self('howl','Аура страха действует, пока жив и в сознании вожак.');
  if(a.t==='chief'&&s.round>=5&&!a.roared&&!a.forced)self('roar','Усилить разбойников.');
  if(!a.bad&&a.mpPots&&a.mp<a.maxMP)self('potionmp','Восстановить до 10 MP.',{extra:true});
  if(!a.bad&&a.pots&&a.hp<a.max)self('potion','Восстановить до 10 HP. Один флакон на героя.',{extra:true});
- if(!a.bad&&s.extra&&!a.guard&&a.waitRound!==s.round&&s.waited46?.[a.id]!==s.round&&s.queue.some((q,i)=>i>0&&!q.bonusAttack))self('wait','Перенести ход в конец очереди один раз за раунд.');
+ if(!a.bad&&s.extra&&!a.guard&&a.sneakCD!==s.round+5&&a.waitRound!==s.round&&s.waited46?.[a.id]!==s.round&&s.queue.some((q,i)=>i>0&&!q.bonusAttack))self('wait','Перенести ход в конец очереди один раз за раунд.');
  if(!a.forced){
   if(A.linked(s,a)){
    const trails=retreat(s,a);
@@ -903,6 +1159,7 @@ function actions(s,skipStairs=false){
   const top=G.level(s,a.p),trails=G.stairOptions(s,a.id,{mist:!!a.hidden});
   if(trails.length)add(top?'descend':'climb','Подход и перепад высоты занимают всё основное действие.',{kind:'cell',targets:trails.map(t=>t.p),trails})
  }
+ if(s.mainSpent===a.id)return pass('Завершить ход без дополнительного действия.');
  return pass(a.guard?'Сохранить глухую оборону до следующего хода.':'Завершить ход без атаки.')
 }
 function buildPlan(s,act,target){
@@ -919,7 +1176,7 @@ function buildPlan(s,act,target){
   if(id==='rain'){
    // Use all occupants, including invisible rogues and both members of a grapple.
    view.area=rainCells(target);
-   view.victims=ids(A.alive(s).filter(t=>view.area.includes(t.p)));
+   view.victims=ids(A.affected(s,view.area));
    return ok()
   }
   if(id==='trap'){view.area=[target];view.to=trapReturn(s,a,target);return ok()}
@@ -930,26 +1187,27 @@ function buildPlan(s,act,target){
   if(t){
    if(t.enraged)return fail('Враг в бешенстве');
    if(!same(s,p,t.p))return fail('Сначала смените высоту');
-   const path=approachMelee(s,a,t,sides(s,t.p));if(!path)return fail('Все подходы закрыты');
+   const path=approachMelee(s,a,t,contactCells(s,a,t));if(!path)return fail('Все подходы закрыты');
    travel(path,false,t.id)
   }
   view.area=A.area(view.to,A.AGGRO_RADIUS).filter(p=>A.Y(p)<(s.rows||7));
   view.victims=ids(shoutTargets(s,view.to,target));return view.victims.length?ok():fail('В радиусе крика никого нет')
  }
  if(id==='spin'){
-  view.area=sides(s,p);view.victims=ids(A.alive(s).filter(o=>view.area.includes(o.p)&&o.id!==a.id));return ok()
+  view.area=sides(s,p);view.victims=ids(A.affected(s,view.area,a.id));return ok()
  }
- if(id==='song'||id==='roar'||id==='howl')view.victims=ids(team(s,id==='roar'));
- if(id==='jump')view.victims=a.pinnedTo?[a.pinnedTo]:ids(targets(s,a));
+ if(id==='song'||id==='inspiring'||id==='roar'||id==='howl')view.victims=ids(team(s,id==='roar'));
+ if(id==='march')view.victims=ids(team(s,true).filter(C.songAffects));
+ if(id==='jump')view.victims=a.pinnedTo?[a.pinnedTo]:ids(leapTargets(s,a));
  if(act.kind==='self')return ok();
  view.victims=[t.id];
- if(id==='prayer'||id==='heal')return ok();
+ if(['prayer','wisdom','revive','fortune','heal'].includes(id))return ok();
  if(id==='mark'){
-  view.shot=G.line(s,p,t.p);
+  view.shot=G.shot(s,p,t);
   return view.shot.blocked?fail('Путь преграждён. Цель не видна'):ok()
  }
  if(ranged(a)||id==='staff'){
-  view.shot=G.line(s,p,t.p);
+  view.shot=G.shot(s,p,t);
   if(view.shot.blocked){
    view.blocked=true;view.originShot=view.shot;
    if(a.lock)return fail('Капкан удерживает на месте');
@@ -958,10 +1216,11 @@ function buildPlan(s,act,target){
    if(!alt)return fail('Путь преграждён. На этом уровне нет позиции для выстрела');
    travel(alt);view.shot=alt.line;view.reason='Путь преграждён'
   }
+  if(id==='double')view.secondTargets=act.targets.filter(k=>k!==target&&!shot46(s,view.to,s.u[k]).blocked);
   return ok()
  }
  if(!same(s,p,t.p))return fail('Разная высота. Нужен подъём или спуск');
- const adj=sides(s,t.p);
+ const adj=contactCells(s,a,t);
  let r=null;
  if(a.t==='rogue')r=behind(s,a,t,adj);else r=approachMelee(s,a,t,adj);
  if(!r)return fail('Нет свободного подхода к цели');
@@ -970,9 +1229,9 @@ function buildPlan(s,act,target){
 function plan(s,action,target){return buildPlan(s,actions(s).find(f=>f.id===action),target)}
 function clean(s){
  for(const a of Object.values(s.u)){
-  if(!a.bad)a.fear=!!(dire(s)?.hp&&dire(s).howled&&!dire(s).stun);
+  if(!a.bad)a.fear=!(a.inspiringUntil>=s.round)&&!!(dire(s)?.hp&&dire(s).howled&&!dire(s).stun);
   const b=s.u[a.contact];
-  if(!a.hp||!b?.hp||a.pinned||a.pinnedTo||b.pinned||b.pinnedTo||a.hidden||b.hidden||A.dist(a.p,b.p)!==1||!same(s,a.p,b.p))delete a.contact;
+  if(!a.hp||!b?.hp||a.pinned||a.pinnedTo||b.pinned||b.pinnedTo||a.hidden||b.hidden||A.distance(a,b)!==1||!same(s,a.p,b.p))delete a.contact;
   if(a.forced&&(!s.u[a.target]?.hp||a.enraged))resetFocus(a)
  }
 }
@@ -983,6 +1242,19 @@ function release(s){
  const a=dire(s),t=s.u[a?.pinnedTo];if(!a||!t)return;
  t.pinned=false;a.pinnedTo=null;
  if(a.hp&&t.hp){
+  if(a.wide){
+   // A landing may share a single tile with the victim, never either
+   // occupied tile once released. Prefer a neighbouring untrapped base.
+   const safe=A.cells.filter(p=>A.stand(s,a,p)&&!A.tiles(a,p).some(q=>s.traps.includes(q)));
+   const best=safe.sort((p,q)=>A.distance(a,t,p)-A.distance(a,t,q)||A.dist(a.origin,p)-A.dist(a.origin,q))[0];
+   if(best!=null)a.p=best;
+   else{
+    // Even an encircled victim can be freed without a wrapped/overlapping boss.
+    const exit=A.cells.filter(p=>A.free(s,p)&&!s.traps.includes(p)).sort((p,q)=>A.dist(t.p,p)-A.dist(t.p,q))[0];
+    if(exit!=null)t.p=exit
+   }
+   return
+  }
   const free=A.cells.filter(p=>A.free(s,p)&&!s.traps.includes(p));
   a.p=free.sort((p,q)=>A.dist(t.p,p)-A.dist(t.p,q)||A.dist(a.origin,p)-A.dist(a.origin,q))[0]??a.origin
  }
@@ -995,35 +1267,74 @@ function changeHP(a,hp){
  }
  a.hp=hp;
 }
+function changeMP46(a,mp){
+ const delta=mp-a.mp,temp=a.tempMP||0,normal=a.mp-temp;
+ a.tempMP=delta<0?Math.max(0,temp+delta):temp+Math.max(0,delta-Math.max(0,(a.ordinaryMaxMP??a.maxMP)-normal));
+ a.mp=mp
+}
+// Read each prayer independently. Recomputing one must not refill or remove the other.
 function updatePrayer(s,a,grant){
- const env={battleNo:s.number,round:s.round,day:s.day};
- const base=a.baseStats||a.total;
+ const env={battleNo:s.number,round:s.round,day:s.day},base=a.baseStats||a.total;
  const who={...a.facts,cls:a.cls,level:a.level};
  const vit=C.vitalsWithPrayer(who,env,base);
  a.total=C.prayerStats(base,who,env);
  a.combat=C.computeCombatValues({cls:a.cls,level:a.level,total:a.total,gear:a.gear,isRogue:a.t==='rogue',dualDaggers:a.t==='rogue',isDark:s.cfg.isDark,hasLight:a.hasLight});
- const temp=grant?vit.temporaryMaxHP:0;
- a.hp=Math.max(0,a.hp-(a.tempHP||0)+temp);
- a.tempHP=temp;a.max=a.maxHP=a.ordinaryMaxHP+temp;
- a.hasPrayer=grant;a.prayerExpired=!grant
+ const pro=C.activePrayer(who,env,'god_protection'),wis=C.activePrayer(who,env,'god_wisdom');
+ const hpCap=pro?vit.temporaryMaxHP:0,mpCap=wis?vit.temporaryMaxMP:0;
+ const hpNormal=a.hp-(a.tempHP||0),mpNormal=a.mp-(a.tempMP||0);
+ a.tempHP=grant==='god_protection'?hpCap:Math.min(hpCap,a.tempHP||0);
+ a.tempMP=grant==='god_wisdom'?mpCap:Math.min(mpCap,a.tempMP||0);
+ a.ordinaryMaxMP??=a.maxMP;
+ a.max=a.maxHP=a.ordinaryMaxHP+hpCap;a.maxMP=a.ordinaryMaxMP+mpCap;
+ a.hp=Math.min(a.max,Math.max(0,hpNormal)+a.tempHP);a.mp=Math.min(a.maxMP,Math.max(0,mpNormal)+a.tempMP);
+ a.hasPrayer=!!pro;a.hasWisdom=!!wis;a.prayerExpired=!grant;
+ a.armor=pro?(pro.self===false?1:2):0;a.armorUntil=pro?pro.round+C.PRAYER_ROUNDS-1:0;
+ a.wisdomUntil=wis?wis.round+C.PRAYER_ROUNDS-1:0
 }
 function expirePrayer(s,a){
- if(!a.hasPrayer||C.activePrayer(a.facts,{battleNo:s.number,round:s.round},'god_protection'))return;
- const map=C.prayerMap(a.facts);delete map.god_protection;
+ if(!a.hasPrayer&&!a.hasWisdom)return;
+ const env={battleNo:s.number,round:s.round},map=C.prayerMap(a.facts);
+ if(a.hasPrayer)a.armorUntil=map.god_protection?.round+C.PRAYER_ROUNDS-1||0;
+ if(a.hasWisdom)a.wisdomUntil=map.god_wisdom?.round+C.PRAYER_ROUNDS-1||0;
+ if((!a.hasPrayer||C.activePrayer(a.facts,env,'god_protection'))&&(!a.hasWisdom||C.activePrayer(a.facts,env,'god_wisdom')))return;
+ for(const id of Object.keys(map))if(!C.activePrayer(a.facts,env,id))delete map[id];
  a.facts.prayers=map;delete a.facts.prayer;
- updatePrayer(s,a,false)
+ updatePrayer(s,a,null)
+}
+function shot46(s,p,t){return G.shot?G.shot(s,p,t):G.line(s,p,t.p)}
+function reviveCell46(s,hero){
+ return A.cells.filter(p=>A.Y(p)<(s.rows||7)&&A.free(s,p)&&!s.traps.includes(p))
+  .sort((p,q)=>Number(same(s,hero.p,q))-Number(same(s,hero.p,p))||A.dist(p,hero.p)-A.dist(q,hero.p)||p-q)[0]
+}
+function bard46(a){
+ return {...a.facts,cls:a.cls,hp:a.hp,slots:a.slots,resource:a.resource}
+}
+function refreshSupport46(s){
+ const heroes=team(s,false),env={battleNo:s.number,round:s.round};
+ let end=0;
+ for(const b of heroes){
+  if(b.facts.inspiringSong){
+   if(!C.inspiringActive(bard46(b),env))delete b.facts.inspiringSong;
+   else end=Math.max(end,b.facts.inspiringSong.until||s.round)
+  }
+ }
+ for(const b of heroes){
+  b.fortuneCount=C.fortuneCharges(b.facts,env).length;
+  b.inspiringUntil=end;
+  b.fear=end<s.round&&!!(dire(s)?.hp&&dire(s).howled&&!dire(s).stun)
+ }
 }
 function resolve(s,act,which,v,roll,options){
  const {id:action}=act,u=s.u,a=u[s.hero],target=u[which],events=[],notes=[];
- const die=()=>roll(a,target,'attack',action);
+ const die=()=>roll(a,target,'attack',['march','inspiring'].includes(action)?'song':action);
  const bonus=!!s.queue[0]?.bonusAttack;
  const fx={actor:a.id,action,target:which,trail:v.trail,guards:v.guards,shot:v.shot,blocked:v.blocked,area:v.area,victims:v.victims,events};
  if(bonus)fx.bonusAttack=true;
  const calc=(att,def,kind,type,raw,total,outcome,hit,critThreshold=null,detail=null)=>{
   if(!options.onCalc)return;
   const {parts=[],...extra}=detail?.()||{};
-  const effects=[...parts,{label:'Песня',value:att.song},{label:'Ярость',value:att.fury},
-   {label:'Усталость',value:s.fatigue&&!att.bad?-1:0},{label:'Страх',value:-fear(att)}]
+  const effects=(type==='song'?parts:[...parts,{label:'Песня',value:att.song},{label:'Ярость',value:att.fury},
+   {label:'Усталость',value:s.fatigue&&!att.bad?-1:0},{label:'Страх',value:-fear(att)}])
    .filter(p=>p.value&&p.label!=='Бросок').map(p=>({label:p.label,value:p.value}));
   const calculation={actor:att.id,target:def.id,kind,type,raw,total,bonus:total-raw,critThreshold,crit:outcome==='crit',hit,outcome,parts:effects,...extra};
   options.onCalc(calculation);
@@ -1041,7 +1352,7 @@ function resolve(s,act,which,v,roll,options){
  }
  const players=()=>team(s,false);
  const boost=(b,n)=>{if(b.maxResource)b.resource=Math.min(b.maxResource,Math.max(0,b.resource+n))};
- const fear=b=>!b.bad&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0;
+ const fear=b=>!b.bad&&!(b.inspiringUntil>=s.round)&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0;
  const modifier=b=>(b.song||0)+(b.fury||0)-(s.fatigue&&!b.bad?1:0)-fear(b);
  function defeat(b,c){
   if(c.hp>0){
@@ -1058,6 +1369,7 @@ function resolve(s,act,which,v,roll,options){
    }
   }
   if(c.pinnedTo||c.pinned)release(s);
+  if(!c.bad&&c.facts.inspiringSong)delete c.facts.inspiringSong;
   if(c.bad)c.deathRound=s.round;
   if(c.bad)for(const ally of players()){if(ally.t==='priest')boost(ally,10);if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)}
   clean(s)
@@ -1069,12 +1381,13 @@ function resolve(s,act,which,v,roll,options){
    if(c.stun)c.stun=false;
   }
   if(!hit||!c.hp||!c.bad||c.forced)return;
+  if(b===a&&b.sneakNextHit&&(action==='attack'||action==='shadow'))return;
   if(b.hidden){
    if(c.mark){b.hidden=false;resetFocus(c);c.target=b.id;c.contact=b.id;status(b,'Шейд раскрыт.')}
    else{resetFocus(c);c.mark=4;status(c,'Присутствие ×4.')}
    return
   }
-  if(c.mark)c.mark--;
+  if(c.mark){c.mark--;status(c,'Присутствие · '+c.name+' ×'+c.mark)}
   if(c.enraged)return;
   const revenge=C.resolveRevenge({
     attackerId:b.id,hit:true,enemy:{...c,aggroTargetId:c.target},battleNo:s.number,round:s.round,isBoss:c.isBoss,
@@ -1121,8 +1434,8 @@ function resolve(s,act,which,v,roll,options){
    ()=>({parts:[...(result.parts||[]),{label:'Вой',value:howl},{label:'Помеха',value:-(opts.shot?.penalty||0)},
     {label:'Метка охотника',value:mark},{label:'Атака',value:b.bad?result.roll-attack:0}]}));
   const can=!unopposed&&result.hit&&(!c.bad||c.human)&&!c.pinned&&!c.stun&&C.canDefend(def,world);
-  const defender=can?roll(c,b,'defense',type,{attackRoll:raw,attackTotal:result.total??result.roll,crit:result.outcome==='crit',indexInAction:events.length}):null;
-  const mod=(opts.shot?.cover?1:0)+(c.bad?C.enemyRollModifier(def,world).def:C.defenseModifier(def,world))+modifier(c)+(c.hasPrayer?0:c.armor||0);
+  const defender=can?roll(c,b,'defense',type,{...(s.glade&&opts.shot?.cover?{cover:true,coverCell:opts.shot.coverCell}:{}),attackRoll:raw,attackTotal:result.total??result.roll,crit:result.outcome==='crit',indexInAction:events.length}):null;
+  const mod=(opts.shot?.cover&&(!s.glade||can)?1:0)+(c.bad?C.enemyRollModifier(def,world).def:C.defenseModifier(def,world))+modifier(c)+(c.hasPrayer?0:c.armor||0);
   const damage=C.applyPowerStrike(C.exactDamage(result),opts.mult||1);
   const defended=C.resolveDefense({defender:def,world,roll:defender,canDefend:can,damage,defMod:mod});
   const hpAfter=Math.max(0,c.hp-defended.damageTaken);
@@ -1184,7 +1497,7 @@ function resolve(s,act,which,v,roll,options){
    h.stopped=strikeEvent.stopped
   }
   // Establish a contact for an actual stop in move(). A missed reaction cannot pin the runner.
-  if(!unopposed&&c.hp&&b.hp&&!b.hidden&&close&&!c.pinnedTo&&b.bad!==c.bad&&A.dist(b.p,c.p)===1){
+  if(!unopposed&&c.hp&&b.hp&&!b.hidden&&close&&!c.pinnedTo&&b.bad!==c.bad&&A.distance(b,c)===1){
    b.contact=c.id;c.contact??=b.id
   }
   return h
@@ -1200,18 +1513,18 @@ function resolve(s,act,which,v,roll,options){
   let cut=trail.path.length-1,interrupted=false;
   for(let i=0;i<trail.path.length;i++){
    a.p=trail.path[i];
-   if(a.bad&&i>0&&s.traps.includes(a.p)){
-    const trap=a.p;
+   const trap=a.bad&&i>0?A.tiles(a).find(p=>s.traps.includes(p)):null;
+   if(trap!=null){
     s.traps=s.traps.filter(p=>p!==trap);a.lock=true;
     // Do not end a move on an invisible actor or a temporarily yielding ally.
     cut=i;
-    while(cut>0&&A.at(s,trail.path[cut]).some(t=>t.id!==a.id))cut--;
+    while(cut>0&&!A.stand(s,a,trail.path[cut]))cut--;
     a.p=trail.path[cut];
     event('trap',a,a,a.name+' в капкане. Движение остановлено.',{p:trap,step:i,stopped:true});interrupted=true;
-    const reachable=target&&target.hp&&!target.hidden&&!target.pinned&&(ranged(a)?!G.line(s,a.p,target.p).blocked:A.dist(a.p,target.p)===1&&same(s,a.p,target.p));
-    if(reachable&&action==='attack'){fx.trapAttack=true;fx.shot=v.shot=ranged(a)?G.line(s,a.p,target.p):null}
+    const reachable=target&&target.hp&&!target.hidden&&!target.pinned&&(ranged(a)?!G.shot(s,a.p,target).blocked:A.distance(a,target)===1&&same(s,a.p,target.p));
+    if(reachable&&action==='attack'){fx.trapAttack=true;fx.shot=v.shot=ranged(a)?G.shot(s,a.p,target):null}
     else{
-      const other=targets(s,a).find(b=>ranged(a)?!G.line(s,a.p,b.p).blocked:A.dist(a.p,b.p)===1&&same(s,a.p,b.p));
+      const other=targets(s,a).find(b=>ranged(a)?!G.shot(s,a.p,b).blocked:A.distance(a,b)===1&&same(s,a.p,b.p));
       if(other&&action==='attack'){fx.reply=other.id;fx.trapReply=true}
     }
     break
@@ -1223,6 +1536,7 @@ function resolve(s,act,which,v,roll,options){
     // Unreached defenders keep their reaction and consume no random rolls.
     if(!guard.glance)g.used=true;
     attempted.push(guard);
+    notes.push('Перехват · '+g.name+' → '+a.name+' на '+A.name(a.p));
     const h=damage(g,a,'intercept',{step:i});
     if(!h.stopped)continue;
     if(a.hp){
@@ -1248,14 +1562,16 @@ function resolve(s,act,which,v,roll,options){
   return !interrupted||fx.trapAttack===true
  }
  function run(){
+  if(action==='sneak'){a.sneakNextHit=true;a.sneakCD=s.round+5;status(a,'Без палева · следующий удар подготовлен.');return}
   if(action==='pass'){
+   if(s.mainSpent===a.id){event('wait',a,a,a.name+' · ход завершён.');return}
    if(bonus){event('wait',a,a,'Дополнительный выстрел пропущен.');return}
    let reason=a.pinned?'прижат к земле':a.frozen?'заморожен':a.stun?'головокружение':'пропуск хода';
    if(a.bad&&reason==='пропуск хода'&&choose(s)?.act?.id==='pass'){
     const options=targets(s,a);
     if(!options.length)reason=a.forced?'не видит цель агра':'нет видимых целей';
     else if(!ranged(a)){
-     const hasSide=options.some(b=>sides(s,b.p).some(p=>p===a.p||A.free(s,p)));
+     const hasSide=options.some(b=>contactCells(s,a,b).some(p=>p===a.p||A.stand(s,a,p)));
      reason=a.forced?'нет прохода к цели агра':!hasSide?'все места у целей заняты':'проход к цели перекрыт'
     }else reason='нет позиции для выстрела'
    }
@@ -1274,7 +1590,7 @@ function resolve(s,act,which,v,roll,options){
    fx.retreat=a.p;
    event('trap',a,a,'Капкан установлен.',{from:v.from,p:which,retreat:a.p,consumed:'trap'});return
   }
-  if(action==='potionmp'){a.mpPots--;const n=Math.min(10,a.maxMP-a.mp);a.mp+=n;status(a,'Зелье · +'+n+' MP.',{mana:n});return}
+  if(action==='potionmp'){a.mpPots--;const n=Math.min(10,a.maxMP-a.mp);changeMP46(a,a.mp+n);status(a,'Зелье · +'+n+' MP.',{mana:n});return}
   if(action==='potion'){
    a.pots--;const amount=Math.min(10,a.max-a.hp);changeHP(a,a.hp+amount);
    event('heal',a,a,'Зелье · '+a.name+' +'+amount+' HP.',{amount});return
@@ -1284,19 +1600,44 @@ function resolve(s,act,which,v,roll,options){
    const n=options.mana??cap;
    if(!Number.isInteger(n)||n<=0||n>cap)throw {invalidRoll:true};
    const cost=C.faithManaCost(n,a.maxMP);
-   a.mp+=n;a.resource-=cost;status(a,'Вера → мана · −'+cost+' веры, +'+n+' MP.',{mana:n});return
+   changeMP46(a,a.mp+n);a.resource-=cost;status(a,'Вера → мана · −'+cost+' веры, +'+n+' MP.',{mana:n});return
   }
   if(action==='heal'){
    const roll=die(),ok=roll+modifier(a)>=7;
-   const h=C.planSpellHeal(C.PRIEST_HEALING_RAY,target,target.max,ok,0);changeHP(target,h.hp);a.mp-=8;
+   const h=C.planSpellHeal(C.PRIEST_HEALING_RAY,target,target.max,ok,0);changeHP(target,h.hp);changeMP46(a,a.mp-8);
    calc(a,target,'attack',action,roll,roll+modifier(a),ok?'heal':'miss',ok);
    event('heal',a,target,ok?'Исцеление · '+target.name+' +'+h.amount+' HP.':'Исцеление сорвалось.',{amount:h.amount,roll,hit:ok});return
   }
-  if(action==='prayer'){
-   const plan=C.planPrayer('god_protection',{power:a.resource},{battleNo:s.number,round:s.round},a===target);
-   target.facts.prayers={...C.prayerMap(target.facts),god_protection:plan.prayer};delete target.facts.prayer;
-   a.resource=plan.power;updatePrayer(s,target,true);target.armor=a===target?2:1;target.armorUntil=s.round+C.PRAYER_ROUNDS-1;
-   status(target,'Божья защита · '+target.name+' +'+target.armor+' защиты, +'+target.tempHP+' временных HP.');return
+  if(action==='meditate'){
+   const plan=C.planMeditate(a,s),gain=plan.mp-a.mp;
+   changeMP46(a,plan.mp);a.facts.meditateUsedDay=plan.meditateUsedDay;
+   status(a,'Медитация · +'+gain+' MP.',{mana:gain});return
+  }
+  if(action==='revive'){
+   const cell=reviveCell46(s,target);
+   if(cell==null||target.bad||target.hp!==0||!act.levels.includes(options.level))throw {invalidRoll:true};
+   Object.assign(target.facts,C.resurrectionCleanse());
+   for(const flag of ['pinned','burn','burnSource','burnDamage','stun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete target[flag];
+   updatePrayer(s,target,null);
+   const plan=C.planRevive(target,{power:a.resource},s,options.level);
+   target.hp=plan.target.hp;target.p=cell;target.used=true;target.revived46=true;
+   a.resource=plan.priest.power;a.facts.reviveUsedDay=plan.priest.reviveUsedDay;
+   event('heal',a,target,'Воскрешение · '+target.name+' +'+target.hp+' HP, −'+plan.cost+' Веры.',{amount:target.hp,revive:true});return
+  }
+  if(action==='prayer'||action==='wisdom'){
+   const key=action==='prayer'?'god_protection':'god_wisdom',env={battleNo:s.number,round:s.round};
+   const plan=C.planPrayer(key,{power:a.resource},env,a===target);
+   Object.assign(target.facts,C.planPrayerTarget(plan.prayer,target.facts,env));
+   a.resource=plan.power;updatePrayer(s,target,key);
+   status(target,C.PRAYERS[key].name+' · '+target.name+(action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP.':' +'+target.tempMP+' временных MP.'));return
+  }
+  if(action==='fortune'){
+   const id='f46-'+s.number+'-'+s.stage+'-'+s.round+'-'+a.id;
+   const plan=C.planFortuneGrant(bard46(a),toWorld(s),target.id,id,{});
+   if(!plan)throw {invalidRoll:true};
+   a.facts.fortuneUsedDay=plan.fortuneUsedDay;
+   target.facts.fortuneCharges={...target.facts.fortuneCharges,[id]:{by:a.id,battleNo:s.number,spent:false}};
+   event('song',a,target,'Госпожа Удача · '+target.name+' получает один переброс.');return
   }
   if(action==='mark'){
    for(const t of team(s,true))t.hunted=false;
@@ -1313,12 +1654,36 @@ function resolve(s,act,which,v,roll,options){
    }
    event('shout',a,a,hit?'Агр · целей '+v.victims.length+'.':'Крик сорвался. Ярость сохранена.',{roll,hit});return
   }
-  if(action==='song'){
-   const roll=die(),outcome=C.songOutcome(roll+modifier(a),19),size=C.songEffectSize(C.SONGS.groovy_riff.atk,outcome);
-   calc(a,a,'attack',action,roll,roll+modifier(a),outcome==='virtuoso'?'crit':outcome,!!size,19);
-   a.resource-=C.SONG_COST;
-   if(size)for(const t of players()){t.song=size;t.songUntil=s.round+C.SONG_ROUNDS-1}
-   event('song',a,a,'Качевый риф · '+(size?'+'+size+' к атаке и защите.':'мимо нот.'),{roll,crit:outcome==='virtuoso',hit:!!size});return
+  if(['song','march','inspiring'].includes(action)){
+   const key=({song:'groovy_riff',march:'funeral_march',inspiring:'inspiring_riff'})[action],def=C.SONGS[key];
+   const roll=die(),bonus=a.combat.atk||0,total=roll+bonus,threshold=a.combat.critThreshold??19;
+   const outcome=C.songOutcome(total,threshold),crit=outcome==='virtuoso';
+   let hit=false,detail;
+   if(action==='inspiring'){
+    const world=toWorld(s),id='riff-'+s.number+'-'+s.stage+'-'+s.round+'-'+s.revision;
+    const plan=C.planInspiring(bard46(a),world,total,threshold,id,null,act.extra?'extra':'main');
+    if(!plan)throw {invalidRoll:true};
+    a.resource=plan.facts.resource;
+    if(plan.relief)for(const t of players()){
+     Object.assign(t.facts,C.shortenHeroControl(t.facts,world,plan.relief));
+     t.frozen=false;t.stun=false;
+     if(t.hamstring){t.lock=false;t.hamstring=false}
+    }
+    hit=!!plan.chance;
+    a.facts.inspiringSong=hit?{...plan.facts.inspiringSong,controlStamps:C.heroControlStamps(a.facts,world)}:null;
+    detail=hit?'защита от контроля '+plan.chance+'% на '+C.INSPIRING_ROUNDS+' раунда.':'мимо нот.'
+   }else{
+    const size=C.songEffectSize(def.atk,outcome,a.combat.critPower);
+    const plan=C.planSong(key,s.round,size,s.number);
+    a.resource-=C.SONG_COST;a.facts.inspiringSong=null;
+    if(plan.facts)for(const id of v.victims){
+     const t=u[id];t.song=size;t.songUntil=plan.facts.song.until;t.facts.song=plan.facts.song
+    }
+    hit=!!size&&!!v.victims.length;
+    detail=!size?'мимо нот.':!hit?'звери не понимают насмешек.':(size>0?'+':'')+size+' к атаке и защите на два раунда.'
+   }
+   calc(a,a,'attack','song',roll,total,crit?'crit':outcome,hit,threshold,()=>({parts:[{label:'Атака',value:bonus}]}));
+   event('song',a,a,def.name+' · '+detail,{song:key,roll,total,crit,hit});return
   }
   if(action==='howl'||action==='roar'){
    if(action==='howl'){a.howled=true;a.ballDropped=true}
@@ -1327,11 +1692,11 @@ function resolve(s,act,which,v,roll,options){
   }
   if(action==='rain'){
    const spell=spells.rain,roll=die(),mult=1+.01*(a.charged||0);
-   a.mp-=spell.manaCost;a.charged=0;
+   changeMP46(a,a.mp-spell.manaCost);a.charged=0;
    a.resource=C.powerAfterCast(a.resource,spell.manaCost,a.total.int,false);
    // Snapshot every occupied cell before any kill can free a pinned unit.
    // The caster is resolved last so a lethal self-hit cannot cancel the rain.
-   const victims=v.victims.map(id=>({unit:u[id],cell:u[id].p})).sort((l,r)=>Number(l.unit===a)-Number(r.unit===a));
+   const victims=v.victims.map(id=>({unit:u[id],cell:A.tiles(u[id]).find(p=>v.area.includes(p))})).sort((l,r)=>Number(l.unit===a)-Number(r.unit===a));
    if(!victims.length)calc(a,a,'attack',action,roll,roll+modifier(a),'empty',false);
    if(!victims.length)status(a,'Огненный дождь · '+A.name(which)+'. В области никого.',{p:which,roll});
    for(const {unit,cell} of victims)damage(a,unit,'fire',{raw:roll,spell:action,mult,cell});
@@ -1345,9 +1710,13 @@ function resolve(s,act,which,v,roll,options){
   if(action==='jump'){
    const t=u[a.pinnedTo]||u[v.victims[Math.floor(rng(s)*v.victims.length)]];
    const leap=!a.pinnedTo,from=a.p;
-   if(leap){a.origin=a.p;a.pinnedTo=t.id;a.p=t.p;t.pinned=true;clean(s)}
+   if(leap){
+    const landing=leapAnchor(s,a,t);
+    if(landing==null)throw {invalidRoll:true};
+    a.origin=a.p;a.pinnedTo=t.id;a.p=landing;t.pinned=true;clean(s)
+   }
    const amount=Math.min(t.hp,a.atk);changeHP(t,t.hp-amount);fx.target=t.id;
-   event(leap?'jump':'melee',a,t,(leap?'Прыжок':'Терзание')+' → '+t.name+' −'+amount+' HP без защиты.',{from,amount:-amount,def:null,hit:true});
+   event(leap?'jump':'melee',a,t,(leap?'Прыжок':'Терзание')+' → '+t.name+' −'+amount+' HP без защиты.',{from,...(a.wide?{landing:a.p}:{}),amount:-amount,def:null,hit:true});
    defeat(a,t);return
   }
   if(action==='hamstring')a.hamstringCD=s.round+C.HAMSTRING_COOLDOWN;
@@ -1356,15 +1725,20 @@ function resolve(s,act,which,v,roll,options){
   let mult=1;
   if(action==='power'){a.resource-=C.POWER_STRIKE_COST;mult=a.twoHanded?C.POWER_TWO_SINGLE:C.POWER_ONE_HAND}
   if(action==='double')a.shotCD=s.round+C.DOUBLE_SHOT_COOLDOWN;
-  if(spell){a.mp-=spell.manaCost;mult+=.01*(a.charged||0);a.charged=0;a.resource=C.powerAfterCast(a.resource,spell.manaCost,a.total.int,spell.cantrip)}
+  if(spell){changeMP46(a,a.mp-spell.manaCost);mult+=.01*(a.charged||0);a.charged=0;a.resource=C.powerAfterCast(a.resource,spell.manaCost,a.total.int,spell.cantrip)}
   if(!a.hidden&&!shot&&!target.pinnedTo){a.contact=target.id;target.contact??=a.id}
   if(a.bad){a.target=target.id;a.promise=null}
   const roll=die();
   const hit=damage(a,target,type,{raw:roll,spell:action,mult,shot});
+  if(action==='attack'||action==='shadow')a.sneakNextHit=false;
   if(action==='hamstring'&&hit.hit&&hit.damage&&target.hp){
     target.lock=true;target.hamstring=true;status(target,'Подрезано сухожилие · '+target.name+' не может перемещаться один ход.')
   }
-  if(action==='double'&&target.hp)damage(a,target,type,{raw:roll,shot});
+  if(action==='double'){
+   const second=u[options.secondTarget]||target;
+   if(second!==target){fx.secondTarget=second.id;fx.secondShot=v.secondShot}
+   if(second.hp)damage(a,second,type,{raw:second===target?roll:undefined,shot:v.secondShot||shot})
+  }
   if(a.forced){resetFocus(a);status(a,'Агр снят.')}
  }
  if(action==='gmAdjust46'){
@@ -1381,7 +1755,7 @@ function resolve(s,act,which,v,roll,options){
     if(!next&&deploy)throw Error('На расстановке нельзя вывести бойца из боя. Сначала начните бой.');
     changeHP(c,next);
     if(next<old&&!deploy)defeat(c,c)
-   }else c[pool]=next;
+   }else if(pool==='mp')changeMP46(c,next);else c[pool]=next;
    messages.push(c.name+' · '+(pool==='hp'?'HP':pool==='mp'?'MP':'ресурс')+' '+old+' → '+c[pool])
   }
   if(!messages.length)return null;
@@ -1391,11 +1765,13 @@ function resolve(s,act,which,v,roll,options){
    if(!players().length||!team(s,true).length){
     s.won=!!players().length;s.phaseOver=true;s.queue=[];s.reply=null;s.trapReply=false
    }else if(!a.hp){
+    delete s.mainSpent;
     if(!s.queue.length)newRound(s);
     s.hero=s.queue[0].id;s.extra=!s.queue[0].bonusAttack&&u[s.hero].extraRound!==s.round
    }
   }
-  s.rage=firstOf(s,'warrior')?.resource||0;
+  refreshSupport46(s);
+ s.rage=firstOf(s,'warrior')?.resource||0;
   s.revision=(s.revision||0)+1;
   s.event='Ведущий · '+messages.concat(notes).join(' · ');
   s.log=s.log.concat(s.event).slice(-25);
@@ -1410,14 +1786,22 @@ function resolve(s,act,which,v,roll,options){
  }
  run();
  s.reply=fx.reply||null;s.trapReply=!!fx.trapReply;
- if(act.extra||s.reply){a.extraRound=s.round;s.extra=false;}
+ // A reaction belongs to the mover's action. Holding the turn never ticks round effects.
+ const afterMain=s.mainSpent===a.id;
+ const prepare=action==='sneak';
+ const hold=!a.bad&&!bonus&&!s.reply&&a.hp>0&&team(s,true).length>0&&(
+   prepare||(act.extra&&!afterMain)||(!act.extra&&action!=='pass'&&s.extra&&!afterMain));
+ if(act.extra||s.reply){a.extraRound=s.round;s.extra=false}
+ if(hold||s.reply){
+   if(!prepare&&!act.extra&&!s.reply)s.mainSpent=a.id;
+ }
  else if(bonus){
   s.queue.shift();s.extra=false;
   if(a.tactical)a.tactical={...a.tactical,used:true}
  }
  else{
-  a.turn++;s.count++;s.extra=true;
-  if(a.mark)a.mark--;
+  delete s.mainSpent;a.turn++;s.count++;s.extra=true;
+  if(a.mark){a.mark--;status(a,'Присутствие · '+a.name+' ×'+a.mark)}
   if(a.lock){a.lock=false;a.hamstring=false}
   // A caster caught in their own rain receives the new tick next turn.
   if(a.burn&&a.hp&&(!rainIgnitedCaster||priorBurn)){
@@ -1442,7 +1826,7 @@ function resolve(s,act,which,v,roll,options){
  s.queue=s.queue.filter(q=>u[q.id].hp);
  // Начало следующего собственного хода. Кровотечение не тикает за
  // дополнительную команду, подтверждение перехвата или бесплатный выстрел.
- if(!act.extra&&!s.reply&&!s.phaseOver){
+ if(!hold&&!s.reply&&!s.phaseOver){
   while(players().length&&team(s,true).length){
    if(!s.queue.length){newRound(s)}
    const entry=s.queue[0],b=u[entry.id];
@@ -1473,6 +1857,7 @@ function resolve(s,act,which,v,roll,options){
   if(s.reply&&!u[s.reply]?.hp){s.reply=null;s.trapReply=false}
   clean(s)
  }
+ refreshSupport46(s);
  s.rage=firstOf(s,'warrior')?.resource||0;
  const heroes=players().length,enemies=team(s,true).length;
  if(!heroes||!enemies){
@@ -1501,7 +1886,7 @@ function choose(s){
   const v=buildPlan(s,act,target);
   return v.ok?{act,target,v}:null
  };
- if(blocked(a))return pick('pass');
+ if(blocked(a)||s.mainSpent===a.id)return pick('pass');
  if(s.reply)return pick('attack',s.reply)||pick('pass');
  if(s.queue[0]?.bonusAttack){
   for(const t of targets(s,a).sort((b,c)=>b.hp-c.hp)){
@@ -1513,7 +1898,7 @@ function choose(s){
  const foes=targets(s,a),friend=team(s,a.bad),side=G.level(s,a.p);
  const skill=!a.bad&&s.cfg.d>0;
  const score=t=>{
-  let n=A.dist(a.p,t.p);
+  let n=A.distance(a,t);
   if(a.bad){
    if(a.promise===t.id)n-=300;else if(a.target===t.id)n-=150;
    if(t.id===a.contact)n-=5;
@@ -1544,12 +1929,12 @@ function choose(s){
    const p=pick('spin');
    if(p&&!p.v.victims.some(id=>!u[id].bad))return p
   }
-  if(find('aggro')&&a.hp*3>a.max*2&&foes.filter(t=>!t.forced&&t.target&&t.target!==a.id&&A.dist(t.p,a.p)<=A.AGGRO_RADIUS).length>=2)return pick('aggro');
+  if(find('aggro')&&a.hp*3>a.max*2&&foes.filter(t=>!t.forced&&t.target&&t.target!==a.id&&A.distance(t,a)<=A.AGGRO_RADIUS).length>=2)return pick('aggro');
  }
  let fallback=null;
  const offensive=a.hidden?'shadow':'attack';
  for(const t of foes){
-  const staff=a.t==='priest'&&A.dist(a.p,t.p)>1;
+  const staff=a.t==='priest'&&A.distance(a,t)>1;
   const point=staff?pick('staff',t.id)||pick(offensive,t.id):pick(offensive,t.id)||pick('staff',t.id);
   if(!point)continue;
   if(point.v.blocked&&!t.pinnedTo&&!a.forced&&a.promise!==t.id){
@@ -1591,12 +1976,37 @@ function choose(s){
 }
 function step(input,action,target,options={}){
  if(!input||input.phaseOver)return null;
+ // A choice made in the HF41 roll window executes the very same HF46
+ // extra action. It is replayed from the unchanged snapshot on every die.
+ if(options.arcana!=null){
+  if(!['spark','ice','fire','rain'].includes(action)||!['empower','empower50'].includes(options.arcana))return null;
+  const charged=step(input,options.arcana,'self');
+  if(!charged?.s||charged.s.hero!==input.hero||charged.s.extra||!charged.s.u[input.hero]?.charged)return null;
+  const result=step(charged.s,action,target,{...options,arcana:null});
+  if(result?.fx){
+   result.fx.events.unshift(...charged.fx.events);
+   result.fx.arcana=options.arcana;
+   result.s.revision=(input.revision||0)+1
+  }
+  return result
+ }
  const s=hydrate(plain(input));
  const act=actions(s,action!=='climb'&&action!=='descend').find(o=>o.id===action);
  const v=buildPlan(s,act,target);
  if(!v.ok||v.blocked&&options.confirmMove!==true)return null;
+ if(action==='revive'&&!act.levels.includes(options.level))return null;
+ if(action==='double'&&options.secondTarget!=null){
+  if(!v.secondTargets.includes(options.secondTarget))return null;
+  v.victims.push(options.secondTarget);
+  v.secondShot=shot46(s,v.to,s.u[options.secondTarget])
+ }
  try{
   const result=resolve(s,act,target,v,tape(s,action,options.rolls||[]),options);
+  if(options.fortune?.spent){
+   const actor=result.s.u[input.hero],charge=actor.facts.fortuneCharges?.[options.fortune.chargeId];
+   if(!charge||charge.spent||charge.battleNo!==s.number)return null;
+   charge.spent=true;refreshSupport46(result.s)
+  }
   result.s.revision=(input.revision||0)+1;
   return plain(result)
  }catch(e){if(e.need)return {need:e.need};if(e.invalidRoll)return null;throw e}
@@ -1609,7 +2019,7 @@ function gmAdjust46(input,options){
  const s=hydrate(plain(input));
  return resolve(s,{id:'gmAdjust46'},null,{},null,options)
 }
-g.Duel={gmAdjust46,boostWolf,begin,actions:read(actions),plan:read(plan),step,ai:read(ai),names,sync,hydrate,reconcile,Arena:A,Fields:g.Fields,Sight:G};
+g.Duel={validateDeploy,gmAdjust46,boostWolf,begin,actions:read(actions),plan:read(plan),step,ai:read(ai),names,sync,hydrate,reconcile,Arena:A,Fields:g.Fields,Sight:G};
 })(realm);
 host.GBDuel46=realm.Duel;
 })(globalThis);

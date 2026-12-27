@@ -8,6 +8,50 @@ const face=a=>'<img alt="" class="avatar" src="'+heroFace(a)+'">';
 const btn=(key,text,cls='',disable=false)=>'<button type="button" data-k="'+escape(key)+'" class="'+cls+'" '+(disable?'disabled':'')+'>'+text+'</button>';
 const resource=a=>({warrior:'Ярость',mage:'Аркана',bard:'Настроение',priest:'Вера'})[a.t];
 const identity=a=>'<div class="identity">'+face(a)+'<div><h2>'+name(a)+'</h2><small>'+a.hp+' / '+a.max+' HP'+(a.tempHP?' · +'+a.tempHP+' врем.':'')+(a.maxMP?'　'+a.mp+' MP':'')+(a.maxResource&&resource(a)?'　'+resource(a)+' '+(a.resource||0)+'/'+a.maxResource:'')+(a.hidden?'　В тени':'')+'</small></div></div>';
+// A single view of the confirmed HF46 state for the sheet, map and Action.
+// The last *round* is inclusive. Charges, stacks and turn counters are already
+// remaining amounts. In particular, song is a signed modifier, not a timer.
+function effectsFor(a,s){
+ if(!a?.hp||!s)return [];
+ const out=[],round=Number(s.round)||1,C=g.CombatRules;
+ const left=end=>Number.isFinite(end)?Math.max(0,end-round+1):0;
+ const forms={round:['раунд','раунда','раундов'],turn:['ход','хода','ходов'],charge:['заряд','заряда','зарядов'],stack:['метка','метки','меток']};
+ const signed=n=>n>0?'+'+n:String(n).replace('-','−');
+ function give(id,name,bad,desc,count=0,unit='turn'){
+  const n=Math.max(0,Math.trunc(Number(count)||0));
+  const form=n%100>=11&&n%100<=14?2:n%10===1?0:n%10>=2&&n%10<=4?1:2;
+  const duration=n?' · '+n+' '+forms[unit][form]:'';
+  out.push({id,name,counter:n,tip:name+': '+desc+duration,kind:bad?'debuff':'buff'})
+ }
+ if(a.used)give('intercepted','Перехват',false,'Попытка перехвата уже использована до конца раунда',1,'round');
+ if(a.lock)give('trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
+ if(a.king||a.royal)give('king','Власть короля',false,'+1 к броску атаки, пока жив король');
+ if(a.hunted&&left(a.markUntil))give('hunterMark','Метка охотника',true,'+'+(C?.HUNTER_MARK_BONUS??2)+' к броску атаки лучника по цели',left(a.markUntil),'round');
+ if(a.frozen)give('frostbite','Приморозка',true,'Пропускает свой следующий ход',1);
+ if(a.burn)give('burn','Горение',true,(a.burnDamage?'−'+a.burnDamage+' HP':'Урон')+' в конце своего хода',a.burn);
+ if(a.guard)give('shield','Глухая оборона',false,'Защита усилена. Попадание расходует заряд, атака воина снимает стойку',a.guard,'charge');
+ if(a.stun)give('disorientation','Дезориентация',true,'Пропускает свой следующий ход. Урон снимает эффект',1);
+ if(a.mark)give('presence','Присутствие',true,'В конце хода цели и при попадании союзника снимается одна метка. Повторный скрытый удар раскрывает разбойника',a.mark,'stack');
+ if(a.hidden)give('stealth','Скрытность',false,'Враг не может выбрать героя целью, пока тот скрыт');
+ if(a.forced)give('taunt','Агр',true,'Цель вынуждена атаковать провокатора до первой атаки по нему');
+ if(a.pinned)give('wolf_grip','Захват',true,'Лютоволк прижал героя. Нанесите урон вожаку, чтобы освободить героя');
+ if(a.bleed)give('riven_wound_bleed','Рваная рана',true,'В начале своего хода теряет 3% максимального здоровья',a.bleed);
+ if(a.song&&left(a.songUntil))give('song',a.song<0?'Колкая подъёбочка':'Качевый риф',a.song<0,signed(a.song)+' к атаке и защите',left(a.songUntil),'round');
+ const prayer=(key,until)=>left(until??((a.facts?.prayers?.[key]??(a.facts?.prayer?.id===key?a.facts.prayer:null))?.round+(C?.PRAYER_ROUNDS??5)-1));
+ if(a.armor||a.hasPrayer){
+  const n=prayer('god_protection',a.armorUntil);
+  if(n)give('god_protection','Божья защита',false,(a.armor?'+'+a.armor+' к защите':'Усиление защиты')+' и временное здоровье. Осталось '+(a.tempHP||0)+' временных HP',n,'round')
+ }
+ if(a.hasWisdom){
+  const n=prayer('god_wisdom',a.wisdomUntil);
+  if(n)give('god_wisdom','Божья мудрость',false,'Повышает интеллект и даёт временную ману. Осталось '+(a.tempMP||0)+' временных MP',n,'round')
+ }
+ if(left(a.inspiringUntil))give('inspiring_riff','Бодрящий фон',false,'Защищает от контроля и подавляет страх от воя',left(a.inspiringUntil),'round');
+ if(a.fortuneCount)give('fortune','Госпожа Удача',false,'Даёт переброс атаки или лечения',a.fortuneCount,'charge');
+ if(a.fury&&left(a.furyUntil))give('fury','Ярость бандитов',false,signed(a.fury)+' к атаке и защите',left(a.furyUntil),'round');
+ if(!a.bad&&a.fear&&!(a.inspiringUntil>=round))give('fear','Вой',true,'−1 к атаке и защите, пока вожак жив и в сознании');
+ return out
+}
 function create(api){
  const role=api.role,gm=role==='server'||role==='test',test=role==='test',stream=role==='streamer';
  const host=document.createElement('div');host.id='gb46-shell';host.translate=false;
@@ -40,11 +84,45 @@ function create(api){
    const a=actor();locked=true;
    Promise.resolve(api.send({...msg,actor:a?.id})).catch(e=>notice(e.message)).finally(()=>{locked=false})
  }
+ const tacticPins=[];
+ let clearTip=()=>{};
+ if(stream){
+  const tip=document.createElement('div');
+  tip.id='mapEffectTip';tip.role='tooltip';tip.hidden=true;el('map').append(tip);
+  clearTip=()=>{tip.hidden=true;canvas.style.cursor=''};
+  function inspect(e){
+   if(wrap.dataset.mode!=='tactics'||!tacticPins.length)return clearTip();
+   const rect=canvas.getBoundingClientRect(),box=el('map').getBoundingClientRect();
+   const scale=Math.min(rect.width/canvas.width,rect.height/canvas.height);
+   if(!scale)return clearTip();
+   const x0=rect.x+(rect.width-canvas.width*scale)/2,y0=rect.y+(rect.height-canvas.height*scale)/2;
+   const x=(e.clientX-x0)/scale,y=(e.clientY-y0)/scale;
+   let hit=null,d=Infinity;
+   for(const pin of tacticPins){
+    const dx=Math.abs(pin.x-x),dy=Math.abs(pin.y-y),range=dx*dx+dy*dy;
+    if(dx<=Math.max(pin.w+2,10/scale)&&dy<=Math.max(pin.h+2,10/scale)&&range<d){hit=pin;d=range}
+   }
+   if(!hit)return clearTip();
+   canvas.style.cursor='help';
+   tip.textContent=hit.who+' · '+hit.e.tip;tip.hidden=false;
+   const center=x0+hit.x*scale-box.x,top=y0+(hit.y-hit.h)*scale-box.y;
+   tip.style.left=Math.max(4,Math.min(box.width-tip.offsetWidth-6,center-tip.offsetWidth/2))+'px';
+   tip.style.top=(top>tip.offsetHeight+12?top-tip.offsetHeight-9:top+2*hit.h*scale+9)+'px'
+  }
+  canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')inspect(e)});
+  canvas.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')clearTip()});
+  canvas.addEventListener('click',inspect);
+  root.addEventListener('pointerdown',e=>{if(e.target!==canvas)clearTip()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')clearTip()});
+  window.addEventListener('resize',clearTip)
+ }
  function board(){
   if(!s||!view||wrap.hidden||wrap.classList.contains('command'))return;
   const c=canvas.getContext('2d');
-  T.draw(c,{...view,time:performance.now()/1000});
-  if(t.phase==='deploy'){
+  const deployment=t.phase==='deploy'&&s.glade?{seat,ready:t.ready}:null;
+  clearTip();
+  T.draw(c,{...view,deployment,effectPins:stream&&t.phase!=='deploy'?tacticPins:null,time:performance.now()/1000});
+  if(t.phase==='deploy'&&!deployment){
     const w=138,h=840/s.rows,pt=a=>[41+w*A.X(a.p),34+h*A.Y(a.p)];
     for(const a of B.living(s)){
      let [x,y]=pt(a);c.save();c.strokeStyle=a.id===seat?'#ffdc8d':t.ready?.[a.id]?'#65e6aa':'#80604a';c.lineWidth=a.id===seat?5:2;
@@ -86,7 +164,7 @@ function create(api){
   if(collapsed){mini.textContent=deploy?'Расстановка · '+ready+' / '+heroes.length:need&&owner?'Бросить кубики':'⚔ Действия';return}
   const dock=!stream&&!test&&!deploy&&!mapOpen&&act?.kind!=='cell';
   wrap.className=(dock?'command ':'')+(deploy?'deploy ':'')+(stream?'stream ':'')+(cinema?'cinematic':'');
-  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.kind==='defense'?'Бросок защиты':'Бросок атаки'):s.title;
+  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):t.need.type==='heal'?'Исцеляющий луч':['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
   header.innerHTML='<div class="heading"><span class="tag">'+(deploy?escape(s.title):'Раунд '+s.round+'　 /　'+escape(t.mode))+'</span><h1>'+escape(phaseTitle)+'</h1></div><div class="meter">'+(deploy?'Готовы '+ready+' из '+heroes.length:!end?name(a):'')+'</div>'+(stream?'':test?btn('reset','Новый бой','small'):btn('hide',gm?'Пульт':'К герою','quiet'));
   if(!stream&&!deploy&&!test)header.querySelector('[data-k=hide]').textContent='Отмена';
   stage.hidden=deploy||stageFailed||!stream&&!test||test&&!moving;
@@ -159,7 +237,7 @@ function create(api){
   host.hidden=false;
   if(!old||old.id!==t.id){
    mapOpen=false;collapsed=false;seat=gm?B.living(s).find(a=>!t.ready?.[a.id])?.id||B.living(s)[0]?.id:api.pid();
-   shown='';stageFailed=false;T.prepare().then(board);
+   shown='';stageFailed=false;T.prepare(s).then(board);
   }else if(!gm&&!stream)seat=api.pid();
   if(t.phase==='deploy'&&gm&&t.ready?.[seat])seat=B.living(s).find(a=>!t.ready?.[a.id])?.id||seat;
   const next=[t.id,t.phase,s.hero,s.count,t.serial,t.need?.id].join('/');
@@ -221,5 +299,5 @@ function create(api){
  host.hidden=true;
  return {canTrap,trap,cell,expand,update,notice,root,volume:v=>{audience?.volume(v);if(screen&&Number.isFinite(v))screen.configure({audio:v>0,volume:v})}}
 }
-g.GB46UI={create};
+g.GB46UI={create,effectsFor};
 })(window);
