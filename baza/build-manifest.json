@@ -1,5 +1,5 @@
 {
-  "build": "FIX33.1-R16.4-A1-HF46.8-TEST",
+  "build": "FIX33.1-R16.4-A1-HF46.9-TEST",
   "files": {
     "action-director.js": {
       "bytes": 92372,
@@ -110,8 +110,8 @@
       "sha256": "1e11992621a2f04c677c66e3007b09fa0f49f1e9709fc6522be0b6a66998c2a1"
     },
     "data-music.js": {
-      "bytes": 60337,
-      "sha256": "d9335eb64e4a7b0e57a016df150d32ddc56b169e4b91df342573ef492b8d4f03"
+      "bytes": 60975,
+      "sha256": "d5fd06ae6ccc365a05c72881acbdec07ab2e45b7f10476954513671a8e6bb13f"
     },
     "data-rewards.js": {
       "bytes": 2939,
@@ -166,12 +166,12 @@
       "sha256": "37787b5f277ba9ab42c5de5a71a2a510a3b440b74cda865f68f6ac856107207e"
     },
     "hf46/core.js": {
-      "bytes": 22610,
-      "sha256": "2dae58cfdca016ac4077a90b76244ad01e1dd6ac55c8ace1b777a7244c62cbf3"
+      "bytes": 25351,
+      "sha256": "a2d3426506f72857fb46da81992e5ff14b2579fc1881196e2704d49efbeb72b9"
     },
     "hf46/duel46.js": {
-      "bytes": 113928,
-      "sha256": "430d85b5c7d45f3a80c98612adad406feb1a6753ec94b7c90a91463d3ad6fe24"
+      "bytes": 118266,
+      "sha256": "46f7542114e219a056dc127c8a2553dbe47bed06a832163d61eae6ecca5c5d4c"
     },
     "hf46/enemy-paths.json": {
       "bytes": 16819,
@@ -182,16 +182,16 @@
       "sha256": "528539faa59f0be55034ba304c3080dd737779468fadd700d93d954894f6dfb6"
     },
     "hf46/net.js": {
-      "bytes": 10930,
-      "sha256": "8149a3cb603c373f5e6900635ee70e0e29bb31e166fb359328dc549a87acb863"
+      "bytes": 13009,
+      "sha256": "bd86db192c78475315cf23753935419f3cf56efce9598e540912a3883cae118c"
     },
     "hf46/rage-local.js": {
       "bytes": 1174407,
       "sha256": "226d2b228614ddda92e571809affebf08c210a671759906ffc003b4ce819189d"
     },
     "hf46/screen.js": {
-      "bytes": 1174889,
-      "sha256": "b15f6a7d76c3575ce74f90685867106407252e84dbbef8dc82bc591ed382b692"
+      "bytes": 1176353,
+      "sha256": "09676a18ddbd21d7877959fa6b3b788959adb393684a980fec6454c5d66f8e40"
     },
     "hf46/skin.css": {
       "bytes": 11183,
@@ -282,33 +282,33 @@
       "sha256": "7cac3cdca09fa8ebcc2ffd53ba484c094db691e856ce51286e0cb06b2cc97ddf"
     },
     "hf46/glade-art.js": {
-      "bytes": 5258370,
-      "sha256": "c3ac6051ff12967b3872a0a21011618729445d9ee2c1e8dccddc765454dda8fd"
+      "bytes": 6865367,
+      "sha256": "99efe71d92f573538009cb69db178aa2a3b29375783fae626bd24f745470f8c5"
     },
     "hf46/glade-view.js": {
-      "bytes": 932326,
-      "sha256": "09973a478aad9217b4561032711d2378c0e7e4256bf887bc1951fae2b5430221"
+      "bytes": 964762,
+      "sha256": "695134284f1476af04f3d08983ced0e582351f4c716a10091aefc373472a8169"
     }
   },
-  "tableSha256": "37f3266704d44a12f3310343d0e68aaf64aec16e0f3324293ab6b08ecce41fe2",
+  "tableSha256": "8d91407b4b4d1ae163c89800c342892b46cc0efa63a21c872cb0158f64e01c54",
   "sources": {
-    "client.html": "b519bc2d8e8076a0e0f6272afa292de73364e9f6f295a861850bede9f214ca29",
-    "server.html": "c1add7d7768b2cd3087303b6a7153bd0123b060015c54aa6d576379779e9e2cc",
-    "streamer.html": "458464cadaac939818527b3f2a83a7ae6e46fb0b7b1e8ae9a35d98d268d306e6"
+    "client.html": "728e1e0e1b7e8df1c1de541c7316fa7eb50d633de0519e0581998c49a55c2496",
+    "server.html": "115161acd74074e9476bef78e45af23aeeaebb88ee83c5d1e86369e06434b8a7",
+    "streamer.html": "cfda87c995e847b0b5aad8bf96e3ef2357bc65da8ee27f9a91a60390cc09b027"
   },
-  "signature": "ab1ec3101044404eb390f7b6d3781ef05ede84f1dd44bc37a8abb031311454ef",
+  "signature": "324f8fe385c56ca4130e845f22730be001b762373373441aeb0730d6bca2f9be",
   "pages": {
     "client.html": {
-      "bytes": 9951746,
-      "sha256": "86ace50c5bfe999f4c698e8599e31aae264d1bd0d33cd35fc3b5a87d0a05b59f"
+      "bytes": 11608065,
+      "sha256": "a5532e45025bb9ebd47b2c959c49a23c185b4c958789703917c80c652e461b50"
     },
     "server.html": {
-      "bytes": 11354998,
-      "sha256": "936571c4051b00aa2ded113f2a38ad48ef595174f6fb17867254d1257560bde0"
+      "bytes": 13012111,
+      "sha256": "f9008cbd0e204dd0a8d636129f8de52e90af1a8a379c10319239241e876ff3e6"
     },
     "streamer.html": {
-      "bytes": 11842386,
-      "sha256": "7d586b3d5509a091fd696899b5d142f61fe593a5fb951ca711ef82f2766eaab7"
+      "bytes": 13499458,
+      "sha256": "20cd4c95f86f85859079229b78c522db8cf058e52a8a6ca0e25ad6117c31fc91"
     }
   },
   "embedded": {
@@ -349,7 +349,10 @@
       "hf46/duel46.js",
       "hf46/map.js",
       "hf46/skin.css",
-      "hf46/ui.js"
+      "hf46/ui.js",
+      "hf46/net.js",
+      "hf46/glade-art.js",
+      "hf46/glade-view.js"
     ],
     "server.html": [
       "assets.js",
@@ -397,7 +400,10 @@
       "hf46/duel46.js",
       "hf46/map.js",
       "hf46/skin.css",
-      "hf46/ui.js"
+      "hf46/ui.js",
+      "hf46/net.js",
+      "hf46/glade-art.js",
+      "hf46/glade-view.js"
     ],
     "streamer.html": [
       "assets.js",
@@ -445,7 +451,10 @@
       "hf46/map.js",
       "hf46/screen.js",
       "hf46/skin.css",
-      "hf46/ui.js"
+      "hf46/ui.js",
+      "hf46/net.js",
+      "hf46/glade-art.js",
+      "hf46/glade-view.js"
     ]
   }
 }

@@ -7745,7 +7745,8 @@ function note(k,gain,when=0){
   const pan=audioctx.createStereoPanner(),dir=scene?.pass&&when===scene.bannerAt+8?1:-1;
   pan.pan.setValueAtTime(-dir*.65,audioctx.currentTime);pan.pan.linearRampToValueAtTime(dir*.65,audioctx.currentTime+.4/rate);level.connect(pan);pan.connect(audioctx.destination)
  }else level.connect(audioctx.destination);
- source.onended=()=>voices.delete(source);voices.add(source);source.start()
+ source.onended=()=>voices.delete(source);voices.add(source);source.start();
+ if(gain>0&&gbVolume>0&&audioctx.state==='running')window.gbFieldSound46?.(1000*source.buffer.duration/Math.max(.05,rate))
 }
 function hush(){for(let v of voices){try{v.stop()}catch{}}voices.clear()}
 function prepare(S){
@@ -10090,7 +10091,8 @@ function sound(type,critical=false){
   ramp.setValueAtTime(from,at);ramp.exponentialRampToValueAtTime(to,at+duration);
   gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(amp*loud,at+peak);
   gain.gain.exponentialRampToValueAtTime(.0001,at+duration);gain.connect(bus);
-  source.start(at);source.stop(at+duration+.01)
+  source.start(at);source.stop(at+duration+.01);
+  if(bus.gain.value>0&&amp>0)window.gbFieldSound46?.(1000*(duration+delay))
  };
  const air=(...p)=>synth(true,...p),note=(...p)=>synth(false,...p);
  if(type==='heal'||type==='prayer'||type==='song'||type==='potion'){
@@ -10186,6 +10188,13 @@ function scale(s,p,u){
  if(plan46(s)){
   // Фигуры и их позы нормализованы HF46 через HEIGHT. Поправку числа рядов
   // применяем один раз к росту на исходной глубине из сцены 1.7.1.
+  if(s.glade.location==='sewer'){
+   const feet=plan46(s).feetY[row]*941/900;
+   // Restore the sewer atlas height once, before the existing HEIGHT and
+   // rat-king idle corrections downstream in the actor renderer.
+   const rig=u.t==='rat'?475/1200*110/42.9:u.t==='ratKing'?1440/1200*.935*110/121/.84:1;
+   return 296*900/941*(1+.00046*(feet-670))*s.glade.unitScale*rig
+  }
   const ground=416+(plan46(s).ys[row]-393.75)*484/472.5;
   const [base,reference]=u.t==='wolf'?[136*110/60,548]:u.t==='direwolf'?[195*110/75,642]:[270,642];
   return base*(1+.00072*(ground-reference))*window.WolfGladeRules.Glade.unitScale(s.rows)
@@ -11114,6 +11123,7 @@ function pieces(before,res,description){
      const table=Object.fromEntries(Object.entries(media).map(([k,path])=>[k,new URL(path,root).href]));
      if(offline)Object.assign(table,w.GB46Offline);
      view.effectsFor46=w.GB46UI.effectsFor;
+     view.gbFieldSound46=ms=>{if(alive)w.gbFieldSound46?.(ms)};
      view.HF45Media=table;
      view.HF45Source=source;
      view.WolfGladeRules=w.WolfGladeRules;
@@ -11269,14 +11279,14 @@ function create(api,{root,wrap,stage,strip,notice}){
    const summary=card.querySelector('.cn-summary');
    summary?.replaceChildren(summary.firstElementChild)
   }
-  if(ev.pair)card.querySelector('.cn-pair .cn-label').textContent=(ev.defenseOutcome?'Защита ':'Бросок ')+ev.pair;
+  if(ev.pair||ev.defenseOutcome)card.querySelector('.cn-pair .cn-label').textContent=(ev.defenseOutcome&&ev.defenseOutcome!=='miss'?'Защита ':'Бросок ')+(ev.pair||'');
   const image=card.querySelector('.outcome-card');
   if(!image)return;
   if(!ev.card){image.remove();return}
   if(ev.portrait)image.style.height='auto';
   if(ev.card.startsWith('data:'))return;
-  const relative=ev.portrait?ev.card:ev.card.slice(ev.card.indexOf('assets/cards_def_attack/'));
-  const alt=new URL(relative,ev.remote&&!ev.portrait?doc.baseURI:(g.GITHUB_URL||doc.baseURI)).href;
+  const relative=ev.card.includes('assets/')?ev.card.slice(ev.card.indexOf('assets/')):ev.card;
+  const alt=new URL(relative,doc.baseURI).href;
   image.onerror=()=>{
    if(alt!==image.src){image.src=alt;return}
    image.remove();fitCard()
@@ -11324,16 +11334,29 @@ function create(api,{root,wrap,stage,strip,notice}){
   const tags=g.CombatPresentation?.rollInfo45(c.parts,raw,total).tags||[];
   const threshold=c.critThreshold!=null?'Крит от '+c.critThreshold:'';
   const note=tags.map(p=>p.text.replace('Снаряжение и Стойкость','Снаряжение')).join(' · ');
-  const cls=unit?.t==='bowman'?'archer':unit?.t;
-  const miss=unit?.bad&&c.outcome==='miss';
-  const path=def||unit?.bad?'':g.resolveCard?.({cls,isRogue:cls==='rogue',outcome:c.outcome==='heal'?'hit':c.outcome==='empty'?'miss':c.outcome})||'';
-  // Prefer bundled illustration files when launched from disk; a hosted game uses its configured asset root.
-  const remote=doc.location.protocol!=='file:';
+  // The pack has class and outcome illustrations, including one shared parry.
+  // Use the hero involved in the exchange, even on an enemy roll.
+  const hero=unit?.bad?victim:unit;
+  const cls=hero?.t||'warrior';
+  const badResult=['miss','empty','fail','fumble'].includes(c.outcome);
+  const miss=!def&&unit?.bad&&badResult;
+  const outcome=def?(['parry','block'].includes(c.outcome)?'parry':
+      ['half','partial'].includes(c.outcome)?'graze':c.outcome==='dodge'?'miss':'hit'):
+      badResult?'miss':c.crit||c.outcome==='virtuoso'?'crit':['graze','sloppy','half'].includes(c.outcome)?'graze':'hit';
+  // One variant per accepted roll, consistent when switching presentation modes.
+  let seed=0;for(const ch of r.id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+  // full_block.png is captioned «Парирование». Neither a complete block
+  // nor an evasion that still takes damage has a matching caption in the pack.
+  const seal=def&&['block','dodge'].includes(c.outcome);
   const song=!def&&['song','inspiring','march'].includes(c.type);
-  const portrait=song||(!def&&!miss&&!path&&unit?.bad);
-  const art=song?(g.GB46Offline?.b_card_chord||'assets/animations/combat/shared/cards/card_chord.webp'):
-   portrait?'assets/animations/combat/shared/portraits/face_'+encodeURIComponent(unit.t)+'.webp':remote?path:path.slice(path.indexOf('assets/cards_def_attack/'));
-  const ev={who,targetName,raw,total,outcome:verdict,card:art,portrait,remote,damage:c.damage,pair,
+  const heal=!def&&c.type==='heal';
+  const remote=!!g.GITHUB_URL,portrait=song||heal;
+  const art=seal?'':song?(g.GB46Offline?.b_card_chord||(g.GITHUB_URL||'')+'assets/animations/combat/shared/cards/card_chord.webp'):
+      heal?(g.GITHUB_URL||'')+'assets/gear/spells/healing_hand.webp':
+      (c.type==='spin'&&!def&&outcome==='hit')?
+      (g.GITHUB_URL||'')+'assets/cards_def_attack/warrior/card_warrior_razmah.png':
+      g.resolveCard?.({cls,isRogue:cls==='rogue',outcome,rng:()=>((seed*1664525+1013904223)>>>0)/4294967296})||'';
+  const ev={who,targetName,raw,total,outcome:verdict,illustrated46:!!art,card:art,portrait,remote,damage:c.damage,pair,
     defenseOutcome:def?c.outcome:miss?'miss':null,tags:threshold?[...tags,{text:threshold,kind:'crit'}]:tags};
   if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
   shown={ev,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,def?'':targetName,pair,raw,note,total,threshold,verdict].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},

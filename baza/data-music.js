@@ -717,7 +717,7 @@
 
         function level() {
             if (S.muted) return 0;
-            return S.volume * S.localVolume * (S.ducked ? DUCK_LEVEL : 1);
+            return S.volume * S.localVolume * (S.ducked ? DUCK_LEVEL : combatActive ? 10**(-3/20) : 1);
         }
         /* FIX33.1-R5: crossfade uses two Audio instances. A track may be
            retiring while the new one starts; a volume change never revives
@@ -736,6 +736,16 @@
             },50);
         }
         function fade(target,ms){fadeAudio(S.audio,target,ms);}
+        // Independent of speech compression. Overlapping strikes extend one dip.
+        let combatUntil=0,combatActive=false,combatTimer;
+        S.combatSound=function(ms){
+            if(S.muted||!S.audio||S.audio.paused)return;
+            const now=performance.now();
+            combatUntil=Math.max(combatUntil,now+Math.min(12000,Math.max(220,Number(ms)||450)));
+            if(!combatActive){combatActive=true;fade(level(),100)}
+            clearTimeout(combatTimer);
+            combatTimer=setTimeout(()=>{combatActive=false;combatUntil=0;fade(level(),480)},Math.ceil(combatUntil-now));
+        };
         function retire(a,ms){
             if(!a)return;
             a.onended=null;

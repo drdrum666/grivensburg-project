@@ -148,7 +148,7 @@ root.Arena={tiles,fits,stand,distance,affected,floor,TRAP_PRICE,AGGRO_RADIUS,W,H
  }
  map('forest','wolves','Волчья поляна','Лес','Дуб закрывает выстрел. У куста можно укрыться. За стаей ждёт лютоволк.',
  [p('tree',5,1,2,2),p('bush',1,4,2,2)],[[3,3],[2,0],[0,2],[0,5],[3,6],[1,6]],[[8,2],[8,5],[6,4],[9,0],[1,3],[10,4],[9,6],[10,2],[7,0],[6,6]]);
- map('drains','rats','Старый коллектор','Канализация','Колонна закрывает обзор. За завалом можно спрятаться от выстрела.',
+ map('drains','rats','Старый коллектор','Канализация','Колонна перекрывает выстрел. Скелет и куча помёта мешают пройти.',
  [p('pillar',5,2,1,2),p('heap',3,4,2,2)],[[3,3],[2,1],[0,2],[2,5],[3,6],[0,6]]);
  map('hall','bandits','Зал графа','Усадьба','Зал пуст. Прикройте стрелков и следите за открытыми флангами.',
  [],[[3,3],[2,0],[0,2],[1,5],[3,6],[0,6]],
@@ -652,7 +652,7 @@ function validateDeploy(s){
  for(const a of actors)if(!A.stand(s,a,a.p))return {ok:false,reason:'Клетка занята или выходит за границы поля'};
  // A continuation has fixed survivors, not a deployment. The placement of
  // their last turn is final, even when several allies have surrounded one.
- if(v.continuation)return {ok:true};
+ if(v.continuation||v.location==='sewer')return {ok:true};
  const opts=R.Glade.options(s.rows,v.layoutSeed),pack=v.phase==='pack';
  const base=R.Ground.validate({...opts,starts:pack?startCells(s,R):null},v.objects);
  if(!base.ok||pack)return base;
@@ -682,13 +682,16 @@ const gladeSeats={
 function gladeSlots(s,prior,formation){
  const n=s.rows,mid=(n-1)/2,alpha=dire(s),heroes=team(s,false),enemies=team(s,true);
  const rows=Array.from({length:n},(_,y)=>y).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
- const taken=new Set(s.glade.reserved.slice(0,2));
- if(alpha){alpha.wide=true;alpha.p=s.glade.reserved[0]}
+ const taken=new Set(s.glade.reserved.slice(0,prior?1:2));
+ // Leave the editor's visual clearance at spawn, but only the anchor is occupied.
+ if(alpha)alpha.p=s.glade.reserved[0];
  function seat(a,p){
   if(p==null||!A.floor(s,p)||taken.has(p))throw Error('Нет места для '+a.name+' на поляне');
   a.p=p;taken.add(p)
  }
  for(const a of heroes)if(prior?.u[a.id]?.hp>0)seat(a,prior.u[a.id].p);
+ // Keep newcomers away from the sprite edge, never displace a survivor there.
+ if(prior)taken.add(s.glade.reserved[1]);
  const valid=p=>A.floor(s,p)&&!taken.has(p)&&!s.traps.includes(p);
  // Leave a clear row between groups. This also works for an eight-player
  // single-class party and eleven wolves with ally yielding disabled.
@@ -700,7 +703,7 @@ function gladeSlots(s,prior,formation){
   seat(a,preferred(a.isRanged?'rear':'front').concat(spread(columns,stagger),spread(columns,rows)).find(valid))
  }
  const columns=[8,7,9,10,6,5],slots=preferred(alpha?'alpha':'pack').concat(spread(columns,stagger),spread(columns,rows));
- for(const a of enemies)if(!a.wide)seat(a,slots.find(valid))
+ for(const a of enemies)if(a!==alpha)seat(a,slots.find(valid))
 }
 function gladeLineUp(s,opts){
  const R=gladeRules(),prior=opts.stage&&opts.previous?.glade?opts.previous:null;
@@ -711,13 +714,12 @@ function gladeLineUp(s,opts){
  const reserved=params.reserved.map(q=>R.toIndex(q,rows));
  s.glade={version:R.version,location:params.location,battleId:opts.id||'wolf-'+layoutSeed,
    layoutSeed,rows,unitScale:params.unitScale,reserved,...(saved?plain(saved):{}),
-   phase:alpha?'alpha':'pack',activeBossReserve:alpha?[]:reserved.slice(0,2),continuation:!!prior};
+   phase:alpha?'alpha':'pack',activeBossReserve:alpha?[]:reserved.slice(0,1),continuation:!!prior};
  const v=s.glade;
  if(saved){
   Object.assign(s,R.terrain(rows,v.objects));
   if(prior)s.traps=arr(prior.traps).filter(p=>A.floor(s,p));
   if(opts.glade&&opts.initial46){
-   if(alpha)alpha.wide=true;
    for(const a of A.alive(s)){
     a.p=opts.initial46[a.id];
     if(!A.valid(a.p))throw Error('Состав отряда изменился во время расстановки')
@@ -750,6 +752,94 @@ function gladeLineUp(s,opts){
  }
  throw Error(reason)
 }
+// The sewer editor uses the same 11-column projection as the glade. The GM
+// rolls the layout once, before the players choose a seat. Never consume the
+// combat dice stream, even on retried room transactions.
+const sewerLayout=(()=>{
+ const obstacleHeight=kind=>kind==='bones'?2:1;
+ const over=(p,q)=>q.c===p.c&&q.r>=p.r&&q.r<p.r+obstacleHeight(p.kind);
+ function connected(n,items){
+  const blocked=new Set();
+  for(const o of items)for(let r=o.r;r<o.r+obstacleHeight(o.kind);r++)blocked.add(A.xy(o.c,r));
+  const open=n*A.W,seen=new Set([0]);
+  for(const p of seen)for(const q of A.around(p))if(q<open&&!blocked.has(q))seen.add(q);
+  return seen.size+blocked.size===open
+ }
+  function randomFor(seed) {
+    const text=String(seed);
+    let s=2166136261;
+    for (let i=0; i<text.length; i++) s=Math.imul(s^text.charCodeAt(i),16777619);
+    return () => {
+      s=(s+0x6d2b79f5)|0;
+      let v=Math.imul(s^(s>>>15),s|1);
+      v^=v+Math.imul(v^(v>>>7),v|61);
+      return ((v^(v>>>14))>>>0)/4294967296;
+    };
+  }
+function fresh(n,party,random){
+ const rand=list=>list[Math.floor(random()*list.length)];
+ for(let trial=0;trial<55;trial++){
+  const kinds=['dung'];
+  if(n>3&&random()<.81)kinds.push('bones');
+  if(random()<(n===3?.42:.27)||kinds.length===1&&n>3)kinds.push('pillar');
+  let items=[];
+  for(const kind of kinds){
+   const height=obstacleHeight(kind),choices=[];
+   for(let r=0;r+height<=n;r++)for(let c=3;c<=7;c++){
+    const p={kind,c,r};
+    if(party.some(u=>over(p,u)||u.key==='ratKing'&&Math.abs(c-u.c)<2&&u.r>=r&&u.r<r+height))continue;
+    if(items.some(q=>Math.abs(c-q.c)+Math.max(0,q.r-r-height+1,r-q.r-obstacleHeight(q.kind)+1)<2))continue;
+    choices.push(p);
+   }
+   if(choices.length)items.push(rand(choices))
+  }
+  if(!items.length)continue;
+  if(connected(n,items))return items;
+ }
+ throw Error('Не удалось оставить проход в коллекторе')
+}
+
+ return (s,opts)=>{
+  const saved=opts.glade,n=s.rows=saved?.rows||g.Fields.rowCount(s.cfg),mid=(n-1)/2;
+  const layoutSeed=String(saved?.layoutSeed??opts.layoutSeed??(s.cfg.seed+'-'+(opts.id||s.number)));
+  const king=firstOf(s,'ratKing'),actors=A.alive(s);
+  const unitScale=gladeRules().Glade.unitScale(n);
+  const taken=new Set();
+  const seat=(a,p)=>{
+   if(!A.valid(p)||p>=n*A.W||taken.has(p))throw Error('Нет свободного места в коллекторе');
+   a.p=p;taken.add(p)
+  };
+  if(saved&&opts.initial46){
+   for(const a of actors)seat(a,opts.initial46[a.id])
+  }else{
+   const lo=n===7?1:0,hi=n===7?5:n-1;
+   if(king)seat(king,A.xy(7,mid));
+   const place=(group,seats,columns)=>{
+    const choices=seats.concat(columns.flatMap(c=>Array.from({length:n},(_,r)=>[c,r]))).map(([c,r])=>A.xy(c,r));
+    for(const a of group)seat(a,choices.find(p=>!taken.has(p)))
+   };
+   place(team(s,false).sort((a,b)=>Number(a.isRanged)-Number(b.isRanged)),[[2,mid],[1,lo],[0,mid],[1,hi],[3,0],[3,n-1],[0,1],[0,n-2]],[2,1,0,3]);
+   place(team(s,true).filter(a=>a!==king),[[9,lo],[9,hi],[10,mid],...king?[]:[[8,mid]],[7,0],[7,n-1],[9,mid]],[8,10,9,7,6,5])
+  }
+  const party=actors.map(a=>({key:a.t,c:A.X(a.p),r:A.Y(a.p)}));
+  const items=saved?saved.objects.map(({key:kind,c,r})=>({kind,c,r})):fresh(n,party,randomFor(layoutSeed));
+  s.ob={};s.props=[];s.high={};
+  for(let p=n*A.W;p<A.N;p++)s.ob[p]='edge';
+  const objects=items.map(({kind:key,c,r},i)=>{
+   const id='sewer-'+i,h=obstacleHeight(key),blocked=[];
+   if(!['dung','pillar','bones'].includes(key)||c<3||c>7||r<0||r+h>n||n===3&&h>1)throw Error('Неверный объект коллектора');
+   for(let j=0;j<h;j++){
+    const p=A.xy(c,r+j);
+    if(taken.has(p)||s.ob[p])throw Error('Поле коллектора изменилось во время расстановки');
+    s.ob[p]=key;blocked.push({c,r:r+j})
+   }
+   s.props.push({id,key,type:key,x:c,y:r,w:1,h,cover:false});
+   return {id,key,c,r,blocked}
+  });
+  s.glade={version:'sewer-5',location:'sewer',battleId:saved?.battleId||opts.id||'sewer-'+layoutSeed,rows:n,layoutSeed,unitScale,
+   phase:king?'boss':'pack',objects,activeBossReserve:[],reserved:[],continuation:false}
+ }
+})();
 function lineUp(s){
  const layout=g.Fields.layout(s.cfg), mid=(layout.rows-1)/2;
  Object.assign(s,plain({rows:layout.rows,props:layout.props,ob:layout.ob,high:layout.high}));
@@ -786,6 +876,7 @@ function begin(opts={}){
   title:opts.title||map.name,theme:map.theme,mode:'duel',diceMode:opts.mode==='2d10'?'2d10':'d20',phaseOver:false,
   fatigue:opts.fatigue??(opts.number>=4),allow:opts.allow!==false,seed:cfg.seed,queue:[],traps:[],log:[],extra:true,event:'',revision:0};
  if(field==='forest'&&!opts.legacyLayout&&(!opts.previous||opts.previous.glade))gladeLineUp(s,opts);
+ else if(field==='drains'&&!opts.legacyLayout)sewerLayout(s,opts);
  else lineUp(s);
  const chosen=team(s,false).map(t=>opts.positions?.[t.id]??t.p);
  if(chosen.some(p=>!A.floor(s,p)||!s.glade?.continuation&&A.X(p)>=4)||new Set(chosen).size!==n)throw Error('Недопустимая расстановка отряда');
@@ -910,7 +1001,6 @@ function reconcile(input,players,enemies,items){
  let changed=false;
  const join=actor=>{
   const room=s.glade?null:g.Fields.layout(s.cfg);
-  if(s.glade&&actor.t==='direwolf')actor.wide=true;
   const preferred=room&&actor.bad?(actor.isRanged?room.shooters:room.melee):[];
   const columns=actor.bad?[10,9,8,7,6,5]:[0,1,2,3];
   const mid=(s.rows-1)/2;

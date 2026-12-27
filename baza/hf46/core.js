@@ -8,8 +8,36 @@ const scenarios={sc1_rats:'drains',sc2_king:'drains',sc3_wolves:'forest',sc4_alp
 const now=()=>C.songNow?.()||Date.now();
 const state=t=>JSON.parse(t.snap);
 const living=s=>values(s.u).filter(a=>a.hp>0&&!a.bad);
-function note(room,id,text,at){
- const b=room.battle;b.actionLog??={};b.actionLog['-hf46-'+id]={text,type:'info',timestamp:at}
+function describeRoll46(calc,verbose){
+ const {raw,total,parts}=calc;
+ const info=verbose?g.CombatPresentation?.rollInfo45?.(parts,raw,total):null;
+ if(info)return [info.text,...info.more.map(x=>x.text)].join(' · ');
+ return raw+(total==null||total===raw?'':' → '+total);
+}
+function impactLog46(rows,math,verbose){
+ // Only use committed events. No die is rolled and no damage is recalculated for the log.
+ const pending=math.slice();
+ return rows.map(x=>{
+   let txt=x.txt||x.text||x.message||x.detail||'';
+   const values=[];
+   function append(kind,actor,target,raw,total){
+     if(raw==null)return;
+     const i=pending.findIndex(q=>q.kind===kind&&q.actor===actor&&q.target===target&&q.raw===raw);
+     const actual=i<0?{raw,total}:pending.splice(i,1)[0];
+     const kindName=kind==='defense'?'защита ':x.type==='heal'?'лечение ':x.type==='song'?'песня ':'атака ';
+     values.push(kindName+describeRoll46(actual,verbose))
+   }
+   append('attack',x.actor,x.target,x.roll,x.total);
+   append('defense',x.target,x.actor,x.def,x.defTotal);
+   if(verbose&&x.hpAfter!=null&&x.amount<0){
+     txt=txt.replace(/ Осталось [\d.]+ HP\.$/,'');
+     values.push('HP '+(x.hpAfter-x.amount)+' → '+x.hpAfter)
+   }
+   return [txt,...values].filter(Boolean).join(' · ')
+ }).filter(Boolean).join(' · ')
+}
+function note(room,id,text,at,gmText){
+ const b=room.battle;b.actionLog??={};b.actionLog['-hf46-'+id]={text,type:'info',timestamp:at,...(gmText&&text!==gmText?{gmText}:{})}
 }
 function cfg(room,opts){
  const b=room.battle,w=room.world,field=scenarios[b.scenarioId];
@@ -102,7 +130,8 @@ function action(room,t,s,cmd,at){
 }
 function resume(room,t,s,at){
  const p=t.pending,rolls=values(p.rolls);
- const r=D.step(clone(s),p.action,p.target,{rolls,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
+ const math=[];
+ const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
  require46(r,'Расчёт действия устарел');
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
    t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
@@ -133,9 +162,10 @@ function resume(room,t,s,at){
  }
  for(const id of Object.keys(changed)){const a=room.players[id];a.itemRevision=p.id;a.battleVitalsId=p.id}
  const rows=values(fx.events),name=s.u[p.actor]?.name||'',dst=typeof p.target==='string'&&s.u[p.target]?.name;
- const msg=rows.map(x=>x.txt||x.text||x.message||x.detail).filter(x=>typeof x==='string').join(' · ');
  const label=D.actions(s).find(q=>q.id===p.action)?.name||p.action;
- note(room,p.id,(rows.some(x=>x.type==='intercept')||fx.guards?.length?'Перехват · ':'')+name+' · '+label+(dst?' → '+dst:'')+(msg?' · '+msg:''),at);
+ const title=(rows.some(x=>x.type==='intercept')||fx.guards?.length?'Перехват · ':'')+name+' · '+label+(dst?' → '+dst:'');
+ const line=verbose=>[title,impactLog46(rows,math,verbose)].filter(Boolean).join(' · ');
+ note(room,p.id,line(false),at,line(true));
  next.log=values(next.log).slice(-25);
  t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
    ...(p.level!=null?{level:p.level}:{}),...(p.secondTarget!=null?{secondTarget:p.secondTarget}:{}),
@@ -165,6 +195,45 @@ function reconcile(room,ctx){
  t.rev++;t.updated=ctx.at;
  return room
 }
+// Placement is scoped to this deployment. Other players' moves never
+// invalidate the selected seat. Recheck occupancy on every transaction retry.
+function moveSeat(t,s,cmd,who){
+  const a=s.u[who];
+  require46(a&&!a.bad&&a.hp>0,'Выберите своего героя');
+  t.seatRev??={};t.ready??={};
+  if(cmd.kind==='place'){
+    require46(positions(s,who).includes(cmd.cell),'Клетка занята');
+    a.p=cmd.cell;
+    const validation=D.validateDeploy(s);
+    require46(validation.ok,validation.reason);
+    t.ready[who]=false;t.snap=j(s)
+  }else if(cmd.kind==='ready'){
+    require46(cmd.cell===a.p,'Сначала выберите клетку');
+    t.ready[who]=cmd.on===true;
+  }else throw Error('Расстановка ещё не закончена');
+  t.seatRev[who]=(t.seatRev[who]||0)+1;
+
+}
+function place(t,cmd,ctx){
+ require46(t&&t.id===cmd.bid&&t.phase==='deploy','Расстановка уже изменилась');
+ require46(ctx.gm||cmd.actor===ctx.pid,'Выберите своего героя');
+ require46(cmd.seatRev===(t.seatRev?.[cmd.actor]||0),'Позиция уже изменилась. Проверьте клетку.');
+ const s=state(t);
+ moveSeat(t,s,cmd,cmd.actor);
+ // A delayed request left by an earlier build must not block this turn.
+ if(t.inbox?.[cmd.actor])delete t.inbox[cmd.actor];
+ t.rev++;t.updated=ctx.at;
+ return t
+}
+function finishSeats(room,expected,ctx){
+ const t=room?.battle?.hf46;
+ if(!room?.world?.battleOpen||t?.id!==expected||t.phase!=='deploy'||t.no!==(room.world.battleNo||0)||t.scene!==room.battle.scenarioId)return;
+ const s=state(t),party=living(s);
+ if(!party.length||!party.every(a=>t.ready?.[a.id]))return;
+ start(room,t,s,ctx.at,{id:ctx.id},ctx);
+ t.rev++;t.updated=ctx.at;
+ return room
+}
 function apply(room,cmd,ctx={}){
  const t=room?.battle?.hf46,at=ctx.at||now(),who=cmd.actor;
  require46(t&&t.id===cmd.bid&&room.world?.battleOpen&&t.no===(room.world.battleNo||0)&&t.scene===room.battle.scenarioId,'Бой изменился');
@@ -183,19 +252,7 @@ function apply(room,cmd,ctx={}){
   require46(ctx.gm&&at>=t.due,'Объявление атаки');
   stageDice(room,t,s,t.announcement,at);t.announcement=null
  }else if(t.phase==='deploy'){
-  require46(a&&!a.bad&&a.hp>0,'Выберите своего героя');
-  t.seatRev??={};t.ready??={};
-  if(cmd.kind==='place'){
-    require46(positions(s,who).includes(cmd.cell),'Клетка занята');
-    a.p=cmd.cell;
-    const validation=D.validateDeploy(s);
-    require46(validation.ok,validation.reason);
-    t.ready[who]=false;t.snap=j(s)
-  }else if(cmd.kind==='ready'){
-    require46(cmd.cell===a.p,'Сначала выберите клетку');
-    t.ready[who]=cmd.on===true;
-  }else throw Error('Расстановка ещё не закончена');
-  t.seatRev[who]=(t.seatRev[who]||0)+1;
+  moveSeat(t,s,cmd,who);
   if(living(s).every(h=>t.ready[h.id]))start(room,t,s,at,cmd,ctx);
  }else if(cmd.kind==='tick'){
   require46(ctx.gm,'Ожидание ведущего');
@@ -270,7 +327,10 @@ function apply(room,cmd,ctx={}){
     }});
   const calc=t.need.kind==='defense'?calculations.at(-1):calculations[0];
   t.last={at,type:t.need.type,target:t.need.target,who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
-  note(room,cmd.id,(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':t.need.type==='heal'?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · '+roll.faces.join(' + ')+(roll.faces.length>1?' = '+roll.rawTotal:''),at);
+  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':t.need.type==='heal'?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
+  const faces=roll.faces.length>1?roll.faces.join(' + ')+' = ':'';
+  const rollLine=whoRoll+faces+roll.rawTotal;
+  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true):rollLine);
   t.phase='cast';t.due=at+(['card','combo'].includes(t.rollFormat)?3000:1750);t.need=null
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
@@ -285,7 +345,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.8 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.9 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -357,5 +417,5 @@ function onBardRoll(screen,play){
   if(cue)play(last.actor,spell,cue)
  }
 }
-g.GB46Core={onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
+g.GB46Core={place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
 })(window);

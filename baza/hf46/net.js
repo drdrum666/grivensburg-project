@@ -45,7 +45,8 @@ function install(api){
   if(gm&&t?.id&&recentBattle?.battle!==t.id)recentBattle=null;
   if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
-  const before=live;live=t;if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
+  const before=live;live=t;
+  if(t?.id!==before?.id){since=0;holdUntil=0;failed='';seen=''}if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
   document.documentElement.classList.toggle('hf46-on',active());
   const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
   if(lastKey!==key){
@@ -95,11 +96,38 @@ function install(api){
    return {...v,preview:target==null?null:{actor,target,rev:t.rev}}
   },{applyLocally:false})}catch(e){console.warn('HF46 preview',e)}
  }
+ // Never queue a seat selection behind a full-room write. This operation
+ // cannot start a turn, award XP, change a character or roll a die.
+ async function selectSeat(cmd,rid,pid){
+  const target=ref(db,path(rid));
+  for(let retry=0;retry<5;retry++){
+   if(rid!==roomId||live?.id!==cmd.bid||live.phase!=='deploy')return;
+   try{
+    let why='';
+    const res=await api.tx(target,v=>{
+     if(roomId!==rid||!v||v.id!==cmd.bid||v.phase!=='deploy')return;
+     try{why='';return B.place(structuredClone(v),cmd,{gm,pid,at:B.now()})}
+     catch(e){why=e.message;return}
+    },{applyLocally:false});
+    if(!res.committed&&rid===roomId&&live?.phase==='deploy'&&live.id===cmd.bid)
+     view.notice(why||'Расстановка обновилась. Выберите свободную клетку.');
+    return
+   }catch(e){
+    if(retry===4||!/set|maxretry|override|conflict/i.test(e?.message||e?.code))throw e;
+    await new Promise(r=>setTimeout(r,70*(retry+1)))
+   }
+  }
+ }
  async function send(msg){
   const t=live,rid=roomId,pid=getPid();
   if(!t||!rid||stream)return;
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
+  if(t.phase==='deploy'&&(cmd.kind==='place'||cmd.kind==='ready')){
+   if(!actor)return;
+   try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
+   return
+  }
   if(gm){if(busy){view.notice('Команда уже выполняется. Дождитесь подтверждения.');return}busy=true;try{await commit(cmd,null)}catch(e){error(e)}finally{busy=false}return}
   if(!pid)return;
   try{
@@ -114,7 +142,22 @@ function install(api){
   if(!gm||!live||busy||!roomId||holdUntil>Date.now())return;
   const t=live,at=B.now(),item=Object.entries(t.inbox||{}).find(([,c])=>c?.id);
   let cmd=null,who=null;
-  if(api.roster&&['deploy','play'].includes(t.phase)&&at>=since){
+  if(t.phase==='deploy'){
+   const party=B.living(B.state(t));
+   if(party.length&&party.every(a=>t.ready?.[a.id])){
+    busy=true;
+    try{
+     const ctx={at,id:uid(),items:api.items()};
+     await api.roomTx(room=>B.finishSeats(room,t.id,ctx),roomId);
+     failed=''
+    }catch(e){
+     holdUntil=Date.now()+750;
+     if(failed!==e.message){failed=e.message;error(e)}
+    }finally{busy=false}
+    return
+   }
+  }
+  if(!item&&api.roster&&['deploy','play'].includes(t.phase)&&at>=since){
    since=at+750;
    const fo=api.roster(),autoIds=api.autos();
    const s=B.state(t);
@@ -126,7 +169,22 @@ function install(api){
     finally{busy=false}
    }
   }
-  if(item){who=item[0];cmd=item[1]}
+  if(item){
+   who=item[0];cmd=item[1];
+   if(cmd.bid!==t.id){
+    busy=true;
+    try{
+     await api.tx(ref(db,path(roomId)),v=>{
+      if(v?.id!==t.id||v.inbox?.[who]?.id!==cmd.id)return;
+      const inbox={...v.inbox};delete inbox[who];return {...v,inbox}
+     },{applyLocally:false});
+    }catch(e){
+     if(!/maxretry|override|conflict/i.test(e?.message||e?.code))throw e;
+     // A competing write won. The next pump checks the new snapshot.
+    }finally{busy=false}
+    return
+   }
+  }
   else if(!active())return;
   else if(t.phase==='anim'){
    if(at<t.min||(at<(t.watching===t.event?.id?t.watch:t.due)&&t.ack!==t.event?.id))return;
