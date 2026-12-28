@@ -86,7 +86,7 @@
         const label = text(e, round), mod = e.id === 'drunk' && e.stage ? -e.stage : Number((e.modifiers || {}).atk) || 0;
         const counter = remaining(e,round);
         if(e.hf46Tip&&mod&&counter>0)classes+=' live-pair';
-        return '<span class="effect-icon ' + escape(kind + ' ' + classes) + '" tabindex="0" role="button" data-effect-tip="' + escape(label) + '" aria-label="' + escape(label) + '">'
+        return '<span class="effect-icon ' + escape(kind + ' ' + classes) + '" tabindex="0" role="button" data-effect-title="' + escape(e.name||'') + '" data-effect-tip="' + escape(label) + '" aria-label="' + escape(label) + '">'
             + '<span class="effect-letter">' + escape(e.id === 'hell_flex' ? '♫' : String(e.name || e.tooltip || e.id || '?')[0]) + '</span>'
             + (url ? '<img src="' + escape(url) + '" alt="" onerror="this.remove()">' : '')
             + (mod ? '<b class="effect-mod">' + (mod > 0 ? '+' : '') + mod + '</b>' : '')
@@ -104,7 +104,7 @@
         return bits.join(' ');
     }
     let skillResolver = null, dismiss = () => {};
-    function skillInfo(el) { if(el.dataset.skillTip)return {title:el.dataset.skillTitle||'Описание',text:el.dataset.skillTip,why:el.dataset.skillWhy||''};if(el.dataset.resourceTip)return {title:el.dataset.resourceTitle || 'Ресурс',text:el.dataset.resourceTip};return skillResolver ? skillResolver(el._skillSource || el) : null; }
+    function skillInfo(el) { if(el.dataset.help)return {title:el.dataset.helpTitle||el.getAttribute('aria-label')||'Описание',text:el.dataset.help,why:el.dataset.skillWhy||''};if(el.dataset.skillTip)return {title:el.dataset.skillTitle||'Описание',text:el.dataset.skillTip,why:el.dataset.skillWhy||''};if(el.dataset.resourceTip)return {title:el.dataset.resourceTitle || 'Ресурс',text:el.dataset.resourceTip};return skillResolver ? skillResolver(el._skillSource || el) : null; }
     function refreshSkills(host = root.document) {
         if (!skillResolver || !host?.querySelectorAll) return;
         host.querySelectorAll('button:disabled[data-act]').forEach(button => {
@@ -127,6 +127,15 @@
         :is(.buff-row,.debuff-row,.fx-marks,.marks,.gm-phone .enemy-eff-row) .effect-icon.live-pair :is(.effect-count,.effect-mod){font-size:10px;line-height:1;padding-block:0}
         .effect-icon.passive{box-shadow:0 0 7px #da913d;border-color:#eab961;color:#ffd78e}
         .skill-hint{display:inline-flex;max-width:100%;align-items:center;justify-content:center}.vit-skills .skill-hint{align-self:flex-start}.skill-hint:focus-visible{outline:2px solid #f2d99c;outline-offset:2px;border-radius:6px}.skill-hint>button:disabled{pointer-events:none}.list .skill-hint{display:flex;width:100%}\n        #effect-tooltip{position:fixed;z-index:2147483647;max-width:min(320px,calc(100vw - 20px));box-sizing:border-box;padding:10px 12px;border:1px solid #ba975b;border-radius:7px;background:#211b15;color:#f3eadb;box-shadow:0 5px 24px #000b;font:14px/1.4 'Segoe UI',sans-serif;white-space:pre-line;pointer-events:none}\n        #effect-tooltip.interactive{pointer-events:auto;max-height:calc(100vh - 20px);overflow:auto}#effect-tooltip .tip-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}#effect-tooltip button{font:inherit;padding:6px 12px;border:1px solid #b89965;border-radius:5px;background:#443525;color:#ffedc9;cursor:pointer}`;
+        style.textContent += `
+        #effect-tooltip{max-width:min(410px,calc(100vw - 20px));max-height:calc(100dvh - 20px);line-height:1.42;overflow-wrap:anywhere;text-align:left}
+        #effect-tooltip .ability46{display:flex;align-items:center;gap:12px}
+        #effect-tooltip .ability46 img{flex:0 0 auto;width:clamp(52px,17vw,84px);height:clamp(52px,17vw,84px);object-fit:contain;object-position:center;filter:drop-shadow(0 2px 4px #000b)}
+        #effect-tooltip .ability46 img.round46{border-radius:50%;box-shadow:0 0 0 1px #b08b52}
+        #effect-tooltip .ability46 b{display:block;color:#f1cb8a;margin-bottom:3px;font:700 17px/1.22 Georgia,serif}
+        #effect-tooltip .ability46 small{display:block;margin-top:3px;font-size:13px;color:#e9b093}
+        @media(max-width:400px){#effect-tooltip .ability46{gap:8px}#effect-tooltip{font-size:13px}}
+        `;
         doc.head.appendChild(style);
         /* Фильтр .dead-state на body меняет опору position:fixed. Подсказка
            вне body остаётся в пределах экрана и у павшего героя. */
@@ -134,6 +143,7 @@
         let owner = null, interactive = false, press = null, suppressClick = null, touchAt = 0, originalTitle = null;
         function hide() {
             tip.hidden = true;
+            if(tip.parentElement!==doc.documentElement)doc.documentElement.appendChild(tip);
             if (owner) { owner.removeAttribute('aria-describedby'); if (originalTitle !== null) (owner._skillSource || owner).setAttribute('title',originalTitle); }
             owner = null; originalTitle = null; interactive = false;
         }
@@ -144,8 +154,35 @@
             hide(); owner = el; interactive = touch && !!info; tip.replaceChildren();
             const source = el._skillSource || el;
             originalTitle = source.getAttribute('title'); if (originalTitle !== null) source.removeAttribute('title');
+            const containing=source.getRootNode()?.host?.closest('dialog[open]')||source.closest?.('dialog[open]');
+            if(containing)containing.appendChild(tip);
             const content = doc.createElement('div');
-            content.textContent = info ? info.title + '\n' + info.text + (info.why ? '\nСейчас недоступно: ' + info.why : '') : el.dataset.effectTip;
+            content.className='ability46';
+            const textBox=doc.createElement('div'),title=doc.createElement('b');
+            let heading=info?.title||source.dataset.effectTitle||'';
+            let text=info?.text||el.dataset.effectTip||'';
+            if(heading&&text===heading)text='';
+            if(heading&&text.startsWith(heading+'\n'))text=text.slice(heading.length+1);
+            if(heading){title.textContent=heading;textBox.append(title)}
+            textBox.append(doc.createTextNode(text));
+            if(info?.why){
+                const reason=doc.createElement('small');
+                reason.textContent=(info.passive||source.dataset.command==='hf46-secondWind'?'':'Сейчас недоступно · ')+info.why;
+                textBox.append(reason);
+            }
+            const image=source.querySelector('img');
+            let url=source.dataset.helpIcon||image?.currentSrc||image?.src||'';
+            if(!url&&source.matches('button,.circ,.effect-icon,[data-act]')){
+                const match=root.getComputedStyle(source).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
+                if(match)url=match[1];
+            }
+            if(url){
+                const art=doc.createElement('img');art.alt='';art.onerror=()=>art.remove();
+                if(source.matches('.effect-icon,.circ'))art.className='round46';
+                art.src=url.startsWith('assets/')&&root.assetUrl?root.assetUrl(url):url;
+                content.append(art);
+            }
+            content.append(textBox);
             tip.appendChild(content); tip.hidden = false; tip.classList.toggle('interactive',interactive); el.setAttribute('aria-describedby',tip.id);
             if (interactive) {
                 const actions = doc.createElement('div'); actions.className = 'tip-actions';
@@ -156,7 +193,22 @@
             tip.style.left = Math.max(10,Math.min(r.left + r.width / 2 - t.width / 2, root.innerWidth - t.width - 10)) + 'px';
             tip.style.top = Math.max(10,r.top > t.height + 16 ? r.top - t.height - 8 : Math.min(root.innerHeight - t.height - 10,r.bottom + 8)) + 'px';
         }
-        const target = e => e.target.closest?.('[data-effect-tip],[data-resource-tip],[data-skill-tip],.skill-hint,[data-act]');
+        const target = e => (e.composedPath?.()[0]||e.target).closest?.('[data-effect-tip],[data-resource-tip],[data-skill-tip],[data-help],.skill-hint,[data-act]');
+        root.EffectUI.bindShadow46=shadow=>{
+            const enter=e=>{
+                const el=target(e);
+                if(!interactive&&Date.now()-touchAt>1200&&el!==owner){
+                    hide();
+                    if(el?.dataset.help)show(el);
+                }
+            };
+            shadow.addEventListener('mouseover',enter);
+            shadow.addEventListener('focusin',enter);
+            shadow.addEventListener('focusout',()=>{if(!interactive)hide()});
+            shadow.addEventListener('mouseout',e=>{if(!interactive&&owner&&!owner.contains(e.relatedTarget))hide()});
+            shadow.addEventListener('scroll',()=>{cancelPress();hide()},true);
+            shadow.host.closest('dialog')?.addEventListener('close',()=>{if(owner?.getRootNode()===shadow)hide()},{once:true});
+        };
         function cancelPress() { if (press) clearTimeout(press.timer); press = null; }
         function sameTarget(a,b) { return a===b || a?.contains?.(b) || b?.contains?.(a); }
         doc.addEventListener('pointerdown',e => {

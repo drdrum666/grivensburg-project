@@ -23,6 +23,11 @@ function effectsFor(a,s){
   const duration=n?' · '+n+' '+forms[unit][form]:'';
   out.push({id,name,counter:n,tip:name+': '+desc+duration,kind:bad?'debuff':'buff'})
  }
+ const f=a.facts||{};
+ if(f.infectedWound?.left)give('infected_wound','Гнойная рана',true,'Риск болезни. Помогут Исцеляющий луч или Царский подхил',f.infectedWound.left);
+ if(f.deepWound?.left)give('deep_wound','Глубокая рана',true,'Кровотечение. Лечится зельем здоровья или исцелением',f.deepWound.left);
+ if(C?.sicknessActive(f,{day:s.day}))give('sickness','Болезнь',true,'Снижен максимум здоровья. Помогут храм или Царский подхил');
+ if(D.coveredBy(s,a.id).length)give('cover','Укрытие',false,'−1 к физическому выстрелу по вам через укрытие');
  if(a.used)give('intercepted','Перехват',false,'Попытка перехвата уже использована до конца раунда',1,'round');
  if(a.lock)give('trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
  if(a.king||a.royal)give('king','Власть короля',false,'+1 к броску атаки, пока жив король');
@@ -172,7 +177,13 @@ function create(api){
   strip.hidden=!(cinema&&(need||t.phase==='cast'));
   if(!strip.hidden)strip.innerHTML=need?name(a)+'　·　'+escape(phaseTitle)+'　·　'+t.mode:escape(t.last?.who)+'　·　'+escape(Object.values(t.last?.faces||{}).join(' + '))+'　=　'+t.last?.total;
   view={s:deploy?{...s,hero:seat}:s,action:act?.id,target,plan:v?.ok?v:null,grid:true,cell:deploy||act?.kind==='cell',valid:deploy&&seat&&!t.ready?.[seat]?B.positions(s,seat):act?act.kind==='cell'?act.targets:act.targets.map(k=>s.u[k]?.p??a.p):[]};
-  if(stream&&!deploy)view.target=t.pending?.target??t.preview?.target??t.need?.target??null;
+  if(stream&&!deploy){
+   view.target=t.preview?.target??t.pending?.target??t.need?.target??null;
+   if(t.phase==='play'||t.phase==='dice'){
+    const k=t.preview?.action||t.pending?.action;
+    if(k&&view.target!=null){view.action=k;const v=D.plan(s,k,k==='spin'?'self':view.target);if(v?.ok)view.plan=v}
+   }
+  }
   board();
   audience?.update(t,s);
   if(deploy){
@@ -249,7 +260,7 @@ function create(api){
   paint()
  }
  function cell(key){
-  if(!actions().some(a=>a.id===key&&a.kind==='cell'&&!a.disabled&&['rain','trap'].includes(key)))return false;
+  if(!actions().some(a=>a.id===key&&a.kind==='cell'&&!a.disabled&&['rain','trap','retreat'].includes(key)))return false;
   collapsed=false;choose(key);return true
  }
  function trap(){return cell('trap')}

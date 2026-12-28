@@ -1,9 +1,8 @@
 {
-  "format": 1,
+  "format": 2,
   "source": [
     "HF45 4.6",
-    "Enemies Battle HD v2",
-    "Enemy Motion v1"
+    "Enemy Motion v9"
   ],
   "heroModels": "../../heroes/combat/drow/manifest.json",
   "enemyModels": "../../enemies/combat/manifest.json",
@@ -18,14 +17,57 @@
     }
   },
   "enemies": {
-    "fat_rat": "enemies/fat_rat/actions.json",
-    "rat_king": "enemies/rat_king/actions.json",
-    "wolf": "enemies/wolf/actions.json",
-    "alfa_wolf": "enemies/alfa_wolf/actions.json",
-    "bandit": "enemies/bandit/actions.json",
-    "bandit_archer": "enemies/bandit_archer/actions.json",
-    "bandit_boss": "enemies/bandit_boss/actions.json"
+    "fat_rat": {
+      "actor": "rat",
+      "packs": {
+        "768": "enemies/v9/768px/rat.js",
+        "512": "enemies/v9/512px/rat.js"
+      }
+    },
+    "rat_king": {
+      "actor": "ratKing",
+      "packs": {
+        "768": "enemies/v9/768px/ratKing.js",
+        "512": "enemies/v9/512px/ratKing.js"
+      }
+    },
+    "wolf": {
+      "actor": "wolf",
+      "packs": {
+        "768": "enemies/v9/768px/wolf.js",
+        "512": "enemies/v9/512px/wolf.js"
+      }
+    },
+    "alfa_wolf": {
+      "actor": "direwolf",
+      "packs": {
+        "768": "enemies/v9/768px/direwolf.js",
+        "512": "enemies/v9/512px/direwolf.js"
+      }
+    },
+    "bandit": {
+      "actor": "bandit",
+      "packs": {
+        "768": "enemies/v9/768px/bandit.js",
+        "512": "enemies/v9/512px/bandit.js"
+      }
+    },
+    "bandit_archer": {
+      "actor": "bowman",
+      "packs": {
+        "768": "enemies/v9/768px/bowman.js",
+        "512": "enemies/v9/512px/bowman.js"
+      }
+    },
+    "bandit_boss": {
+      "actor": "chief",
+      "packs": {
+        "768": "enemies/v9/768px/chief.js",
+        "512": "enemies/v9/512px/chief.js"
+      }
+    }
   },
   "media": "media.json",
-  "sourceData": "shared/hf45/source.json"
+  "sourceData": "shared/hf45/source.json",
+  "enemyAtlas": "../../../baza/hf46/atlas.js"
 }

@@ -21,13 +21,13 @@
 // ═══════════════════════════════════════════════════════════
 
     window.enemiesDB = {
-        fat_rat: { name: "Нажористый Пацюк", hp: 11, maxHP: 11, atk: 3, init: 0, human: false, img: GITHUB_URL + "assets/enemy/fat_rat.png", icon: GITHUB_URL + "assets/icons/fat_rat_icon.png" },
-        rat_king: { name: "Царский Пацюк", hp: 34, maxHP: 34, atk: 4, init: 1, human: false, isUnique: true, img: GITHUB_URL + "assets/enemy/rat_king.png", icon: GITHUB_URL + "assets/icons/rat_king_icon.png" },
-        wild_wolf: { name: "Дикий Волк", hp: 16, maxHP: 16, atk: 4, init: 1, human: false, img: GITHUB_URL + "assets/enemy/wolf.png", icon: GITHUB_URL + "assets/icons/wolf_icon.png" },
-        direwolf: { name: "Лютоволк", hp: 42, maxHP: 42, atk: 5, init: 3, human: false, isUnique: true, img: GITHUB_URL + "assets/enemy/alfa_wolf.png", icon: GITHUB_URL + "assets/icons/alfawolf_icon.png" },
-        bandit: { name: "Бандит", hp: 22, maxHP: 22, atk: 4, init: 1, human: true, img: GITHUB_URL + "assets/enemy/bandit.png", icon: GITHUB_URL + "assets/icons/bandit_icon.png" },
-        bandit_archer: { name: "Лучник Бандитов", hp: 17, maxHP: 17, atk: 4, init: 1, human: true, isRanged: true, img: GITHUB_URL + "assets/enemy/bandit_archer.png", icon: GITHUB_URL + "assets/icons/archer_bandit_icon.png" },
-        bandit_leader: { name: "Главарь", hp: 55, maxHP: 55, atk: 5, init: 3, human: true, isUnique: true, img: GITHUB_URL + "assets/enemy/bandit_boss.png", icon: GITHUB_URL + "assets/icons/bossbandit_icon.png" }
+        fat_rat: { name: "Нажористый Пацюк", hp: 11, maxHP: 11, atk: 3, init: 0, human: false, img: GITHUB_URL + "assets/enemies/combat/fat_rat.webp", icon: GITHUB_URL + "assets/icons/fat_rat_icon.png" },
+        rat_king: { name: "Царский Пацюк", hp: 34, maxHP: 34, atk: 4, init: 1, human: false, isUnique: true, img: GITHUB_URL + "assets/enemies/combat/rat_king.webp", icon: GITHUB_URL + "assets/icons/rat_king_icon.png" },
+        wild_wolf: { name: "Дикий Волк", hp: 16, maxHP: 16, atk: 4, init: 1, human: false, img: GITHUB_URL + "assets/enemies/combat/wolf.webp", icon: GITHUB_URL + "assets/icons/wolf_icon.png" },
+        direwolf: { name: "Лютоволк", hp: 42, maxHP: 42, atk: 5, init: 3, human: false, isUnique: true, img: GITHUB_URL + "assets/enemies/combat/alfa_wolf.webp", icon: GITHUB_URL + "assets/icons/alfawolf_icon.png" },
+        bandit: { name: "Бандит", hp: 22, maxHP: 22, atk: 4, init: 1, human: true, img: GITHUB_URL + "assets/enemies/combat/bandit.webp", icon: GITHUB_URL + "assets/icons/bandit_icon.png" },
+        bandit_archer: { name: "Лучник Бандитов", hp: 17, maxHP: 17, atk: 4, init: 1, human: true, isRanged: true, img: GITHUB_URL + "assets/enemies/combat/bandit_archer.webp", icon: GITHUB_URL + "assets/icons/archer_bandit_icon.png" },
+        bandit_leader: { name: "Главарь", hp: 55, maxHP: 55, atk: 5, init: 3, human: true, isUnique: true, img: GITHUB_URL + "assets/enemies/combat/bandit_boss.webp", icon: GITHUB_URL + "assets/icons/bossbandit_icon.png" }
     };
 
     /* ═══════════════════════════════════════════════════════════════════

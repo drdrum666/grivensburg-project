@@ -1052,7 +1052,7 @@ function parts(c,v,s,time,action){
   dot(c,...mix(u,z,(time*.6)%1),3.8,'#fffddc');
   if(b.low?.length&&(b.cover||b.penalty)){
    const [x,y]=point(b.low[b.low.length-1]);
-   if(b.cover)flag(c,x,y-27,'Защита +1',ally);
+   if(b.cover)flag(c,x,y-27,'Укрытие',ally);
    if(b.penalty)flag(c,x,y+(b.cover?3:-27),'Атака −1','#ffbf83')
   }
  }

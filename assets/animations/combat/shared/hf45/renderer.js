@@ -1,3 +1,227 @@
+// Enemy Motion v9. Sync the clip's marked impact to HF45's local pose clock.
+// The floor remains the sole owner of path, orientation, collision and damage.
+const wolfFrames46=new WeakMap();
+const enemyMotion46=(()=>{
+ const motion=(t,k)=>window.GB46Atlas?.atlas[t]?.motions[k];
+ const N=(t,k)=>motion(t,k)?.frames.length||0;
+ const mark=(m,kind)=>m?.events.find(e=>!kind||e.kind===kind)?.at??0;
+ const A=(action,frame,extra)=>({action,frame:Math.max(0,frame),...extra});
+ const tag=o=>o.gbID?.slice(6);
+ // GB snapshots rebuild unit objects. Keep the last actually drawn sign per enemy,
+ // never a shared slot or a target direction recomputed after the killing blow.
+ const livingFacing9=new Map();
+ let facingBattle9=null;
+ function facing9(o,falling){
+  if(facingBattle9!==gbBattle){livingFacing9.clear();facingBattle9=gbBattle}
+  const id=o.gbID;
+  if(falling)return (id&&livingFacing9.get(id))||o.remains?.flip||o.flip||-o.dir||1;
+  const sign=o.flip||-o.dir||1;
+  if(id)livingFacing9.set(id,sign);
+  return sign
+ }
+ const dropAt9=()=>mark(motion('direwolf','drop'),'drop');
+ const fallen=(type,dt)=>A('death',mark(motion(type,'death'),'fatal')+dt);
+ const hasBall=u=>u?.t==='direwolf'&&!u.ballDropped&&!u.enraged&&!u.howled;
+ const alphaOf=s=>Object.values(s.u).find(u=>u.t==='direwolf');
+ // Add short spectator-only clips. A split interception can itself trigger
+ // the first ball release or rage. Never mutate the confirmed room snapshots.
+ function cut(seq,bundle){
+  const wolf=alphaOf(bundle.before);
+  if(!wolf||!wolf.hp)return seq;
+  const id=wolf.id,clips=[];
+  let carried=hasBall(wolf),red=!!wolf.enraged;
+  const stamp=state=>({...state,u:{...state.u,[id]:{...state.u[id],ballDropped:!carried,enraged:red}}});
+  const extra=(base,key,target=id)=>{
+   const n=N(wolf.t,key);if(!n)return;
+   const b=stamp(base);
+   clips.push({before:b,after:b,fx:{action:key+'46',actor:id,target,events:[]},
+    title:'',atlasOnly:key,ms:1000*n/24,t:0})
+  };
+  for(const p of seq){
+   const {fx}=p;
+   const acting=fx.actor===id&&!fx.interrupted&&['attack','howl','intercept','jump'].includes(fx.action);
+   if(acting&&carried){extra(p.before,'drop',fx.target);carried=false;p.dropped=true}
+   p.before=stamp(p.before);
+   const touched=fx.events.some(e=>e.target===id&&('hit' in e||e.amount<0));
+   if(touched)carried=false;
+   const a=p.after.u[id];
+   const rage=a?.hp>0&&!red&&(a.enraged||touched&&a.hp*2<=a.max&&bundle.after.u[id]?.enraged);
+   p.after=stamp(p.after);
+   clips.push(p);
+   if(rage){carried=false;extra(p.after,'rage');red=true}
+  }
+  return clips
+ }
+ function idle(o,u,clock){
+  const type=o.type;
+  const phase=clock+Array.from(o.id).reduce((n,v)=>n*7+v.charCodeAt(0),0)*17;
+  if(o.pin||u?.pinnedTo)return A('hold',phase);
+  if(o.status?.dazed||u?.stun)return A('flex',phase);
+  if(o.status?.stunned&&motion(type,'stun'))return A('stun',phase);
+  if((u?.guard||o.guard)&&motion(type,'brace'))return A('brace',mark(motion(type,'brace'),'brace'));
+  const glance=Math.floor(phase%264);
+  if(glance<N(type,'look')&&!o.status?.ice&&!u?.frozen)return A('look',glance);
+  return A('rest',phase)
+ }
+ function action(o,S,t,part){
+  const type=o.type,dt=t-S.hit;
+  const key=({leap:S.outcome==='miss'?'leapMiss':'leap',maul:'tear',shout:'shout',brace:'brace',howl:'howl',death:'death'})[S.id]
+    ||(S.outcome==='miss'?'empty':S.crit?'boost':'bite');
+  const m=motion(type,key);if(!m)return;
+  // Bow shots in v9 have a separate release mark. The playfield draws
+  // the single projectile in the six ticks up to impact; never use release as impact.
+  const kind=({bite:'hit',boost:'critical',empty:'whiff',leap:'catch',leapMiss:'whiff',death:'fatal'})[key]||key;
+  const beat=m.shot?.to??mark(m,kind);
+  let f=beat+dt;
+  if(key==='howl')f=t;
+  if(key.startsWith('leap')){
+   // The HF45 arc starts at frame 23. Retain the takeoff, apex and landing
+   // poses from the new clip even on the longer field trajectory.
+   const launch=mark(m,'launch');
+   if(t<23)f=t/23*launch;
+   else if(dt<0)f=launch+(beat-launch)*(t-23)/(S.hit-23);
+  }
+  if(key==='tear'&&f<0)return A('hold',t);
+  if(m.meleeFrom&&f<m.meleeFrom){
+   const p=point(S,o.id,t);
+   if(p.moving&&p.span>20)return A('run',p.u*p.span/188*N(type,'run'));
+   f=m.meleeFrom
+  }
+  if(key==='tear'&&S.before[o.id].pin&&!S.after[o.id].pin){
+   const end=mark(m,'tearAgain')+4;
+   if(f>=end)return A('release',f-end)
+  }
+  return A(key,f)
+ }
+ function react(type,code,crit,dt,death,drop){
+  let clip;
+  if(death&&dt>=0)clip=fallen(type,dt);
+  else{
+   const k=['partial','block','miss'].includes(code)?code:crit?'crit':'hit';
+   const m=motion(type,k);
+   if(!m)return;
+   const kind=({hit:'hurt',crit:'heavy',miss:'evade'})[k]||k;
+   clip=A(k,mark(m,kind)+dt)
+  }
+  // Alpha.firstAction releases the ball on the first non-idle pose. Evasion
+  // and guards begin before the attack connects. Do not delay release to impact.
+  if(drop){
+   const m=motion(type,clip.action);
+   const first=m.frames.findIndex(row=>row.pose!=='idle');
+   clip.dropFrame=clip.frame-Math.max(0,first)
+  }
+  return clip
+ }
+ const rainMarks=[.503,.552,.482,.603,.65,.57,.528,.587,.624];
+ function select(o,u,id,S,t,clock,part){
+  const type=o.type,key=o.id,after=part?.after.u[id];
+  if(part?.atlasOnly&&part.fx.actor===id)return A(part.atlasOnly,part.t*N(type,part.atlasOnly));
+  const walk=floor44.atlasWalk;
+  if(!S&&walk?.id===key)return A('run',walk.dist/188*N(type,'run'));
+  if(o.fleeing)return A('run',t);
+  if(!S&&part?.fx.action==='rain'){
+   const fx=part.fx,e=fx.events.find(e=>e.type==='fire'&&e.target===id);
+   if(e){
+    const dt=(part.t-(rainMarks[fx.area.indexOf(e.p)]??.6))*part.ms*.024;
+    if(dt>=-10)return react(type,e.hit===false?'miss':e.defense==='block'?'block':e.defense==='half'?'partial':'hit',e.crit,dt,after?.hp<=0,hasBall(u));
+   }
+  }
+  if(S){
+   if(S.i===key&&t>=0)return action(o,S,t,part);
+   if(S.id==='howl'&&type==='wolf'&&!u?.stun&&!u?.frozen){
+    const age=t-mark(motion('direwolf','howl'),'howl')-Math.hypot(o.x-S.before[S.i].x,o.y-S.before[S.i].y)*.019;
+    if(age>=0&&age<N(type,'answer'))return A('answer',age)
+   }
+   const dt=t-S.hit;
+   if(type==='direwolf'&&u?.pinnedTo&&!after?.pinnedTo&&after?.hp>0&&dt>=0)return A('release',dt);
+   if(S.group.includes(key)&&!S.aid&&S.i!==key){
+    const index=S.id==='double'&&t>=S.hits[1]-3?1:0;
+    const when=index?S.hits[1]:hitFor(S,key),age=t-when;
+    const evt=part?.fx.events.filter(e=>e.target===id&&(e.hit!==undefined||e.amount<0))[index];
+    const lethal=S.gbFalls?.[key]??(S.lethal&&S.finisher===key?S.lastHit:null);
+    const outcome=gbArrowCode(S,index,S.outcomeBy[key]||S.outcome);
+    if(lethal!=null&&t>=lethal){
+     const death=fallen(type,t-lethal);
+     if(hasBall(u))death.dropFrame=t-hitFor(S,key);
+     return death
+    }
+    if(age>=-11&&evt&&(age<=15||!after?.stun)){
+     const shot=react(type,outcome,evt.crit??S.crit,age,false,hasBall(u));
+     if(shot&&index&&hasBall(u))shot.dropFrame=t-hitFor(S,key);
+     return shot
+    }
+   }
+  }
+  return idle(o,S&&t>=S.hit&&after||u,clock)
+ }
+ let once=false;
+ function paint(o,x,y,dir,opacity,data){
+  c.save();
+  try{
+   c.globalAlpha*=clamp(opacity);
+   c.translate(x,y);c.scale(dir,1);
+   return window.GB46Atlas.draw(c,{type:o.type,id:tag(o),height:o.h,...data});
+  }catch(e){
+   if(!once)console.warn('Не удалось показать кадр атласа',e);once=true;
+   return false
+  }finally{c.restore()}
+ }
+ function draw(o,z,S,t,clock){
+  if(!o.bad||!motion(o.type,'rest'))return false;
+  const part=floor44.atlasPart,id=tag(o);
+  const u=(part?.ended?part.after:part?.before||floor44.atlasState)?.u[id];
+  const clip=select(o,u,id,S,t,clock,part)||idle(o,u,clock);
+  // Native HF45 paints one idle frame before resolving its playback promise.
+  // Once the reaction releases the ball, that idle frame must stay empty.
+  if(part&&hasBall(u)&&clip.dropFrame>=0)part.dropVictim=id;
+  if(hasBall(u)&&part?.dropVictim!==id&&clip.action!=='death')clip.ball=true;
+  if(u?.enraged)clip.rage=true;
+  if(part?.dropped&&part.fx.actor===id){
+   part.dropStart??=floor44.time;
+   clip.dropFrame=N('direwolf','drop')-dropAt9()+(floor44.time-part.dropStart)*.024;
+  }
+  if(u?.fled)return true;
+  const dir=facing9(o,clip.action==='death'||o.falling||o.dead);
+  const drawn=paint(o,o.x,o.y,dir,z*o.opacity,clip);
+  if(drawn&&floor44.atlasState?.glade)wolfFrames46.set(o,clip);
+  const victim=S&&t>=hitFor(S,o.id)?part?.after?.u[id]||u:u;
+  if(drawn&&victim&&victim.hp>0&&victim.hp<victim.max&&clip.action!=='death'){
+   c.save();c.globalAlpha*=clamp(z*o.opacity);
+   c.translate(o.x,o.y-o.h*.42);c.scale(dir*o.h,o.h);
+   for(let j=0;j<(victim.hp<victim.max*.45?2:1);j++){
+    c.translate(.034,.012);
+    c.beginPath();c.moveTo(-.045,-.045);c.quadraticCurveTo(-.013,-.024,.015,.038);c.lineTo(-.022,.005);c.closePath();
+    c.fillStyle='#720f19dc';c.fill();c.lineWidth=.004;c.strokeStyle='#ed654292';c.stroke()
+   }
+   c.restore()
+  }
+  return drawn
+ }
+ function corpse(o,dt){
+  if(!o.bad||!motion(o.type,'death'))return false;
+  const u=floor44.atlasState?.u[tag(o)];
+  if(u?.fled)return true;
+  const {x,y}=o.remains||o,slide=clamp(dt/22);
+  if(u&&u.hp<=0){
+   const age=Math.max(0,(floor44.atlasState?.round||1)-(u.deathRound||1));
+   const r=o.h*(.18+.24*(1-Math.exp(-age*.45)))*clamp(dt/19);
+   c.save();c.translate(x,y);c.scale(1,.25);
+   c.fillStyle='#560d18da';
+   for(let j=0;j<13;j++){
+    const v=2.4*j+x*.01;
+    c.beginPath();c.arc(r*Math.sin(v)*(j<6?.52:1.12),r*Math.cos(v)*(j<6?.42:.87),r*(j<6?.65:j%2?.08:.13),0,2*Math.PI);c.fill()
+   }
+   c.restore()
+  }
+  dab(x,y,o.h*.49,o.h*.057,'#100c11d5');
+  const clip={...fallen(o.type,dt),rage:!!u?.enraged};
+  if(hasBall(u)&&dt<24)clip.dropFrame=dt;
+  return paint(o,lerp(o.x,x,slide),lerp(o.y,y,slide),facing9(o,true),1,clip)
+ }
+ return {cut,draw,corpse}
+})();
+
+;
 // HF45 v4.6 · исходные блоки визуализации #429. Только подтверждённые события.
 // Вместо встроенного архива и симулятора используются таблицы ресурсов и снимки хоста.
 const media45=window.HF45Media;
@@ -643,7 +867,7 @@ function packOf(id){
 }
 // Stature is anatomical. The drawing can extend beyond it (archer's hand)
 // or end well below it (rogue's crouch). Slot depth never changes the scale.
-const HEIGHT={rat_idle:42.9,ratKing_idle:121,wolf_idle:60,direwolf_idle:75,bandit_idle:110,bowman_idle:110,chief_idle:121};
+const HEIGHT=Object.fromEntries(Object.entries(window.GB46Atlas.size).map(([type,h])=>[type+'_idle',110*h/1200]));
 // Preserve the original warrior-to-enemy ratio, using the v13 walking lineup.
 for(const [key,p] of Object.entries(D.stature))HEIGHT[key]=110*p.px/D.stature.warriorM1.px;
 function silhouette(key){
@@ -852,60 +1076,6 @@ function measureLine(str,x,y,size,face,color,width=1300){
 // HF40.2 streamer: the same cn-raw, cn-total and cn-tag type and colours.
 // Composite the text once per cast. No full-screen overlay or pause.
 const rollCaptions=new WeakMap();
-function makeRollCaption(S){
- const R=S.result, sw=1060, sh=116;
- const canvas=document.createElement('canvas');canvas.width=sw;canvas.height=sh;
- const g=canvas.getContext('2d');
- const warm='#ea8d02',red='#e42e18',milk='#f4e6c8',good='#59da82';
- const cx=sw/2, cy=sh/2;
- g.save();g.translate(cx,cy);g.scale(cx,cy);
- const veil=g.createRadialGradient(0,0,.04,0,0,1);
- veil.addColorStop(0,'#0f0908ef');veil.addColorStop(.56,'#100909d6');veil.addColorStop(.86,'#130b0a72');veil.addColorStop(1,'#12070a00');
- g.fillStyle=veil;g.fillRect(-1,-1,2,2);g.restore();
- g.translate(cx,0);g.textBaseline='middle';g.lineJoin='round';g.textAlign='center';
- function font(weight,size,tracking=0){
-   g.font=weight+' '+size+'px "Segoe UI",Tahoma,Arial,sans-serif';
-   if('letterSpacing' in g)g.letterSpacing=tracking+'px'
- }
- function word(str,x,y,max,color,stroke=3){
-   g.strokeStyle='#0c0805';g.lineWidth=stroke;g.strokeText(str,x,y,max);
-   g.fillStyle=color;g.fillText(str,x,y,max)
- }
- const bar=g.createLinearGradient(0,13,0,99);
- for(const [t,v] of [[0,'#f0d9a000'],[.32,'#f0d9a09c'],[.68,'#f0d9a09c'],[1,'#f0d9a000']])bar.addColorStop(t,v);
- g.fillStyle=bar;g.fillRect(-.75,13,1.5,86);
- const d=82;
- font(700,19,1.5);
- word(R.seal?'ЗАЩИТА':'ВЫПАЛО',-d,24,146,milk);
- word('С БОНУСАМИ',d,24,155,milk);
- font(900,64);word(String(R.raw),-d,72,140,warm,5);word(String(R.total),d,72,140,red,5);
- const route=R.target, left=-297, right=297;
- font(800,29);word(R.name,left,route?39:58,255,warm,4);
- if(route){
-   font(800,23);word((R.seal?'':'→ ')+route,left,74,251,red,3.5)
- }
- const delta=Number(R.delta)||0;
- let summary=R.verdict;
- if(delta){
-  font(800,26);
-  const hp=(delta>0?'+':'−')+Math.abs(delta)+' HP', w1=Math.min(161,g.measureText(summary).width), w2=Math.min(100,g.measureText(hp).width);
-  word(summary,right-(w2+12)*.5,39,w1,milk,4);
-  word(hp,right+(w1+12)*.5,39,w2,delta>0?good:red,4)
- }else{
-  font(800,26);word(summary,right,39,260,milk,4)
- }
- const tags=Object.values(S.input?.tags||{}).filter(Boolean);
- const details=tags.length>1&&R.gain?'Бонусы '+(R.gain>0?'+':'')+R.gain:R.note||(R.gain?'Бонус '+(R.gain>0?'+':'')+R.gain:'Без бонусов');
- const pair=String(details).match(/^(.+)\s([+−-]?\d+(?:[.,]\d+)?%?)$/u);
- font(700,22);
- if(pair){
-  const width=Math.min(183,g.measureText(pair[1]).width);
-  font(800,23);const amount=Math.min(71,g.measureText(pair[2]).width);
-  word(pair[2],right+(width+7)*.5,74,amount,tags.length===1?(tags[0].kind==='good'?good:red):R.gain>0?good:red);
-  font(700,22);word(pair[1],right-(amount+7)*.5,74,width,warm)
- }else word(details,right,74,255,milk);
- return canvas
-}
 // Keep just the last raster, not the finished action and its board snapshots.
 // The step gate can replace scene, queue and active actor before the next click.
 let settledRoll=null;
@@ -915,7 +1085,7 @@ function captionFor(S){
  return sheet
 }
 function rollOpacity(S,f){
- if(rollMode==='off')return 0;
+ if(window.__externalRoll46||rollMode==='off')return 0;
  if(!S)return settledRoll?1:0;
  if(!S.result||f<=S.rollAt)return 0;
  // A linked interception changes attacker before the camera returns.
@@ -1038,6 +1208,8 @@ function sounds(S){
 function beastGrip(s,a,g,m){
  a.pin=g.id;a.target=g.id;a.link=g.id;g.link=a.id;g.nextTo='';
  g.pinnedBy=a.id;g.status.grip=1;
+ const landing=m.input?.placed44?.landing;
+ if(landing){a.x=landing.x;a.y=landing.y;a.dir=g.x<a.x?-1:1;return}
  const arriving=m.before[a.id].x<g.x?-1:1;
  const side=arriving<0&&g.x-.21*g.h>104?-1:g.x+.21*g.h<W-104?1:-1;
  a.x=g.x+side*g.h*.21;a.y=g.y;a.dir=-side;
@@ -2706,7 +2878,7 @@ function surfaceFX(g,o,w,h,marks){
 }
 
 // The living formation keeps no contact for a defeated foe. The render record survives rewind.
-const floorCels=new Map();
+
 function restPose(v,S){
  const damage=hotBall(S.id)||list(S.id,'firebolt embers')?'fire':S.id==='icebolt'?'ice':S.r==='priest'?'light':S.r==='mage'?'violet':'steel';
  const flip=S.after[S.i].x<v.x?-1:1,h=v.h;
@@ -2717,91 +2889,9 @@ function restPose(v,S){
    let r=z.remains;
    if(Math.abs(x-r.x)<half*1.32&&Math.abs(y-r.y)<h*.112)y=clamp(y+(y>H-78?-1:1)*.106*h,h*.28,H-14)
  }
- return {x,y,flip,damage,crit:S.crit,missArm:!!v.scorched,cut:S.id}
+ return {x,y,flip:-flip,damage,crit:S.crit,missArm:!!v.scorched,cut:S.id}
 }
-function floorFrame(v,still){
- const r=v.remains,key=v.type+(still?'_down':'_fall'),im=art[key];
- const tag=[key,r.damage,r.crit,r.missArm,v.coal,v.brand,JSON.stringify(v.arcCuts||[])].join('.');
- if(floorCels.has(tag))return floorCels.get(tag);
- const g=make(im.width,im.height),b=g.getContext('2d'),w=g.width,h=g.height;
- b.drawImage(im,0,0);
- const leaf=v.type==='bowman',big=v.type==='chief';
- const x=w*(still?big?.353:.344:big?.332:.302),y=h*(still?leaf?.576:.482:big?.355:.347),span=w*(still?.95:1.08);
- const tint=flameColors[r.damage];
- b.save();b.globalCompositeOperation='source-atop';
- b.fillStyle=still?'#1b0d1c47':'#3017221c';b.fillRect(0,0,w,h);
- if(v.coal||r.damage==='fire'){
-   const q=b.createRadialGradient(x,y,.01*w,x,y,.236*w);
-   q.addColorStop(0,'#0f0506');q.addColorStop(.5,'#220f11e0');q.addColorStop(.86,'#47191875');q.addColorStop(1,'#78180a00');
-   b.fillStyle=q;b.fillRect(0,0,w,h)
- }
- if(r.damage==='ice'){
-   b.save();b.globalAlpha=.7;b.drawImage(frostSheet(),w*.625,0,w*.39,h);b.restore()
- }
- if(r.missArm){
-   const l=b.createRadialGradient(x-.062*w,y+.09*h,0,x-.06*w,y+.11*h,w*.122);
-   l.addColorStop(0,'#0d0808');l.addColorStop(.5,'#170d0df2');l.addColorStop(1,'#21040200');
-   b.fillStyle=l;b.fillRect(0,0,w,h)
- }
- b.restore();
- if(v.arcCuts?.length)paintCorpseCuts(b,v,x,y,span,still?-PI/2:-.59);
- if(r.damage!=='steel'&&r.damage!=='ice'){
-   const cut=new Path2D(),rad=w*(r.damage==='fire'?(r.crit?.072:.054):.042);
-   for(let i=0;i<30;i++){
-    const a=2*PI*i/30,l=rad*(.89+.22*rand(i+843));
-    cut.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l*.85)
-   }
-   cut.closePath();
-   b.save();b.globalCompositeOperation='source-atop';
-   for(const [th,col] of [[.54,'#190c11'],[.24,tint[0]],[.084,still?tint[1]:tint[2]]]){
-    b.lineWidth=rad*th;b.strokeStyle=col;b.stroke(cut)
-   }
-   b.globalCompositeOperation='destination-out';b.fill(cut);b.restore()
- }
- if(floorCels.size>=13)floorCels.delete(floorCels.keys().next().value);
- floorCels.set(tag,g);return g
-}
-function fallenActor(v,d){
- const r=v.remains,still=d>=23;
- const im=floorFrame(v,still),H0=v.h;
- const w=H0*(beastType(v.type)?animalCels[v.type+(still?'_down':'_fall')][1]*im.width/im.height:still?1.041:.86),h=w*im.height/im.width;
- const q=sat(d,16,23),slide=still?1:.35+.57*q;
- let x=lerp(v.x,r.x,slide),y=lerp(v.y,r.y,slide);
- if(still)y-=H0*.019*range(d,23,24.2,24.2,27.8);
- c.save();c.translate(x,y);c.scale(r.flip,1);
- const sink=still?1:sat(d,16,20);
- dab(0,-H0*.012,w*.64,h*.34,'#160d17cc');
- dab(0,-H0*.013,w*.48,H0*.048,'#100c11d5');
- if(r.damage==='steel'||v.arcCuts?.length){
-  const u=sat(d,19,40);
-  if(u>.001){
-   c.save();c.translate(-w*.174,-1);c.scale(w*.282*u,H0*.049*u);
-   c.rotate(.021);c.fillStyle='#450c16db';c.beginPath();
-   for(let i=0;i<34;i++){
-    const a=i/34*2*PI,r=.83+rand(i+74)*.24;
-    c.lineTo(Math.cos(a)*r,Math.sin(a)*r)
-   }
-   c.closePath();c.fill();
-   c.fillStyle='#9f2930aa';
-   for(let i=0;i<8;i++){
-    c.beginPath();c.ellipse((rand(i+3)-.52)*2.4,rand(i+15)*1.3,.018+.066*rand(i+75),.067,0,0,PI*2);c.fill()
-   }
-   c.restore()
-  }
- }
- if(!still){
-   c.translate(0,-(1-sink)*H0*.058);c.rotate(.064*sat(d,18,23))
- }
- c.drawImage(im,-w/2,-h,w,h);
- if(r.damage==='steel'&&v.arcCuts?.some(a=>a.bow)){
-  const recent=v.arcCuts.filter(a=>a.bow&&!(a.crit&&a.tag)).slice(-2);
-  for(let i=0;i<recent.length;i++){
-    const a=recent[i],x=(still?-.147:-.2)*w+.036*w*i, y=(still?-.52:-.636)*h;
-    arrow(x,y,1.06+.36*i,H0*(a.crit?.0013:.0021),false,40)
-  }
- }
- c.restore()
-}
+function fallenActor(v,d){enemyMotion46.corpse(v,d)}
 function drawRemains(S,t,units,ordered){
  for(const o of ordered){
    if(o.dead&&o.bad&&o.remains)fallenActor(o,100);
@@ -4052,123 +4142,10 @@ function newScore(S,E){
 
 // One rigid asset. The body has its old dimensions so that wounds, arrows and
 // status masks stay in cel coordinates. Clipping paths are built at decode.
-const chiefClub = (()=>{
- const rig={"chief_idle":{"grip":[508,296.5],"front":[274,294],"remove":[[0,230,242,230,244,273,244,280,249,285,256,289,253,299,248,308,250,314,247,321,180,362,0,355],[542,278,681,261,691,303,691,383,630,383,615,328,540,314,538,308,538,297]],"hands":[[264,251,301,259,301,270,299,277,280,277,269,278,267,283,266,287,262,288,256,288,248,285,244,281,245,274,248,267,256,263],[249,307,253,301,257,289,265,288,269,281,272,280,277,281,279,283,283,281,287,282,289,285,293,284,296,286,299,292,300,299,296,310,292,314,286,315,282,317,275,317,272,316,268,318,263,318,261,316,257,318,252,317,249,313],[493,265,512,263,545,272,538,289,533,299,529,310,525,315,521,315,516,317,511,317,507,316,501,318,495,316,490,317,484,315,482,310,486,284,482,284,481,281,487,276]]},"chief_yell":{"grip":[488,311],"front":[270,308.5],"remove":[[0,249,230,249,240,288,240,296,246,300,252,303,249,317,244,324,246,329,245,335,172,371,0,367],[521,288,671,267,683,320,683,390,634,390,622,345,522,328,517,322,517,305]],"hands":[[258,268,294,273,298,283,295,292,273,292,265,293,264,298,262,301,257,303,250,301,242,297,240,294,241,286,245,281,251,277],[244,324,249,317,252,303,260,303,265,296,269,294,274,296,279,295,284,298,288,297,292,300,295,308,295,317,292,325,287,328,282,328,277,331,272,330,268,332,262,332,258,330,253,332,248,330],[469,286,482,279,519,289,515,303,512,317,509,324,505,327,500,327,495,329,489,328,483,330,477,328,473,329,467,328,463,324,464,299,460,297,459,295,465,289]]},"chief_run":{"grip":[178,230],"front":[342,203],"remove":[[367,190,370,186,585,120,650,110,650,251,396,229,368,220,365,216,369,211,369,202],[46,242,80,234,106,230,116,228,131,229,142,230,151,233,157,239,161,244,144,248,122,254,111,261,94,291,53,289]],"hands":[[312,178,343,164,364,170,370,201,369,215,364,219,359,219,356,224,351,226,344,225,339,228,333,227,328,229,324,226,322,222,322,214,318,200,312,192],[134,193,158,189,169,205,179,205,192,209,201,211,207,223,209,232,206,242,201,246,197,243,192,249,187,248,182,250,175,250,168,253,162,249,154,236,145,230,132,222]]},"chief_wind":{"grip":[258,24],"front":[293,34],"remove":[[311,0,631,0,631,189,430,114,370,86,354,80,333,60,323,55,318,53,314,34,319,23],[159,2,262,0,270,14,267,33,252,30,231,36,217,44,203,46,183,57,159,59]],"hands":[[271,51,268,45,273,32,274,23,268,19,261,16,264,11,277,8,284,10,291,8,304,11,311,16,316,21,317,34,315,42,328,63,341,79,305,91,289,89,281,69]]},"chief_strike":{"grip":[361,157],"front":[278,154],"remove":[[0,77,202,97,266,128,263,140,260,148,260,155,256,164,256,173,266,185,0,219],[376,170,405,163,425,157,444,156,465,157,476,182,463,211,447,214,409,212,357,184],[296,151,339,148,343,173,341,180,297,181]],"hands":[[268,126,286,118,300,118,313,127,311,142,304,145,288,144,277,144,272,152,271,158,267,161,261,158,260,145],[256,170,260,159,266,162,272,154,274,151,278,150,282,153,286,152,290,155,295,155,298,159,298,168,294,174,290,175,286,177,281,176,277,178,270,176,266,177,260,174],[349,133,374,127,401,111,428,112,436,154,410,163,385,163,381,171,375,176,369,175,364,178,358,176,353,177,347,175,342,175,339,170,340,157,345,145,337,145,340,140]]},"chief_follow":{"grip":[386,272],"front":[316,286],"remove":[[0,295,168,287,255,271,280,273,289,275,291,286,296,299,288,306,262,317,238,326,199,343,182,388,89,400,0,400],[398,286,413,257,419,249,425,241,452,242,455,332,408,334]],"hands":[[293,243,318,237,338,254,344,267,331,271,319,276,309,278,306,284,309,289,304,293,299,292,291,285,289,276,291,266],[294,304,298,292,305,293,310,282,316,280,319,282,324,277,331,280,336,278,341,289,339,297,334,303,329,306,322,308,316,310,312,309,304,312,296,308],[380,219,424,244,413,262,411,273,405,280,399,280,396,285,390,286,386,290,379,290,372,293,367,291,368,282,365,270,365,266,356,266,353,262,358,255,369,243]]},"chief_guard":{"grip":[155,299],"front":[125,236],"remove":[[0,0,142,0,154,110,125,198,130,209,126,215,110,225,100,229,64,204,0,83],[191,389,187,381,202,380,208,379,218,384,240,414,235,464,188,454]],"hands":[[101,230,106,221,118,212,126,210,130,213,133,219,138,221,139,226,143,228,144,234,147,237,148,245,142,248,132,255,127,263,124,264,116,259,109,250],[130,209,134,205,141,207,145,211,148,220,147,233,141,222,132,217],[133,295,139,286,150,279,163,273,170,275,187,283,215,280,239,326,187,325,174,323,165,323,156,326,151,324,148,320,144,319,141,313,137,311,132,305]]},"chief_hurt":{"grip":[319,261],"front":[242,277],"remove":[[0,296,203,258,215,265,220,273,226,280,225,293,213,297,186,312,159,332,111,369,0,380]],"hands":[[218,266,220,256,228,246,236,233,269,242,264,260,249,264,237,266,241,273,239,278,234,280,226,276,220,272],[225,294,227,278,234,280,240,275,241,268,247,265,251,267,254,265,258,266,263,267,266,275,267,283,263,289,256,291,252,294,246,295,240,297,235,295,230,298],[301,242,311,234,324,214,354,212,365,237,346,254,343,263,338,268,332,269,328,274,320,274,315,277,307,275,303,276,298,273,298,262,300,252,294,253,292,251]]}};
- // Same point on the leather wrap in all poses, including idle after a hit.
- const bodyLength=1.12, cap=496, center=49, socket=399;
- for(const q of Object.values(rig))q.socket=socket;
- function mask(polygons){
-   const path=new Path2D();
-   for(const row of polygons){
-     path.moveTo(row[0],row[1]);
-     for(let i=2;i<row.length;i+=2)path.lineTo(row[i],row[i+1]);
-     path.closePath()
-   }
-   return path
- }
- function body(id,src){
-   const q=rig[id];if(!q)return src;
-   const surface=make(src.width,src.height),g=surface.getContext('2d');
-   g.drawImage(src,0,0);
-   if(id==='chief_guard'){
-     // Remove the old pommel over the knee before attaching the new club.
-     // These folds come from the same leg, just left of the painted handle.
-     g.save();
-     g.clip(mask([[158,329,165,321,179,324,188,328,200,352,212,365,212,382,199,387,181,386,178,374,172,358]]));
-     g.drawImage(src,128,337,37,49,157,321,57,66);
-     g.restore()
-   }
-   if(id==='chief_hurt'){
-     // A leather strap crosses the trousers only in this pose. Continue
-     // the adjacent cloth under the actual, gravity-aligned wrist loop.
-     g.save();
-     g.clip(mask([[359,261,373,261,380,287,379,320,361,318,359,312,349,308,350,289,359,273]]));
-     g.drawImage(src,381,281,32,39,349,259,32,62);
-     g.restore()
-   }
-   g.globalCompositeOperation='destination-out';
-   for(const poly of q.remove)g.fill(mask([poly]));
-   // Individual subpaths can overlap at the thumb. All are winding-normalized.
-   q.clip??=mask(q.hands);
-   return surface
- }
- function bind(o,b){
-   const q=rig[o.key];
-   if(!q||o.type!=='chief')return;
-   const [x,y]=q.grip,[x2,y2]=q.front;
-   const unit=b.hh/b.im.height,dx=x2-x,dy=y2-y,n=Math.hypot(dx,dy);
-   const k=o.h*bodyLength/cap;
-   const axis=Math.atan2(dy,dx)+PI*.5;
-   // Calibrated to the centres of both closed palms. The overhead cel
-   // has overlapping hands. Give the rim enough room for the stroke down.
-   let theta=o.key==='chief_guard'&&o.clubAim?-.285:
-             o.key==='chief_wind'&&o.clubAim?1.586:axis;
-   const rearX=x*unit-b.ww*b.u,rearY=y*unit+b.top-o.y+o.lift;
-   const pivot=n*unit*.5;
-   if(o.key==='chief_strike'&&o.clubAim){
-     // Choose the line of impact once for this cel. The shaft stays inside
-     // the palms, even for a high critical blow or a crouching target.
-     const relX=rearX+pivot*Math.sin(axis),relY=rearY-pivot*Math.cos(axis);
-     const angle=Math.atan2(o.clubAim.y+relY,Math.max(.38*o.h,o.clubAim.x+relX));
-     theta=-PI*.5+clamp(angle,-.08,.256)
-   }
-   const ox=rearX+pivot*(Math.sin(axis)-Math.sin(theta)),
-         oy=rearY-pivot*(Math.cos(axis)-Math.cos(theta));
-   const ex=ox+Math.sin(theta)*k*socket,ey=oy-Math.cos(theta)*k*socket;
-   b.club={q,k,unit,ox,oy,theta};
-   b.tip=turnSpot(o,[o.x+ex*o.flip,o.y-o.lift+ey])
- }
- function draw(o,b){
-   const im=art.faceted_club;
-   if(!b.club||!im)return;
-   const {q,k,unit,ox,oy,theta}=b.club;
-   c.save();
-   c.translate(ox,oy);c.rotate(theta);c.scale(k,k);
-   c.translate(0,cap-q.socket);
-   c.save();c.rotate(-theta-.41);
-   c.drawImage(im,0,499,im.width,im.height-499,-45,-4,im.width,im.height-499);
-   c.restore();
-   c.drawImage(im,0,0,im.width,cap,-center,-cap,im.width,cap);
-   c.restore();
-   c.save();c.translate(-b.ww*b.u,b.top-o.y+o.lift);
-   c.scale(unit,unit);c.clip(q.clip);c.drawImage(b.im,0,0);c.restore()
- }
- // Composite the fingers, shaft and body at full opacity BEFORE fading
- // a spectator. Otherwise those three overlapping layers brighten in pulses.
- // Keep only one transparent surface, shared by all eight chief poses.
- let group=null,prior=null;
- function fade(o,b){
-   const {ox,oy,k,theta}=b.club,rx=ox+k*socket*Math.sin(theta),ry=oy-k*socket*Math.cos(theta);
-   const left=-b.ww*b.u,top=b.top-o.y+o.lift,margin=k*186;
-   const x=Math.floor(Math.min(left,ox-margin,rx-50*k)-2);
-   const y=Math.floor(Math.min(top,oy-margin,ry-50*k)-2);
-   const w=Math.ceil(Math.max(left+b.ww,ox+margin,rx+50*k)-x+2);
-   const h=Math.ceil(Math.max(top+b.hh,oy+margin,ry+50*k)-y+2);
-   const clean=!o.falling&&!o.coal&&!o.brand&&!o.scorched&&!o.arcCuts?.length&&!o.status.fire&&!o.status.ice;
-   const scale=low?1:1.5;
-   const ww=Math.ceil(w*scale),hh=Math.ceil(h*scale);
-   if(!group||group.width<ww||group.height<hh){
-     group=make(Math.max(ww,group?.width||0),Math.max(hh,group?.height||0));
-     prior=null
-   }
-   const key=clean?[o.key,o.h,o.scale,ox,oy,theta,b.u,ww,hh,scale].join(':'):null;
-   if(!key||key!==prior){
-     const main=c;
-     try{
-       c=group.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ww,hh);
-       c.scale(ww/w,hh/h);c.translate(-x,-y);
-       paintFigure(o,b);draw(o,b);prior=key
-     }finally{c=main}
-   }
-   c.drawImage(group,0,0,ww,hh,x,y,w,h)
- }
- return {body,bind,draw,fade}
-})();
-// Per-cel registration of the leading boot relative to the standing pose.
-// Board coordinates, shadow, size and contact slots stay unchanged.
 const attackFoot={chief_wind:.103,chief_guard:-.034,chief_strike:.084,chief_follow:.057,
                   bandit_wind:.049,bandit_guard:-.005,bandit_strike:.159,bandit_follow:-.004};
 function coords(o){
+ if(o.bad)o.key=idle(o);
  const im=art[o.key],m=sk[o.key];
  if(!im||!m)throw Error('Нет позы '+o.key);
  const {hh,ww,down}=figureMetrics(o,im,m),top=o.y-o.lift+down-hh;
@@ -4177,7 +4154,7 @@ function coords(o){
  const box={im,hh,ww,u:anchor,top,spot,tip:spot(m[2],m[3]),eye:spot(m[5]??.58,m[6]??.093),chest:spot(m[0]+(o.bad?-.026:.04),.365)};
  if(o.type==='rogue')box.chest=spot(.581,.369);
  if(o.onFloor)box.chest=spot(.263,.533);
- if(o.type==='chief')chiefClub.bind(o,box);
+
  if(o.bad){
   const target=poseMarks(o.key);
   box.chest=spot(...target.chest)
@@ -4389,6 +4366,8 @@ function standOver(o,b,q,press,load,clock,shake){
  const [reach,rise]=jawOffset(o.key,h);
  const biteX=q.x+dir*q.h*.251;
  o.x=biteX-dir*reach+dir*h*(-.103+.096*press-.044*load+.011*shake);
+ // При захвате вторая лапа остаётся с нужной стороны от прижатой цели.
+ if(glade46?.projection(window.floor44?.atlasState))o.x=q.x-dir*68+dir*h*(.096*press-.044*load+.011*shake);
  o.y=q.y;
  o.lift=h*(.01+.007*Math.sin(clock*.24)+load*.05);
  if(biting)o.lift+=clamp(.099*q.h-rise,0,.099*h)*press;
@@ -4742,6 +4721,7 @@ function unitAt(state,k,S,t,clock,preflight=false){
  if(a.status.dazed&&(!victim||dt< -7||dt>15&&b.status.dazed))continueDancing(o,a,clock);
  if(packKind!=='bandits')beastBeat(o,a,S,t,clock);
  if(preflight)return o.key;
+ if(o.bad)o.key=idle(o);
  if(!art[o.key])throw Error('Поза '+o.key+' / '+m);
  o.box=coords(o);if(casterGear[k])gearBeat(o,S,t);return o
 }
@@ -4773,13 +4753,12 @@ function drawMan(o,alpha){
  c.save();c.globalAlpha=clamp((o.opacity+pulse)*alpha);
  c.translate(o.x,o.y-o.lift);c.rotate(o.lean);c.scale(o.flip,1);
  if(o.edge42)outline42(o,b);
- if(b.club&&c.globalAlpha<1)chiefClub.fade(o,b);
- else{
+ {
    if(o.gbSpinPaint){
      c.save();c.translate(-b.ww*b.u,b.top-o.y+o.lift);c.scale(b.ww/b.im.width,b.hh/b.im.height);
      o.gbSpinPaint(c);c.restore()
    }else if(o.onFloor||!casterGear[o.id]||!paintGear(o,b))paintFigure(o,b);
-   if(b.club)chiefClub.draw(o,b)
+
  }
  c.restore();
  if(veil)smoke(o.x,o.y,o.h,o.clock,alpha*veil*.57,1)
@@ -5157,7 +5136,9 @@ function eyes(S,f){
     }else{
     const pack=hero?ribbonPortrait(key):null;
     const src=pack?pack.im:im;
-    const eyex=pack?pack[0]:m[5]*im.width,eyey=pack?pack[1]:m[6]*im.height;
+    // Rogue idle is the crouching first attack cel. Its grip is not its eye.
+    const eye=key==='rogueM1_0'?[.830,.117]:key==='rogueF1_0'?[.816,.122]:null;
+    const eyex=pack?pack[0]:(eye?.[0]??m[5])*im.width,eyey=pack?pack[1]:(eye?.[1]??m[6])*im.height;
     const mag=pack?4.17:hero?9.42:o.type==='chief'?7.15:7.48;
     const scale=mag*(.985+.036*d);
     c.save();c.translate(x,y);c.transform(1,.053,0,1,0,0);
@@ -6016,7 +5997,7 @@ function huntPortrait(face,hot){
 const hudPortrait=q=>'face_'+(q.bad?q.type:heroes[q.id]);
 function hudAssets(set,state){
  for(const q of Object.values(state))set.add(hudPortrait(q));
- for(let k of Object.keys(effectNames).concat(['guard','aggro','surrounded','stealth','intercept']))if(media45['b_status_'+k])set.add('status_'+k)
+ for(let k of Object.keys(effectNames).concat(['guard','aggro','surrounded','stealth','intercept','trap']))if(media45['b_status_'+k])set.add('status_'+k)
 }
 function statuses(a,state){
  if(a.gbID)return (a.gbEffects||[]).map(e=>[e.iconKey,e.n,e]);
@@ -6157,12 +6138,9 @@ function bolt(g,x,y,s){
 }
 function label(g,a,on,w,h){
  const y=-h+(on?48:43),cx=-y*lean+(on?7:0),numberSize=on?78:72;
+ if(!a.roll)script(g,a.name,cx,y,on?82:70,w-(on?64:32),on);
+ else {
  const str=String(a.roll),gap=on?34:29,bs=on?1.02:.94,icon=32*bs;
- if(!a.roll){
-  script(g,a.name,cx,y,on?82:70,w-(on?64:32),on);
-  if(a.bonus)script(g,'+1',-lean*(h-44),h-40,61,84,true);
-  return;
- }
  const width=w-(on?60:23);
  g.font='700 '+numberSize+'px Book, Georgia, serif';
  const rollWidth=Math.min(g.measureText(str).width,on?82:65);
@@ -6182,7 +6160,9 @@ function label(g,a,on,w,h){
  const bx=left+nameWidth+gap+icon*.5;
  bolt(g,bx,y+1,bs);
  script(g,str,bx+icon/2+12+rollWidth*.5,y,numberSize,rollWidth,true);
- if(a.bonus)script(g,'+1',-lean*(h-44),h-40,61,84,true);
+ }
+ const footer=[a.level?'Ур. '+a.level:'',a.bonus?'+1':''].filter(Boolean).join('  ');
+ if(footer)script(g,footer,-lean*(h-44),h-40,61,w-42,true);
 }
 function skin(g,a,on,w,h){
  const [base,high,low]=CLASS[a.role],enemy=['chief','bandit','bow'].includes(a.role),b=w/2;
@@ -6568,7 +6548,7 @@ function update(rows,round,roster){
    renderSlot(el,row,on,w,h);el.address=address;
    el.dataset.race=row.race;el.dataset.role=row.role;el.dataset.actor=row.actor;el.dataset.turn=row.turn;
    el.dataset.active=String(on);el.dataset.face=row.face;
-   el.setAttribute('aria-label',row.name+' · инициатива '+row.roll+(row.bonus?' · дополнительное действие':''));
+   el.setAttribute('aria-label',row.name+(row.level?' · ур. '+row.level:'')+(row.roll?' · инициатива '+row.roll:'')+(row.bonus?' · дополнительное действие':''));
    el.setAttribute('aria-current',String(on))
   }
   el.setAttribute('aria-posinset',i+1);el.setAttribute('aria-setsize',rows.length);
@@ -6591,11 +6571,11 @@ function draw(S,t,opacity){
  // The host may mutate state in place when postponing, renaming or changing gear.
  const rows=pendingInScene(S).filter(q=>!q.dead&&!q.acted&&!(S?.lethal&&q.id===S.j&&t>S.lastHit+12)).map(q=>{
   const face=hudPortrait(q),name=hudName(q,true),role=beastType(q.type)?(q.id==='chief'?'chief':'bandit'):q.type==='bowman'?'bow':q.type;
-  const roll=(q.die||0)+(q.init||0),id=Object.keys(CLASS).indexOf(role),turn=q.turnId??q.id;
+  const roll=q.init??0,id=Object.keys(CLASS).indexOf(role),turn=q.turnId??q.id;
   const edited=appearances.get(beastType(q.type)?q.type+'#'+q.id:q.id),race=edited?.race||q.race||D.cast[heroes[q.id]]?.race||(q.bad?'human':'drow');
   const rage=q.type==='direwolf'&&!edited?.image&&(S&&t>=S.hit?S.after.chief.hunt:state.chief.hunt);
-  return {race,key:round+'#'+q.id+'#'+turn,actor:q.id,turn,face,image:edited?.image||huntPortrait(face,rage),name,roll,id,role,bonus:!!q.bonusAttack,
-   skin:[artRevision,face,race,role,roll,name,!!rage,!!q.bonusAttack,!!art[face]].join('~')}
+  return {race,level:q.level,key:round+'#'+q.id+'#'+turn,actor:q.id,turn,face,image:edited?.image||huntPortrait(face,rage),name,roll,id,role,bonus:!!q.bonusAttack,
+   skin:[artRevision,face,race,role,roll,q.level,name,!!rage,!!q.bonusAttack,!!art[face]].join('~')}
  });
  const next=[low,ids.length,round,rows.map(r=>r.key+'='+r.skin).join(';')].join('|');
  const change=key!==next||!portraitCache;
@@ -6671,7 +6651,7 @@ function gbMovingLight(a,b,u,w,clock,power){
  fill('hp','maxHP','tempHP',1,6,'rgba(255,176,151,.54)');
  if(a.bad)return;
  fill('mp','maxMP','tempMP',9,5,'rgba(139,238,255,.58)');
- if(power<16)return;
+ if(!list(a.type,'mage priest warrior bard')||power<16)return;
  c.save();c.beginPath();c.rect(13,16,power-12,6);c.clip();
  const center=13+((phase*.25)%1)*(power+20)-15;
  const beam=c.createLinearGradient(center-14,0,center+14,0);
@@ -6687,7 +6667,7 @@ function gbMovingLight(a,b,u,w,clock,power){
 
 function vitalBars(a,b,unit,cam,u,opacity,occupied,clock,items,rollMask,S,t){
  const id=unit.id,pack=setup==='pack'||!!window.floor44?.crowded,k=unit.bad?1:silhouette(heroes[id]);
- const w=pack?87:101,h=a.bad?8:23;
+ const w=pack?87:101,h=a.bad?8:list(a.type,'mage priest warrior bard')?23:15;
  let x=(unit.x+(unit.type==='rogue'?.148:0)*unit.h*unit.dir)*cam.z+cam.x;
  let y=(unit.y-unit.lift-a.h*k)*cam.z+cam.y-h-5;
  if(!unit.bad&&packKind!=='bandits'&&(pack||setup==='ring')){
@@ -6719,7 +6699,7 @@ function vitalBars(a,b,unit,cam,u,opacity,occupied,clock,items,rollMask,S,t){
    const space=a.h*cam.z*.66+67;
    x=cx+(cx-space>80&&x<cx+35||cx+space>W-80?-1:1)*space
  }
- if(x<-22||x>W+22||y>H||y+h<92||opacity<.025)return;
+ if(x<-22||x>W+22||y>H||y+h<92||(opacity<.025&&medals46.level(id)<.025))return;
  const text=hudName(a),size=pack?17:20;
  const target=a.bad&&a.gbTargetName||'';
  const nameW=hudMeasures(text,size,pack?101:135);
@@ -6730,7 +6710,7 @@ function vitalBars(a,b,unit,cam,u,opacity,occupied,clock,items,rollMask,S,t){
  const span=Math.max(w,textWidth,count*pitch)+8,height=h+(pack?24:28)+band;
  // Reserve a whole band below the enemy meter or above the hero name.
  // 'y' is the top of the meter; occupied rectangles include both bands.
- const Y0=149+height-h-under;
+ const Y0=(window.__calc46?267:149)+height-h-under;
  x=clamp(x,span/2+4,W-span/2-4);y=clamp(y-under,Y0,H-h-4-under);
  // Keep upper-row stats readable while players consider the next action.
  // Dock a covered plate just beside the head or beyond the strip's edge.
@@ -6798,7 +6778,13 @@ function vitalBars(a,b,unit,cam,u,opacity,occupied,clock,items,rollMask,S,t){
    const [key,number,meta]=items[i],offset=Math.floor(i/count),col=i%count;
    const rowSize=Math.min(count,n-offset*count),X=x+(col-(rowSize-1)/2)*pitch;
    const Y=a.bad?top+h+4+r+offset*pitch:top-(pack?25:29)-r-offset*pitch;
-   fieldMedal(a,key,number,X,Y,r,opacity,clock,meta)
+   const alpha46=medals46.level(id);
+   if(alpha46>.001){
+     const [xx,yy]=medals46.position(id+'|'+key+'|'+i,unit,cam,X,Y,r);
+     c.save();c.globalAlpha=alpha46*(S?Math.max(.87,opacity):opacity);
+     fieldMedal(a,key,number,xx,yy,r,c.globalAlpha,clock,meta);
+     c.restore();
+   }
  }
  c.translate(left,top);
  const {img,len,digits}=gaugeImage(a,b,u,w,h);
@@ -6839,7 +6825,7 @@ function effectInfo(key,n,a){
 const fieldTips=(()=>{
  const root=$('stage'),box=document.createElement('div'),face=document.createElement('canvas'),label=document.createElement('div'),actor=document.createElement('div');
  box.id='effectDetail';box.setAttribute('role','tooltip');box.hidden=true;
- box.style.cssText='position:absolute;z-index:20;box-sizing:border-box;pointer-events:none;background:linear-gradient(110deg,#21151afd,#100b10fc);border:1px solid #a27c4f;border-radius:3px;color:#fff2cf;max-width:96%;padding:9px 14px 10px 52px;box-shadow:0 5px 18px #0009;line-height:1.22;text-align:left';
+ box.style.cssText='position:absolute;z-index:20;box-sizing:border-box;pointer-events:none;background:linear-gradient(110deg,#21151afd,#100b10fc);border:1px solid #a27c4f;border-radius:3px;color:#fff2cf;width:max-content;max-width:min(390px,96%);overflow-wrap:anywhere;padding:9px 14px 10px 52px;box-shadow:0 5px 18px #0009;line-height:1.22;text-align:left';
  face.width=face.height=54;face.style.cssText='position:absolute;left:11px;top:50%;transform:translateY(-50%);border-radius:50%;width:31px;height:31px';
  label.style.cssText='font:700 17px Book,Georgia,serif';
  actor.style.cssText='font:13px Text,Arial,sans-serif;color:#edd6b5;margin-top:3px';
@@ -6849,7 +6835,7 @@ const fieldTips=(()=>{
    current=null;locked=false;box.hidden=true;if(stage.style.cursor==='help')stage.style.cursor='default'
  }
  function hit(e){
-   if(!visibleHud||playing)return null;
+   if(!visibleHud)return null;
    const b=stage.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;
    let found=null,best=Infinity;
    for(const pin of fieldPins){
@@ -6871,7 +6857,7 @@ const fieldTips=(()=>{
    current=pin;box.hidden=false;
    const x=pin.x/W*root.clientWidth,y=pin.y/H*root.clientHeight,offset=pin.r/H*root.clientHeight+9;
    box.style.left=clamp(x-box.offsetWidth*.5,4,root.clientWidth-box.offsetWidth-4)+'px';
-   box.style.top=(y>box.offsetHeight+offset+6?y-box.offsetHeight-offset:y+offset)+'px'
+   box.style.top=clamp(y>box.offsetHeight+offset+6?y-box.offsetHeight-offset:y+offset,4,root.clientHeight-box.offsetHeight-4)+'px'
  }
  stage.addEventListener('pointermove',e=>{
    if(e.pointerType==='touch')return;
@@ -6879,7 +6865,7 @@ const fieldTips=(()=>{
    if(pin){
      e.stopImmediatePropagation();stage.style.cursor='help';
      if(hover){hover='';dirty=true}
-     if(!locked)display(pin)
+     if(!locked||current?.rule!==pin.rule){locked=false;display(pin)}
    }else if(current&&!locked){close();stage.style.cursor='default'}
  },true);
  stage.addEventListener('pointerleave',()=>{if(!locked&&current){close();stage.style.cursor='default'}});
@@ -6887,13 +6873,12 @@ const fieldTips=(()=>{
    const pin=hit(e);if(!pin)return;
    e.stopImmediatePropagation();e.preventDefault();
    if(locked&&current?.rule===pin.rule){close();return}
-   display(pin);locked=true
+   display(pin);locked=e.pointerType!=='mouse'
  },true);
  document.addEventListener('pointerdown',e=>{if(current&&(e.target!==stage||!hit(e)))close()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  addEventListener('resize',close);addEventListener('blur',close);
  return {get active(){return !!current},sync(S){
-    if(S&&playing){close();return}
     const pin=fieldPins.find(item=>item.rule===current?.rule);
     if(!pin)close();else display(pin)
  }}
@@ -6931,6 +6916,17 @@ function fieldMedal(a,key,n,x,y,r,opacity,clock,meta){
    }
  }
  c.restore();
+ if(meta?.id==='presence'&&n>0){
+   c.save();c.globalAlpha=opacity;c.font='900 '+Math.round(r*1.45)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#190912';c.fillStyle='#fff7d3';c.strokeText(String(n),x,y+1);c.fillText(String(n),x,y+1);c.restore()
+ }
+ else if(n>0){
+   // Preserve the original artwork and leave room for adjacent effect rows.
+   const bx=x+Math.round(.58*r),by=y+Math.round(.56*r),br=Math.round(.64*r);
+   c.save();c.fillStyle='#100b11';c.strokeStyle=edge;c.lineWidth=1;
+   c.beginPath();c.arc(bx,by,br,0,PI*2);c.fill();c.stroke();
+   c.font='900 '+Math.round(1.18*r)+'px Arial';c.textAlign='center';c.textBaseline='middle';
+   c.fillStyle='#fff7d3';c.fillText(String(n),bx,by+1,br*1.67);c.restore()
+ }
  if(opacity>.4)fieldPins.push({x,y,r,key,n,a,harm,meta,rule:[a.id,key,n,meta?.owner,meta?.tip].join('|')})
 }
 const gaugeNumerals=[
@@ -6941,7 +6937,8 @@ const gaugeNumerals=[
  const hp=lerp(a.hp,b.hp,u),mp=lerp(a.mp,b.mp,u),power=lerp(v,next,u);
  const guard=lerp(a.tempHP||0,b.tempHP||0,u),mana=lerp(a.tempMP||0,b.tempMP||0,u);
  const lines=[[hp,a.maxHP,guard,a.bad?'#be3d2c':'#ce384f',a.bad?'#ff986e':'#ff8293']];
- if(!a.bad)lines.push([mp,a.maxMP,mana,'#295eb3','#74bbff'],[power,lerp(max,cap,u),0,color,tip]);
+ if(!a.bad)lines.push([mp,a.maxMP,mana,'#295eb3','#74bbff']);
+ if(!a.bad&&list(a.type,'mage priest warrior bard'))lines.push([power,lerp(max,cap,u),0,color,tip]);
  const key=[a.type,w,h,stage.width,...lines.map(row=>row.slice(0,3).map(Math.round).join('/')),a.hp>b.hp&&u<1?a.hp:0].join('|');
  let plate=hudPlateCache.get(key);
  if(!plate){
@@ -7052,13 +7049,14 @@ function drawBeastDaze(units,cam,plates=[]){
      }
    }
    const icon=dazeEmblem();
+   [x,y]=medals46.position(id+'|daze',a,cam,x,y,h/2);
    c.save();c.globalAlpha*=a.opacity*(a.dazeOpacity??1);c.drawImage(icon,x-w/2,y-h/2,w,h);c.restore();
-   if(visibleHud&&!a.gbID)fieldPins.push({x,y,r:h*.62,key:'dazed',n:a.status.dazed,a,harm:true,icon,rule:[a.id,'dazed',a.status.dazed].join('|')})
+   if(visibleHud&&!a.gbID&&a.dazeOpacity>.4)fieldPins.push({x,y,r:h*.62,key:'dazed',n:a.status.dazed,a,harm:true,icon,rule:[a.id,'dazed',a.status.dazed].join('|')})
  }
 }
 
 function drawHud(S,f,t,units,cam,clock,rollMask){
- const occupied=[]; fieldPins.length=0;
+ medals46.tick(S,cam); const occupied=[]; fieldPins.length=0;
  // Screen-space exclusion zones. A neighbouring health plate must never be
  // laid over a face, even when the two footprints are exactly in one column.
  if(window.floor44&&cam.focus<.2){
@@ -7093,7 +7091,7 @@ function drawHud(S,f,t,units,cam,clock,rollMask){
    const state=u<.25?(S?.before||board):(S?.after||board);
    let items=statuses(u<.25?a:b,state);
    if(beastType(unit.type)){
-     unit.dazeOpacity=v;
+     unit.dazeOpacity=medals46.level(k)*(S?Math.max(.87,v):v);
      if(!a.gbID&&(unit.status.dazed||a.status.dazed||b.status.dazed))items=items.filter(([key])=>key!=='dazed')
    }
    vitalBars(barStart,barEnd,unit,cam,u,v,occupied,clock,items,rollMask,S,t)
@@ -7105,7 +7103,7 @@ function drawHud(S,f,t,units,cam,clock,rollMask){
 }
 function hoverInfo(o,cam){
  const base=board[o.id],a=turnOrder(board).find(q=>q.id===o.id)||base,ext=extraValue(a);
- const rows=[names[o.id]+'   ·   Инициатива '+a.die+(a.init?(a.init>0?' + ':' − ')+Math.abs(a.init):'')+' = '+(a.die+a.init),'HP '+a.hp+'/'+a.maxHP+(a.bad?'':'     MP '+a.mp+'/'+a.maxMP)+'     '+a.mainName+' '+mainValue(a)];
+ const rows=[names[o.id]+(a.level?' · ур. '+a.level:'')+(a.init?'   ·   Инициатива '+a.init:''),'HP '+a.hp+'/'+a.maxHP+(a.bad?'':'     MP '+a.mp+'/'+a.maxMP)+'     '+a.mainName+' '+mainValue(a)];
  if(ext)rows.push(ext);
  const tag=Object.assign({aggro:'Агр',guard:'Оборона',intercept:'Перехват',surrounded:'Окружение',stealth:'Скрытность'},effectNames);
  const items=statuses(a,board);
@@ -7120,6 +7118,12 @@ let clickable=[],frozenTime=0;
 function paint(S,f,ms,clean=false){
  if(S?.follow&&f>=S.followAt)return paint(S.follow,f-S.followAt,ms,clean);
  const cam=view(S,f),clock=ms*.024;
+ const land=window.floor44?.atlasState,glade=glade46?.projection(land);
+ if(glade){
+  cam.z=Math.max(1,cam.z);
+  cam.x=clamp(cam.x,W*(1-cam.z),0);cam.y=clamp(cam.y,H*(1-cam.z),0);
+  floor44.paintedCamera=cam
+ }
  // Only the camera can run before the first or beyond the last pose.
  if(S)f=clamp(f,0,S.total-1);
  const t=S?animeTime(S,f-S.cast):0;
@@ -7130,12 +7134,15 @@ function paint(S,f,ms,clean=false){
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.globalAlpha=1;c.globalCompositeOperation='source-over';
  c.save();c.translate(cam.x,cam.y);c.scale(cam.z,cam.z);
  const terrain=terrainKey(map);
+ if(glade)glade46.draw(c,land,low);
+ else{
  terrainFrame(art[terrain],cam);
  c.save();c.scale(1/cam.z,1/cam.z);c.translate(-cam.x,-cam.y);
  const v=c.createRadialGradient(800,417,339,800,469,997);
  v.addColorStop(0,'#190d1600');v.addColorStop(1,'#0e0617aa');c.fillStyle=v;c.fillRect(0,0,W,H);c.restore();
+ }
  let ordered=Object.values(units).sort((a,b)=>a.y-b.y);
- const alpha=k=>inFocus(S,cam,k)*(window.floor44?.alpha(k,S)??1);
+ const alpha=k=>inFocus(S,cam,k)*(window.floor44?.alpha(k,S)??1)*(glade&&units[k]?.type==='direwolf'?glade46.reveal:1);
  const picked=false;
  drawRemains(S,t,units,ordered);
  window.floor44?.under(S,units);
@@ -7154,11 +7161,15 @@ function paint(S,f,ms,clean=false){
  clickable=[];
  if(window.floor44)ordered=window.floor44.layer(ordered,S);
  const draw=o=>{
-   if(o.prop44){window.floor44.rock(o);return}
+   if(o.prop44){
+    if(glade)glade46.obstacle(c,o,Object.values(units),wolfFrames46,window.GB46Atlas);
+    else window.floor44.rock(o);
+    return
+   }
    if(o.opacity<.01||o.dead||o.collapsed)return;
    const z=alpha(o.id);
    if(!S&&!o.bad&&!o.smoke&&!o.onFloor&&!o.falling&&o.link&&!casterGear[o.id]&&!window.floor44?.walker)o.edge42=true;
-   drawMan(o,z);if(o.type==='direwolf')wolfEyes(o,z);if(!o.falling&&!o.onFloor)extras(o,clock,z);
+   if(o.bad)enemyMotion46.draw(o,z,S,t,clock);else drawMan(o,z);if(!o.falling&&!o.onFloor)extras(o,clock,z);
    const b=o.box,x=o.x-(o.flip<0?1-b.u:b.u)*b.ww;
    clickable.push({id:o.id,x:x*cam.z+cam.x,y:b.top*cam.z+cam.y,w:b.ww*cam.z,h:b.hh*cam.z,cx:o.x*cam.z+cam.x})
  };
@@ -7171,7 +7182,8 @@ function paint(S,f,ms,clean=false){
    for(const o of ordered)if(featured(o))draw(o)
  }else ordered.forEach(draw);
  if(S){chargeFlash(S,t,units);effects(S,units,t);finishFX(S,units,t);danceFX(S,units,t)}
- if(!low)moteLayer(clock,.40,cam.x*.08);
+ if(glade)glade46.front(c,land,cam);
+ else if(!low)moteLayer(clock,.40,cam.x*.08);
  c.restore();
  if(!visibleHud)fieldQueue.hide();
  let hpPlates;
@@ -7203,6 +7215,12 @@ function pendingInScene(S){
 let pending=new Map(),lru=new Set(),pinned=new Set(),cacheSize=0,audioctx=null,bank={},voices=new Set(),srcNodes={},deferred=0;
 const bytes=im=>im.width*im.height*4;
 function fetchArt(k){
+ // V9 banks own enemy textures. Only the resting pose is used for hit geometry.
+ if(k.endsWith('_idle')&&window.GB46Atlas.size[k.slice(0,-5)]){
+  const im=window.GB46Atlas.image(k.slice(0,-5));
+  if(im)art[k]=im;
+  return Promise.resolve()
+ }
  lru.delete(k);lru.add(k);
  if(art[k])return Promise.resolve();
  if(pending.has(k))return pending.get(k);
@@ -7211,7 +7229,7 @@ function fetchArt(k){
   const im=new Image();
   im.src=asset;
   if(im.decode)await im.decode();else await new Promise((r,j)=>{im.onload=r;im.onerror=j});
-  art[k]=chiefClub.body(k,im);cacheSize+=bytes(im);pending.delete(k)
+  art[k]=im;cacheSize+=bytes(im);pending.delete(k)
  };let req=done().catch(e=>{pending.delete(k);throw e});pending.set(k,req);return req
 }
 // Use the actor snapshot as the source of truth while switching stages.
@@ -7223,14 +7241,12 @@ function terrainKey(state){
  return packKind==='wolves'?'forest':packKind==='rats'?'sewer':'hall'
 }
 function baseKeys(state=board){
- let set=new Set([terrainKey(state)]);if(state.chief?.type==='chief')set.add('faceted_club');gearAssets(set);hudAssets(set,state);
+ let set=new Set(glade46?.projection(window.floor44?.atlasState)?[]:[terrainKey(state)]);gearAssets(set);hudAssets(set,state);
  for(let a of Object.values(state)){
   if(a.status.ice)set.add('ice_crust');
   if(a.pinnedBy||a.dead&&!a.bad)set.add(floorKey(a.id));
-  if(a.type==='direwolf'&&a.pin)set.add('direwolf_pin');
-  if(a.status.dazed)for(const cel of flexKeys(a))set.add(cel);
-  set.add(idle(a));if(a.coal||a.scorched)set.add('coal_body');if(a.guard)set.add(protectedPose(a));
-  if(a.dead&&a.bad)set.add(a.type+'_down');
+  if(!a.bad&&a.status.dazed)for(const cel of flexKeys(a))set.add(cel);
+  set.add(idle(a));if(a.coal||a.scorched)set.add('coal_body');if(!a.bad&&a.guard)set.add(protectedPose(a));
  }
  return set
 }
@@ -7251,22 +7267,17 @@ function needed(S){
  if(S.procKey)for(const pk of procKeys(S.procKey))set.add(pk);
 
  if(S.follow)for(const k of needed(S.follow))set.add(k);
- if(S.lethal){let type=S.after[S.j].type;set.add(type+'_fall');set.add(type+'_down')}
- for(const k in S.gbFalls){set.add(S.after[k].type+'_fall');set.add(S.after[k].type+'_down')}
  if(list(S.id,'icebolt firebolt'))set.add(S.id==='icebolt'?'ice_arrow':'fire_arrow');
  // Keep exactly the cells that may appear in this take, including evasion and secondary targets.
- if(flexActive(S))for(const key of flexKeys(S.before[S.j]))set.add(key);
+ if(!S.before[S.j].bad&&flexActive(S))for(const key of flexKeys(S.before[S.j]))set.add(key);
  
  let ks=new Set([S.i,S.j,...S.group]);
- if(S.id==='howl')set.add('wolf_alert');
- if(S.fled?.length)for(const id of S.fled){ks.add(id);for(let n=1;n<=4;n++)set.add('wolf_run'+n)}
+ if(S.fled?.length)for(const id of S.fled)ks.add(id);
  if(S.released)ks.add(S.released);
  if(S.before.chief?.type==='direwolf'&&S.before.chief.pin)ks.add(S.before.chief.pin);
  for(let k of ks){
   const a=S.before[k],b=S.after[k];
-  if(beastType(a.type)&&(S.id==='punch'&&S.i===k||S.pass&&S.j===k))
-    for(let n=1;n<=4;n++)set.add(a.type+'_run'+n);
-  if(a.type==='bandit'&&(a.x!==b.x||a.y!==b.y))for(let n=1;n<=4;n++)set.add('bandit_run'+n);
+  if(a.bad)continue;
   for(let t=-S.cast;t<S.n;t+=.5)set.add(unitAt(S.before,k,S,t,0,true))
  }
  return set
@@ -7296,7 +7307,6 @@ async function prime(S=null){
  }
  if(S?.id==='icebolt')frostSheet()
  if(S?.shadow||S?.id==='silence')mistSheet()
- if(S?.lethal){floorFrame(S.after[S.j],false);floorFrame(S.after[S.j],true)}
 }
 function enableSound(){
  if(mute)return;
@@ -7318,7 +7328,8 @@ function note(k,gain,when=0){
   const pan=audioctx.createStereoPanner(),dir=scene?.pass&&when===scene.bannerAt+8?1:-1;
   pan.pan.setValueAtTime(-dir*.65,audioctx.currentTime);pan.pan.linearRampToValueAtTime(dir*.65,audioctx.currentTime+.4/rate);level.connect(pan);pan.connect(audioctx.destination)
  }else level.connect(audioctx.destination);
- source.onended=()=>voices.delete(source);voices.add(source);source.start()
+ source.onended=()=>voices.delete(source);voices.add(source);source.start();
+ if(gain>0&&gbVolume>0&&audioctx.state==='running')window.gbFieldSound46?.(1000*source.buffer.duration/Math.max(.05,rate))
 }
 function hush(){for(let v of voices){try{v.stop()}catch{}}voices.clear()}
 function prepare(S){
@@ -7351,7 +7362,7 @@ function tick(now){
  }
  if(!busy&&!playing&&!document.hidden&&(!scene||finished)){
    const dancing=low&&packKind==='bandits'&&enemies.some(k=>board[k].status.dazed);
-   if(now-lastIdle>(low?(dancing?52:126):43)&&(!low||dancing||ids.some(k=>board[k].status.fire||board[k].status.ice||board[k].status.bleed))){
+   if(now-lastIdle>(low?(dancing?52:126):43)&&(window.GB46Atlas||!low||dancing||ids.some(k=>board[k].status.fire||board[k].status.ice||board[k].status.bleed))){
      dirty=true;lastIdle=now
    }
  }
@@ -7461,7 +7472,7 @@ function gbSync(snapshot){
  const previous=fresh?{}:board;
  if(fresh){
   gbBattle=chapter;gbLayout='';gbCluster='';gbKinds.clear();gbSlots.clear();
-  settledRoll=null;fieldQueue.clear();floorCels.clear();portraitCache=null;serial=0;tape=[];
+  settledRoll=null;fieldQueue.clear();portraitCache=null;serial=0;tape=[];
  }
  gbAssign(all);
  const mapped=new Map(all.map(u=>[gbSlots.get(u.id),u]));
@@ -7559,7 +7570,7 @@ function gbSync(snapshot){
   let [x,y,h]=formation[k];
   if(old&&(dead||!rebuild&&(!layoutChanged||old.link||old.nextTo))){x=old.x;y=old.y;if(dead)h=old.h;else y=Math.max(y,h+(bad?72:106))}
   const base={mainName:u.mainName||r.mainName||'',mainCap:u.mainCap||r.mainCap||0,acted:0},status={};
-  const q={...base,id:k,gbID:u.id,gbRecord:{slots:r.slots||{}},x,y,h,bad,type,dir:old?.dir||(bad?-1:1),link:'',target:gbSlots.get(u.target)||'',status,guard:0,dead,round:Number(snapshot.round)||1,rage:0,power:0,init:Number(u.init)||0,die:old?.die||0};
+  const q={...base,id:k,gbID:u.id,gbRecord:{slots:r.slots||{}},x,y,h,bad,type,dir:old?.dir||(bad?-1:1),link:'',target:gbSlots.get(u.target)||'',status,guard:0,dead,round:Number(snapshot.round)||1,rage:0,power:0,level:bad?null:(u.level??r.level),init:Number(u.init)||0,die:old?.die||0};
   const number=u.number??r.number;
   if(number!==null&&number!==undefined&&number!==''&&['rat','wolf','bowman','bandit'].includes(type)){
    const label={rat:'Пац. ',wolf:'Волк ',bowman:'Стр. ',bandit:'Банд. '}[type];
@@ -7596,7 +7607,7 @@ function gbSync(snapshot){
   }
   if(dead){
    q.status={};q.guard=0;
-   if(bad)q.remains=old?.remains||{x,y,flip:old?.dir||-1,damage:'steel',crit:false}
+   if(bad)q.remains=old?.remains||{x,y,flip:-(old?.dir||-1),damage:'steel',crit:false}
   }
   next[k]=q
  }
@@ -7628,8 +7639,8 @@ function gbSync(snapshot){
   const r=typeof v==='string'?{id:v}:v;
   const k=gbSlots.get(r.type?r.type+':'+r.id:r.id),q=board[k];
   if(!inFight(q))continue;
-  const init=Number(r.init??q.init)||0;
-  const roll=r.total!=null&&Number.isFinite(Number(r.total))?Number(r.total)-init:Number(r.roll??r.die??q.die)||0;
+  const init=Number(q.init??r.init)||0;
+  const roll=r.total!=null&&Number.isFinite(Number(r.total))?Number(r.total)-Number(r.init??init):Number(r.roll??r.die??q.die)||0;
   let turnId=String(r.turnId??k+'-'+idx);
   while(seen.has(turnId))turnId+='-'+idx;
   seen.add(turnId);rows.push({id:k,turnId,ownTurnId:r.ownTurnId,bonusAttack:!!r.bonusAttack,init,roll});

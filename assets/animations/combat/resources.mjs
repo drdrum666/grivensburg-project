@@ -1,5 +1,4 @@
 // Data only. Importing this file never starts a battle or loads media.
-import {openEnemy} from './enemies/enemy-motion.mjs';
 
 async function fetchJSON(url) {
   const response=await fetch(url);
@@ -44,25 +43,37 @@ export async function resources(read=fetchJSON,root=new URL('.',import.meta.url)
     return {model,modelURL,action,actor,route,clip,clipURL,frames,textures};
   }
 
-  async function enemy(name,action,{tier=512,battle46=false,byMove=false}={}) {
+  // Keep the catalog usable for hero data without loading enemy code or images.
+  async function enemy(name,action,{tier=globalThis.GB46EnemyTextureSize??768,byMove=false}={}) {
+    const route=lookup(catalog.enemies,name);
     const model=lookup((await data(enemyModels)).models,name);
+    const type=model.actor;
+    const quality=Number(tier)===512?512:768;
     const modelURL=new URL(model.file,enemyModels).href;
-    const indexURL=new URL(lookup(catalog.enemies,name),root);
-    const index=await data(indexURL);
-    const route=lookup(byMove?index.moves:index.actions,action);
-    if (route.preferred && (!battle46||!route.battle46)) {
-      const metaURL=new URL(index.motion,indexURL);
-      const pack=await openEnemy(metaURL,data);
-      const clipURL=new URL(route.preferred,indexURL);
-      const raw=await data(clipURL);
-      const clip=await pack.motion(raw.move);
-      const textures=Object.fromEntries(raw.poses.map(p=>[p,pack.texture(p,tier)]));
-      return {model,modelURL,action,route,clip,clipURL,textures,pack};
-    }
-    if (!route.battle46) throw new RangeError('No clip for '+name+'/'+action);
-    const clipURL=new URL(route.battle46,indexURL);
-    const clip=await data(clipURL);
-    return {model,modelURL,action,route,clip,clipURL,textures:urls(clip.textures,clipURL)};
+    const clipURL=new URL(lookup(route.packs,quality),root);
+    const baseURL=new URL('../../../',root).href;
+    if (!globalThis.GB46Atlas) await import(new URL(catalog.enemyAtlas,root).href);
+    const pack=globalThis.GB46Atlas;
+    if (pack.version!=='Enemy Motion v9' || type!==route.actor ||
+        new URL(pack.paths[quality][type],baseURL).href!==clipURL.href)
+      throw new Error('Enemy catalog and renderer versions differ');
+    if (!await pack.prepare([type],{quality,baseURL})) throw new Error('Enemy quality changed while loading');
+    const {motions}=pack.atlas[type];
+    const aliases={
+      attack:'bite', attack_critical:'boost', critical:'boost', attack_miss:'empty',
+      idle:'rest', stride:'run', retreat:'run', climb:'run', descend:'run', pass:'rest',
+      intercept:'bite', reply:'bite', hit_critical:'crit', heavy_hit:'crit',
+      miss:byMove?'empty':'miss', dodge:'miss', dodge_hit:'miss', partial_block:'partial',
+      parry:'partial', guard_hit:'block', burn:'hit', trap:'hit', bleed:'hit', freeze:'rest',
+      stun:motions.stun?'stun':'flex', roar:'shout', alert:motions.look?'look':'rest',
+      answer_howl:'answer', jump:'leap', maul:'tear', drop_ball:'drop', leap_miss:'leapMiss'
+    };
+    const key=Object.hasOwn(aliases,action)?aliases[action]:action;
+    const clip=lookup(motions,key);
+    const poses=new Set(clip.frames.map(frame=>frame.pose));
+    if (type==='direwolf') poses.add('props');
+    const textures=Object.fromEntries([...poses].map(p=>[p,pack.image(type,p).src]));
+    return {model,modelURL,action,actor:type,route,clip,clipURL,textures,pack,quality};
   }
 
   // The original renderer expands the data in place. Each instance needs a fresh copy.

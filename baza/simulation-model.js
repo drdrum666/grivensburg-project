@@ -1940,6 +1940,10 @@ function deriveDrunkEffects(player, world) {
             modifiers: { atk: d.atk, def: d.atk, critChance: d.critChance, critPower: d.critPower }
         });
     }
+    if (player && player.haulFatigue) {
+        out.push({id:'haulFatigue',kind:'debuff',duration:'sleep',name:'Усталость',icon:EFFECT_ICONS.hangover,
+            tooltip:'После подъёма из колодца. −1 к атаке и защите до сна.',modifiers:{atk:-1,def:-1}});
+    }
     if (hasHangover(player, world)) {
         out.push({
             id: 'hangover', kind: 'debuff', duration: 'battle',
@@ -5829,7 +5833,7 @@ const rows={
  sc1_rats:{xpOnly:true,goldPerHead:0}, sc3_wolves:{xpOnly:true,goldPerHead:0},
  sc2_king:{goldPerHead:2,transferredGoldPerHead:2,jewelryOnly:true,easy:{gear:1,jewel:0,potion:1},normal:{gear:1,jewel:1,potion:1},hard:{gear:2,jewel:1,potion:2}},
  sc4_alpha:{goldPerHead:3,transferredGoldPerHead:2,jewelryOnly:true,easy:{gear:1,jewel:0,potion:1},normal:{gear:1,jewel:1,potion:1},hard:{gear:2,jewel:1,potion:2}},
- sc5_bandits:{goldPerHead:4,gearWeights:{gloves:3,feet:3,belt:3},cow:true,easy:{gear:1,jewel:0,potion:1},normal:{gear:2,jewel:1,potion:1},hard:{gear:3,jewel:2,potion:2}}
+ sc5_bandits:{goldPerHead:4,gearWeights:{gloves:3,feet:3,belt:3},easy:{gear:1,jewel:0,potion:1},normal:{gear:2,jewel:1,potion:1},hard:{gear:3,jewel:2,potion:2}}
 };
 function plan(scenario,difficulty,count){
  const row=rows[scenario]||DEFAULT,mult=GOLD_MULT[difficulty]||1;
@@ -5894,13 +5898,13 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
 // ═══════════════════════════════════════════════════════════
 
     window.enemiesDB = {
-        fat_rat: { name: "Нажористый Пацюк", hp: 11, maxHP: 11, atk: 3, init: 0, human: false, img: GITHUB_URL + "assets/enemy/fat_rat.png", icon: GITHUB_URL + "assets/icons/fat_rat_icon.png" },
-        rat_king: { name: "Царский Пацюк", hp: 34, maxHP: 34, atk: 4, init: 1, human: false, isUnique: true, img: GITHUB_URL + "assets/enemy/rat_king.png", icon: GITHUB_URL + "assets/icons/rat_king_icon.png" },
-        wild_wolf: { name: "Дикий Волк", hp: 16, maxHP: 16, atk: 4, init: 1, human: false, img: GITHUB_URL + "assets/enemy/wolf.png", icon: GITHUB_URL + "assets/icons/wolf_icon.png" },
-        direwolf: { name: "Лютоволк", hp: 42, maxHP: 42, atk: 5, init: 3, human: false, isUnique: true, img: GITHUB_URL + "assets/enemy/alfa_wolf.png", icon: GITHUB_URL + "assets/icons/alfawolf_icon.png" },
-        bandit: { name: "Бандит", hp: 22, maxHP: 22, atk: 4, init: 1, human: true, img: GITHUB_URL + "assets/enemy/bandit.png", icon: GITHUB_URL + "assets/icons/bandit_icon.png" },
-        bandit_archer: { name: "Лучник Бандитов", hp: 17, maxHP: 17, atk: 4, init: 1, human: true, isRanged: true, img: GITHUB_URL + "assets/enemy/bandit_archer.png", icon: GITHUB_URL + "assets/icons/archer_bandit_icon.png" },
-        bandit_leader: { name: "Главарь", hp: 55, maxHP: 55, atk: 5, init: 3, human: true, isUnique: true, img: GITHUB_URL + "assets/enemy/bandit_boss.png", icon: GITHUB_URL + "assets/icons/bossbandit_icon.png" }
+        fat_rat: { name: "Нажористый Пацюк", hp: 11, maxHP: 11, atk: 3, init: 0, human: false, img: GITHUB_URL + "assets/enemies/combat/fat_rat.webp", icon: GITHUB_URL + "assets/icons/fat_rat_icon.png" },
+        rat_king: { name: "Царский Пацюк", hp: 34, maxHP: 34, atk: 4, init: 1, human: false, isUnique: true, img: GITHUB_URL + "assets/enemies/combat/rat_king.webp", icon: GITHUB_URL + "assets/icons/rat_king_icon.png" },
+        wild_wolf: { name: "Дикий Волк", hp: 16, maxHP: 16, atk: 4, init: 1, human: false, img: GITHUB_URL + "assets/enemies/combat/wolf.webp", icon: GITHUB_URL + "assets/icons/wolf_icon.png" },
+        direwolf: { name: "Лютоволк", hp: 42, maxHP: 42, atk: 5, init: 3, human: false, isUnique: true, img: GITHUB_URL + "assets/enemies/combat/alfa_wolf.webp", icon: GITHUB_URL + "assets/icons/alfawolf_icon.png" },
+        bandit: { name: "Бандит", hp: 22, maxHP: 22, atk: 4, init: 1, human: true, img: GITHUB_URL + "assets/enemies/combat/bandit.webp", icon: GITHUB_URL + "assets/icons/bandit_icon.png" },
+        bandit_archer: { name: "Лучник Бандитов", hp: 17, maxHP: 17, atk: 4, init: 1, human: true, isRanged: true, img: GITHUB_URL + "assets/enemies/combat/bandit_archer.webp", icon: GITHUB_URL + "assets/icons/archer_bandit_icon.png" },
+        bandit_leader: { name: "Главарь", hp: 55, maxHP: 55, atk: 5, init: 3, human: true, isUnique: true, img: GITHUB_URL + "assets/enemies/combat/bandit_boss.webp", icon: GITHUB_URL + "assets/icons/bossbandit_icon.png" }
     };
 
     /* ═══════════════════════════════════════════════════════════════════
@@ -6033,8 +6037,8 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
                   next: [{ to: 'sc_robbery', label: 'На нас напали' }] },
 
                 { id: 'sc_robbery', name: "2. Ограбление", kind: 'story',
-                  img: 'assets/chapters/chapter_1/scene_2_first_banditos.jpg',
-                  stream_file: 'assets/chapters/chapter_1/scene_2_first_banditos.jpg',
+                  img: 'assets/chapters/chapter_1/scene_1_first_town.jpg',
+                  stream_file: 'assets/chapters/chapter_1/scene_1_first_town.jpg',
                   gm_text: "Бандиты отбирают снаряжение и деньги. Осталось 10 монет, спрятанных в трусах. ЭТО ОБЪЯСНЕНИЕ стартовой бедности, боя здесь нет. Те же бандиты всплывут в финале у Графа — снаряжение вернётся.",
                   next: [{ to: 'sc_dragons_eggs', label: 'Идём дальше по городу' }] },
 
@@ -6109,7 +6113,7 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
 
                 { id: 'sc1_rats', name: "12. Крысиный патруль", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_sewerage_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/rats_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_sewerage_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_12_battle_sewerage_16_9.jpg',
                   isDark: true,
                   gm_text: "Первый бой в канализации. После победы дайте группе дослушать Духа Удачи и решить, идти ли на шум.",
@@ -6125,7 +6129,7 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
 
                 { id: 'sc2_king', name: "13. Король Нечистот", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_sewerage_boss_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/King_rat.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_sewerage_boss_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_13_battle_sewerage_boss_16_9.jpg',
                   isDark: true,
                   gm_text: "Тронный зал из мусора, старый стул вместо трона. ПОСЛЕ БОЯ: в мусоре годные вещи (лут). У кого нож — мини-игра на трофей, хвост пацюка.",
@@ -6176,7 +6180,7 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
 
                 { id: 'sc3_wolves', name: "18. Павшие в лесу", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/forest_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_17_battle_dark_forrest_16_9.jpg',
                   isDark: true,
                   gm_text: "КОММЕНТАРИИ В БОЙ: смеркается, волки сливаются с лесом — хорошо тому, кто взял факел. КОГДА ОСТАЁТСЯ ОДИН волк, он воет и зовёт подмогу во главе с лютоволком.",
@@ -6189,7 +6193,7 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
 
                 { id: 'sc4_alpha', name: "19. Альфа-Хищник", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/forest_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_18_battle_dark_forrest_16_9.jpg',
                   isDark: true,
                   gm_text: "Огромный серый волк с седой гривой и синим светом из глаз. ВО РТУ ЧТО-ТО ЦВЕТНОЕ — это мячик Спука. Самый сложный бой главы. ПОСЛЕ: трофей ухо волка, а внутри туши — вещи съеденных воинов, кольца и амулеты.",
@@ -6299,7 +6303,7 @@ g.GrivensburgRewards={rows,GOLD_MULT,plan,pool,roll,butcherCow};
 
                 { id: 'sc5_bandits', name: "32. Разборка у Графа", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_graff_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/Graf_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_graff_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_30_banditos_fight.jpg',
                   gm_text: "ГЛАВАРЬ КРИЧИТ на 5-м раунде: своим +2 к атаке и защите на 2 хода. ПОСЛЕ БОЯ: лут щедрый — деньги каждому и ВЕРНУВШЕЕСЯ снаряжение, отобранное в начале главы.",
                   configs: {

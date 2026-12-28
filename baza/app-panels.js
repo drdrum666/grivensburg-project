@@ -267,9 +267,13 @@ window.GrivensburgGuide = function (groups, onDisable) {
   key=next;state=read();
  }
  function disable(all=false){if(all){globalOff=true;try{localStorage.setItem(allKey,'1');}catch{}}if(!key)return;active?.close();state={...read(),disabled:true};save();}
+ function completed46(screen,stored){
+  const pair=({pc:'dashboard',dashboard:'pc',battle:'combat43',combat43:'battle'})[screen];
+  return !!stored.disabled||stored[screen]==='done'||(!!pair&&stored[pair]==='done');
+ }
  function show(screen,after,hooks={}){
   if(window.GB46Room?.active()||!key||active||optedOut()||!groups[screen])return false;
-  state=read();if(state.disabled||state[screen]==='done')return false;
+  state=read();if(completed46(screen,state))return false;
   const [caption,...steps]=groups[screen];
   let index=Number(state[screen])||0, frame=0,target=null;
   const dialog=document.createElement('dialog');dialog.id='gm-guide';dialog.dataset.lesson=screen;
@@ -337,7 +341,11 @@ window.GrivensburgGuide = function (groups, onDisable) {
    for(const [el,[x,y]] of scrolls)if(el.isConnected){el.scrollLeft=x;el.scrollTop=y;}
    if(previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});
   }
-  function progress(value){state={...read(),[screen]:value};save();}
+  function progress(value){
+   const latest=read();
+   if(value!=='done'&&completed46(screen,latest))return;
+   state={...latest,[screen]:value};save();
+  }
   function finish(nextSection=true){progress('done');close();if(nextSection)after?.();}
   function render(){
    if(screen==='story'&&index>=2&&!openedTray){
@@ -375,5 +383,5 @@ window.GrivensburgGuide = function (groups, onDisable) {
   window.visualViewport?.addEventListener('resize',schedule);render();return true;
  }
  return {bind,show,disable,suspend(){active?.close();},reset(){globalOff=false;try{localStorage.removeItem(allKey);}catch{}if(!key)return;active?.close();state={};save();},
-  done(screen){return !key||state.disabled||state[screen]==='done'||globalOff;},get screen(){return active?.screen;},get disabled(){return optedOut()||!!read().disabled;}};
+  done(screen){return !key||optedOut()||completed46(screen,read());},get screen(){return active?.screen;},get disabled(){return optedOut()||!!read().disabled;}};
 };

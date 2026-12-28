@@ -8,7 +8,7 @@ const rows={
  sc1_rats:{xpOnly:true,goldPerHead:0}, sc3_wolves:{xpOnly:true,goldPerHead:0},
  sc2_king:{goldPerHead:2,transferredGoldPerHead:2,jewelryOnly:true,easy:{gear:1,jewel:0,potion:1},normal:{gear:1,jewel:1,potion:1},hard:{gear:2,jewel:1,potion:2}},
  sc4_alpha:{goldPerHead:3,transferredGoldPerHead:2,jewelryOnly:true,easy:{gear:1,jewel:0,potion:1},normal:{gear:1,jewel:1,potion:1},hard:{gear:2,jewel:1,potion:2}},
- sc5_bandits:{goldPerHead:4,gearWeights:{gloves:3,feet:3,belt:3},cow:true,easy:{gear:1,jewel:0,potion:1},normal:{gear:2,jewel:1,potion:1},hard:{gear:3,jewel:2,potion:2}}
+ sc5_bandits:{goldPerHead:4,gearWeights:{gloves:3,feet:3,belt:3},easy:{gear:1,jewel:0,potion:1},normal:{gear:2,jewel:1,potion:1},hard:{gear:3,jewel:2,potion:2}}
 };
 function plan(scenario,difficulty,count){
  const row=rows[scenario]||DEFAULT,mult=GOLD_MULT[difficulty]||1;

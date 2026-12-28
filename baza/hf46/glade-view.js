@@ -1387,7 +1387,7 @@ function obstacle(c,g,actors=[],frames,atlas){
      // Reuse the selected frame without advancing the actor or the camera.
      m.save();m.translate(a.x-l,a.y-top);m.scale(a.flip,1);
      let painted=false;
-     try{painted=atlas.draw(m,{type:a.type,height:a.h,action:clip.action,frame:clip.frame,ball:clip.ball})}
+     try{painted=atlas.draw(m,{type:a.type,height:a.h,...clip})}
      finally{m.restore()}
      if(painted)continue
     }

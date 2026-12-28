@@ -106,7 +106,8 @@ function start(room,t,s,at,cmd,ctx){
 function stageDice(room,t,s,need,at){
  const a=s.u[need.actor],def=need.kind==='defense',id=t.id+'-'+t.pending.id+'-'+need.index;
  require46(a,'Нет участника для броска');
- t.need={...need,id};t.phase='dice';t.due=at+480;
+ const canCancel=!def&&!need.fortune&&!a.bad&&!s.reply&&!s.queue[0]?.bonusAttack&&need.actor===s.hero&&t.pending.actor===s.hero&&need.type!=='intercept'&&!need.index&&!values(t.pending.rolls).length;
+ t.need={...need,id,canCancel};t.phase='dice';t.due=at+480;
  const pair=t.mode==='2d10';
  room.battle.diceRoll={rollId:id,actionId:t.id+'-'+t.serial,phase:'rolling',source:a.bad?'gm':'client',kind:def?'DEF':'ATK',who:a.name,role:a.bad?'gm':'player',playerId:a.id,die:t.mode,count:pair?2:1,startedAt:at,updatedAt:at};
 }
@@ -125,7 +126,7 @@ function action(room,t,s,cmd,at){
  }
  if(a==='double'&&cmd.secondTarget!=null)require46(v.secondTargets?.includes(cmd.secondTarget),'Вторая цель недоступна из позиции выстрела');
  if(a==='revive')require46(D.actions(s).find(x=>x.id==='revive')?.levels.includes(cmd.level)&&room.players?.[target]?.hp===0,'Проверьте цель, Веру и уровень воскрешения');
- t.serial++;t.pending={...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
+ t.last=null;t.announcement=null;t.preview=null;t.serial++;t.pending={...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
  return resume(room,t,s,at);
 }
 function resume(room,t,s,at){
@@ -136,7 +137,11 @@ function resume(room,t,s,at){
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
    t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
    room.battle.diceRoll=null;
-  }else stageDice(room,t,s,r.need,at);
+   if(!s.u[r.need.actor]?.bad&&r.need.type!=='intercept')stageDice(room,t,s,r.need,at);
+  }else {
+   t.announcement=null;
+   stageDice(room,t,s,r.need,at)
+  }
   return}
  const next=r.s,fx=r.fx,actor=room.players?.[p.actor];
  if(p.action==='trap'){
@@ -165,14 +170,18 @@ function resume(room,t,s,at){
  const label=D.actions(s).find(q=>q.id===p.action)?.name||p.action;
  const title=(rows.some(x=>x.type==='intercept')||fx.guards?.length?'Перехват · ':'')+name+' · '+label+(dst?' → '+dst:'');
  const line=verbose=>[title,impactLog46(rows,math,verbose)].filter(Boolean).join(' · ');
- note(room,p.id,line(false),at,line(true));
+ const steps=fx.trail?.path||[],route=steps.length>1?' · '+(fx.blink?'Скачок ':'Маршрут ')+steps.map(k=>D.Arena.name(k)).join(' → '):'';
+ const guards=values(fx.guards).map(x=>(s.u[x.id]?.name||'')+' · '+(x.glance?'удар из тени':'выход из контакта')+' '+(steps[x.step]!=null?D.Arena.name(steps[x.step]):'')).join(', ');
+ note(room,p.id,line(false),at,line(true)+route+(guards?' · '+guards:''));
+ for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt)note(room,p.id+'-eff'+idx,e.txt,at);
+
  next.log=values(next.log).slice(-25);
  t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
    ...(p.level!=null?{level:p.level}:{}),...(p.secondTarget!=null?{secondTarget:p.secondTarget}:{}),
    ...(p.fortune?{fortune:p.fortune}:{}),...(p.kept?{kept:p.kept}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
- t.event={id:p.id,before:t.snap,fx:j(fx),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
+ t.announcement=null;t.preview=null;t.windup=null;t.event={id:p.id,before:t.snap,fx:j(fx),math:j(math),dice:j(values(p.dice)),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
  t.due=at+(p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+900;t.watch=at+23000;t.watching=null;
  queue(room,next,t,p.id)
 }
@@ -265,8 +274,13 @@ function apply(room,cmd,ctx={}){
    }
   }else if(t.phase==='cast'&&at>=t.due)resume(room,t,s,at);
   else throw Error('Идёт показ результата')
+ }else if(t.phase==='dice'&&['cancelAim','cancelRoll'].includes(cmd.kind)){
+  require46(t.need?.canCancel&&!t.need.fixed&&cmd.needId===t.need.id&&who===t.need.actor&&who===s.hero&&t.pending.actor===who&&!values(t.pending.rolls).length&&!t.need.fortune&&!a.bad,'Этот бросок уже начат.');
+  t.phase='play';t.need=null;t.announcement=null;t.preview=null;t.pending=null;t.last=null;t.due=at+450;
+  room.battle.diceRoll=null;room.battle.awaitingRoll=null;
  }else if(t.phase==='dice'){
   require46(cmd.kind==='roll'&&cmd.needId===t.need.id&&t.need.actor===who,'Бросок уже принят или принадлежит другому участнику');
+  if(t.need.fixed)require46(!cmd.keep&&cmd.input===t.need.fixed.value&&(cmd.boost||'')===t.need.fixed.choice,'Подтвердите уже выпавший бросок');
   const prior=t.need.fortune===true,keep=prior&&cmd.keep===true;
   const roll=keep?{faces:values(t.need.firstFaces),rawTotal:t.need.first}:C.parseRollInput(cmd.input,t.mode==='d20'?'d20':'d10');
   require46(roll,t.mode==='d20'?'Введите число 1–20':'Введите обе грани от 1 до 10 через пробел');
@@ -295,11 +309,11 @@ function apply(room,cmd,ctx={}){
   // damage tape, and retries can never spend two charges for the same attack.
   const p=t.pending,world={battleNo:s.number},eligible=!a.bad&&who===s.hero&&!s.reply&&!s.queue[0]?.bonusAttack&&
    t.need.kind==='attack'&&t.need.type!=='intercept'&&!p.fortune?.spent&&
-   ['attack','staff','shadow','hamstring','power','spin','double','fire','rain','ice','spark','heal'].includes(p.action);
+   ['attack','staff','shadow','hamstring','power','spin','double','fire','rain','ice','spark','heal','royal'].includes(p.action);
   const choice=eligible?C.startFortuneChoice(a.facts,world,prior?t.need.first:roll.rawTotal,true):null;
   if(!prior&&choice&&!values(t.autoIds).includes(who)){
    const id=t.need.id+'-fortune';
-   t.need={...t.need,fortune:true,id,first:roll.rawTotal,firstFaces:roll.faces};
+   t.need={...t.need,fixed:null,canCancel:false,fortune:true,id,first:roll.rawTotal,firstFaces:roll.faces};
    b.diceRoll={...b.diceRoll,rollId:id,updatedAt:at};
    t.rev++;t.updated=at;
    return room
@@ -318,7 +332,7 @@ function apply(room,cmd,ctx={}){
   // Replay the immutable tape to the next unsupplied die. This is a read-only
   // preview of exactly the same arithmetic resume() will eventually commit.
   const calculations=[];
-  D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
+  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
     onCalc:r=>{
       // Replaying the tape also emits earlier intercepts and defenses.
       if(r.actor!==who||r.kind!==t.need.kind||r.raw!==roll.rawTotal)return;
@@ -331,10 +345,28 @@ function apply(room,cmd,ctx={}){
   const faces=roll.faces.length>1?roll.faces.join(' + ')+' = ':'';
   const rollLine=whoRoll+faces+roll.rawTotal;
   note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true):rollLine);
-  t.phase='cast';t.due=at+(['card','combo'].includes(t.rollFormat)?3000:1750);t.need=null
+  if(t.need.kind!=="defense")t.windup=null;
+  if(a.bad&&previewResult?.need?.kind==='defense'&&t.need.kind==='attack'&&t.pending.actor===a.id&&t.pending.target===previewResult.need.actor&&t.need.type!=='intercept'&&['attack','shoot','bite','power'].includes(t.pending.action)){
+    const path=D.plan(s,t.pending.action,t.pending.target)?.trail?.path||[];
+    t.windup={actor:a.id,target:t.pending.target,key:previewResult.need.crit?'boost':'bite',at,id:t.pending.id,steps:path.length};
+  }
+  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
   {
+   if(cmd.kind==='swapOffhand'){
+    const player=room.players?.[who];
+    require46(player&&!a.bad&&player.slots?.offhand===a.slots?.offhand&&values(player.inv).includes(cmd.key),'Проверьте снаряжение и сумку.');
+    const next=D.swapOffhand(s,who,cmd.key,{items:ctx.items,useMain:cmd.useMain===true});
+    require46(next,'Нужен ваш ход и свободное действие для смены предмета.');
+    D.sync(next,room.players,room.enemies);
+    require46(player.slots.offhand===cmd.key,'Предмет недоступен.');
+    player.itemRevision=cmd.id;player.battleVitalsId=cmd.id;
+    if(s.extra)player.extraActionRound=s.round;else player.mainActionRound=s.round;
+    t.snap=j(next);t.corrected=true;t.preview=null;t.due=at+400;t.rev++;t.updated=at;
+    queue(room,next,t,room.battle.queue?.[0]?.turnId||cmd.id);
+    note(room,cmd.id,next.event,at);return room
+   }
    require46(cmd.kind==='act','Неизвестная команда');
    const opt=D.actions(s).find(o=>o.id===cmd.action);
    require46(opt&&!opt.disabled&&(opt.kind==='self'?cmd.target==='self':opt.targets.includes(cmd.target)),opt?.disabled||'Цель недоступна');
@@ -345,7 +377,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.9 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.10 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -379,6 +411,12 @@ function gmAdjust46(room,edit){
    }else p[key==='resource'&&['priest','mage'].includes(a.t)?'power':key]=a[key];
    p.battleVitalsId=edit.id
   }
+ }
+ if(next.adjustments?.length)t.adjustment={id:edit.id,at:edit.at,rows:next.adjustments};
+ for(const row of next.adjustments||[]){
+  const u=next.u[row.id],player=room.players?.[row.id];
+  if(!player||u.bad||row.pool!=='hp'||row.before!==0||row.after<=0)continue;
+  Object.assign(player,C.resurrectionCleanse(),{maxHP:u.max,healthyMaxHP:u.healthyMaxHP||u.max,battleVitalsId:edit.id});
  }
  if(previous)t.previous=j(previous);
  if(!deploy){

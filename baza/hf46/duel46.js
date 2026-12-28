@@ -251,37 +251,36 @@ function stop(ob,r){
 function line(s,from,to){
  if(!valid(from)||!valid(to)||s.glade&&(Y(from)>=s.rows||Y(to)>=s.rows))return {path:[],blocked:true,block:null,cover:false,penalty:0,low:[]};
  const r=ray(from,to),{path}=r,ob=s.ob,block=stop(ob,r),low=[];
- if(s.glade){
-  if(block!==null)return {path,blocked:true,block,cover:false,penalty:0,low};
-  const R=gladeRules(),shot=R.Cover.check(R.Glade.catalog,s.glade.objects,R.fromIndex(from,s.rows),R.fromIndex(to,s.rows));
-  const cell=shot.covered?R.toIndex(shot.cell,s.rows):null;
-  return {path,blocked:false,block:null,cover:shot.covered,coverCell:cell,blocker:shot.blocker?.id||null,penalty:0,low:shot.covered?[cell]:[]}
- }
- let penalty=0,cover=false;
- // Один куст 2×2 считается один раз от ближайшего края. Вплотную к цели
- // даёт +1 защиты. Одна свободная клетка с любой стороны мешает обоим.
- if(block===null){
+ // Only shield terrain intersected by the open centre-to-centre ray counts.
+ // A corner touch isn't a crossing. One piece of cover never stacks with another.
+ if(block!==null)return {path,blocked:true,block,cover:false,penalty:0,low};
+ let coverCell=null,obstructionCell=null,blocker=null,nearest=Infinity;
+ for(const obj of s.props||[]){
+  if(!(obj.cover===true||obj.cover==null&&obj.type==='bush'))continue;
+  let first=null,last=null;
   for(let i=1;i<path.length-1;i++){
-   const first=path[i],t=ob[first];if(!t)continue;
-   low.push(first);
-   while(i+1<path.length-1&&ob[path[i+1]]===t)low.push(path[++i]);
-   const left=steps(from,first),right=steps(to,path[i]);
-   if(right===1)cover=true;
-   if(left===2||right===2)penalty=1
+   const p=path[i],dx=X(p)-obj.x,dy=Y(p)-obj.y;
+   if(dx<0||dy<0||dx>=(obj.w||1)||dy>=(obj.h||1))continue;
+   if(first===null)first=p;
+   last=p;low.push(p)
   }
+  if(first===null)continue;
+  const left=steps(from,first),right=steps(to,last);
+  if(right<=2&&right<nearest){nearest=right;coverCell=last;blocker=obj.id||obj.key||obj.type}
+  if(left===2&&obstructionCell===null)obstructionCell=first;
  }
- return {path,blocked:block!==null,block,cover,penalty,low}
+ const cover=coverCell!==null,obstruction=obstructionCell!==null;
+ return {path,blocked:false,block:null,cover,coverCell,blocker,obstruction,obstructionCell,penalty:cover||obstruction?1:0,low}
 }
 // Resolve the closest legal ray at the final firing position. Do not use
 // perceived cover as a reason to aim through the front half of a target.
-function shot(s,p,t){
- if(!t.wide)return line(s,p,t.p);
+function shot(s,p,t,actor=s.u?.[s.hero]){
  const [a,b]=A.tiles(t).sort((x,y)=>A.dist(p,x)-A.dist(p,y));
- const near=line(s,p,a);
- return near.blocked?line(s,p,b):near
+ const near=line(s,p,a),r=near.blocked&&b!=null?line(s,p,b):near;
+ if(actor?.t==='archer'||actor?.t==='bowman')return r;
+ // Spells, marks, staff and song magic still respect opaque walls.
+ return {...r,cover:false,coverCell:null,blocker:null,obstruction:false,obstructionCell:null,penalty:0,low:[]}
 }
-// Перепад высоты непроходим для обычного хода, тумана и уступающего союзника.
-// Временная маска не меняет исходное поле.
 function flat(s,h){
  if(!s.high||!Object.keys(s.high).length)return s;
  const ob={...s.ob};
@@ -334,7 +333,7 @@ function approachSafe(s,id,goals,goalId=null){
  return route(s,id,goals,{risk,goalId})
 }
 function aim(s,id,target,trail){
- return {...trail,guards:guards(s,trail,id),line:shot(s,trail.p,target)}
+ return {...trail,guards:guards(s,trail,id),line:shot(s,trail.p,target,s.u[id])}
 }
 // Смещение является частью конкретного выстрела. Выбирать произвольную
 // клетку нельзя. Обычная траектория сначала пробует 1–2 шага вверх или вниз.
@@ -474,7 +473,7 @@ const spells={
  ice:{key:'trick_icebolt',subtype:'attack',manaCost:5,spellIntPercent:10,freezes:true,cantrip:true}
 };
 const names={attack:'Атака',fire:'Огненный шар',spark:'Огненная стрела',ice:'Ледяная стрела',heal:'Исцеляющий луч',spin:'Вихрь',power:'Усиленный удар',aggro:'Агр на месте',charge:'Рывок и агр',block:'Глухая оборона',trap:'Капкан',shadow:'Удар из тени',song:'Качевый риф',retreat:'Отступить',climb:'Подняться',descend:'Спуститься',pass:'Пропустить ход',double:'Две стрелы в цель',mark:'Метка охотника',potion:'Зелье здоровья',howl:'Устрашающий вой',jump:'Прыжок',roar:'Ярость бандитов',prayer:'Божья защита',empower:'Влить аркану'};
-names.staff='Разряд посоха';names.wait='Ожидание';names.potionmp='Зелье маны';names.empower50='Влить 50%';
+names.royal='Царский подхил';names.staff='Разряд посоха';names.wait='Ожидание';names.potionmp='Зелье маны';names.empower50='Влить 50%';
 names.rain='Огненный дождь';
 Object.assign(names,{meditate:'Медитация',revive:'Воскрешение',wisdom:'Божья мудрость',
  march:C.SONGS.funeral_march.name,inspiring:C.SONGS.inspiring_riff.name,fortune:'Госпожа Удача',double:'Двойной выстрел'});
@@ -588,16 +587,24 @@ function player(id,p,opts){
  // HF45 stores faith/arcana in power and rage/mood in resource.
  const resource=cls==='archer'?0:number(powers?p.power:p.resource,t==='warrior'?C.rageOnBattleStart(0,0,world.day,maxResource):0);
  const concealed=p.hidden46?.battleNo===world.battleNo?p.hidden46.hidden:p.hidden;
- const facts=select(p,'drunk hangoverAfterBattle effects prayer prayers song mercenary companionKey secondWindDay meditateUsedDay reviveUsedDay fortuneUsedDay learnedSongs inspiringSong fortuneCharges race raceBonus gender portrait resourcePools');
+ const facts=select(p,'infectedWound deepWound woundTickReceipt sickness infectionUsedBattle infectionEndReceipt drunk hangoverAfterBattle haulFatigue effects prayer prayers song mercenary companionKey secondWindDay meditateUsedDay reviveUsedDay fortuneUsedDay learnedSongs inspiringSong fortuneCharges race raceBonus gender portrait resourcePools');
  if(facts.effects)facts.effects=values(facts.effects);
+ if(!C.infectionActive(facts,world))facts.infectedWound=false;
+ if(!C.deepWoundActive(facts,world))facts.deepWound=false;
+ const ore=p.resourcePools?.hpBaseMax||(vit.temporaryMaxHP?vit.ordinaryMaxHP:max);
+ // Preserve custom simulator health caps. A saved sick hero already has reduced HP.
+ const normalHP=number(p.healthyMaxHP??p.normalMaxHP,
+  C.sicknessActive(facts,world)?(ore===vit.ordinaryMaxHP?C.vitalsWithPrayer({...p,cls,sickness:false},world,stats.total).ordinaryMaxHP:Math.ceil(ore/.9)):ore);
+ const baseMax=C.sicknessMaxHP(normalHP,facts,world);
+ const fullMax=baseMax+(vit.temporaryMaxHP||0);
  return {id,t,type:t,cls,bad:false,facingX:1,name:p.name||A.role[t]||id,...identify(t,p),slots,
-  init:combat.init,hp:Math.max(0,number(p.hp,max)),max,maxHP:max,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
+  init:combat.init,hp:Math.min(fullMax,Math.max(0,number(p.hp,max))),max:fullMax,maxHP:fullMax,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
   hidden:t==='rogue'&&concealed!==false,turn:0,used:false,isRanged:priestRay||['archer','mage','bard'].includes(t),twoHanded,
   meleeKit:t==='warrior'||t==='rogue'||t==='priest'&&!priestRay&&!!hand&&/sword|axe|mace|dagger|knife|spear|hammer|club|weapon/.test(mh.equipmentKind||hand),
-  canBow:/bow/.test(hand),canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
+  canRoyal:has('book_heal'),spareHands:inv.filter(k=>k==='torch'||items[k]?.equipmentKind==='shield'),canBow:/bow/.test(hand),canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
   hasShield:/shield/.test(slots.offhand||'')||items[slots.offhand]?.equipmentKind==='shield',
   pots:inv.filter(k=>k==='potion_hp').length,mpPots:inv.filter(k=>k==='potion_mp').length,trapCount:inv.filter(k=>k==='trap').length,
-  secondWindDay:p.secondWindDay,ordinaryMaxHP:p.resourcePools?.hpBaseMax||(vit.temporaryMaxHP?vit.ordinaryMaxHP:max),
+  secondWindDay:p.secondWindDay,ordinaryMaxHP:baseMax,healthyMaxHP:normalHP,
   tempHP:Math.min(number(p.hp),C.resourceView(p,vit).hp.temporary),hasLight,
   ordinaryMaxMP:p.resourcePools?.mpBaseMax??(vit.temporaryMaxMP?vit.ordinaryMaxMP:maxMP),
   tempMP:Math.min(number(p.mp),C.resourceView(p,vit).mp.temporary),hasWisdom:!!C.activePrayer(p,world,'god_wisdom'),
@@ -636,7 +643,7 @@ function enemy(id,e){
  return {id,t,key,type:t,name:e.name||A.role[t]||id,bad:true,facingX:-1,hp,max,maxHP:max,mp:0,maxMP:0,turn:0,used:false,human:e.human??['chief','bandit','bowman'].includes(t),
   isBoss:boss({t}),atk:number(e.atk,1),init:number(e.init),isRanged:t==='bowman'||!!e.isRanged,slots:e.slots,hidden:false,
   ...(t==='direwolf'?{ballDropped:!!(e.ballDropped||e.enraged),enraged:!!e.enraged}:{}),
-  facts:select(e,'slots potions maxHP atk human phase')};
+  wide:false,facts:select(e,'slots potions maxHP atk human phase ai')};
 }
 const firstOf=(s,t)=>values(s.u).find(a=>a.t===t&&a.hp>0);
 const dire=s=>values(s.u).find(a=>a.t==='direwolf');
@@ -915,6 +922,10 @@ function begin(opts={}){
    if(bg?.until!=null)a.facts.inspiringSong={...bg,battleNo:s.number,until:bg.until+shift};
    if(song&&a.songUntil!=null)a.facts.song={...song,battleNo:s.number,until:a.songUntil};
    for(const key of ['fortuneCharges','meditateUsedDay','reviveUsedDay','fortuneUsedDay'])if(old.facts?.[key]!=null)a.facts[key]=plain(old.facts[key]);
+   for(const key of ['deepWound','infectedWound','sickness','infectionUsedBattle','infectionEndReceipt'])if(old.facts?.[key]!=null)a.facts[key]=plain(old.facts[key]);
+   for(const key of ['deepWound','infectedWound'])if(a.facts[key])a.facts[key].battleNo=s.number;
+   if(a.facts.infectionUsedBattle===prev.number)a.facts.infectionUsedBattle=s.number;
+   if(old.healthyMaxHP!=null){a.healthyMaxHP=old.healthyMaxHP;a.ordinaryMaxHP=old.ordinaryMaxHP;a.maxHP=a.max=old.maxHP}
    a.hp=Math.min(a.hp,a.maxHP);a.mp=Math.min(a.mp,a.maxMP);
   }
  }
@@ -933,7 +944,7 @@ function hydrate(s){
  if(!s)return s;
  for(const k of ['queue','traps','log','props','interceptOrder'])s[k]=arr(s[k]);
  s.high??={};s.ob??={};
- for(const a of values(s.u))if(!a.bad){a.slots??={};a.facts??={}}
+ for(const a of values(s.u))if(!a.bad){a.slots??={};a.facts??={}}else a.wide=false;
  return s
 }
 function sync(s,players,enemies){
@@ -953,8 +964,15 @@ function sync(s,players,enemies){
   }
   const p=players[a.id];if(!p)continue;
   if(a.revived46&&a.hp>0&&p.hp<=0)Object.assign(p,C.resurrectionCleanse());
-  p.hp=a.hp;p.mp=a.mp;
-  for(const key of ['meditateUsedDay','reviveUsedDay','fortuneUsedDay','inspiringSong','fortuneCharges','song','effects']){
+  p.hp=a.hp;p.mp=a.mp;p.maxHP=a.maxHP;p.healthyMaxHP=a.healthyMaxHP;
+  if(a.swappedHand){
+   const prev=p.slots?.offhand,now=a.slots.offhand;
+   if(prev!==now){
+    const inv=values(p.inv),ix=inv.indexOf(now);
+    if(ix>=0){if(prev)inv[ix]=prev;else inv.splice(ix,1);p.inv=inv;p.slots={...p.slots,offhand:now}}
+   }
+  }
+  for(const key of ['meditateUsedDay','reviveUsedDay','fortuneUsedDay','inspiringSong','fortuneCharges','song','effects','deepWound','infectedWound','woundTickReceipt','infectionUsedBattle','infectionEndReceipt','sickness']){
    if(a.facts[key]!==undefined)p[key]=a.facts[key];
    else if(['song','inspiringSong'].includes(key)&&p[key]?.battleNo===s.number)p[key]=null;
   }
@@ -1022,7 +1040,7 @@ function reconcile(input,players,enemies,items){
   if(old.t==='bard'&&JSON.stringify(C.learnedBardSongs(old.facts))!==JSON.stringify(C.learnedBardSongs(p))){
    old.facts.learnedSongs=C.learnedBardSongs(p);changed=true
   }
-  const equip=!sameSlots(old.slots,p.slots), inventory=['pots','mpPots','trapCount','canFire','canAggro','canRain'].some(k=>old[k]!==next[k]);
+  const equip=!sameSlots(old.slots,p.slots), inventory=['pots','mpPots','trapCount','canFire','canAggro','canRain','canRoyal'].some(k=>old[k]!==next[k])||JSON.stringify(old.spareHands)!==JSON.stringify(next.spareHands);
   // Refresh the displayed stats without rerolling or reordering the current round.
   if(old.init!==next.init||old.level!==next.level){old.init=next.init;old.level=next.level;changed=true}
   if(s.hero===id&&!s.queue[0]?.bonusAttack){
@@ -1031,14 +1049,14 @@ function reconcile(input,players,enemies,items){
   }
   if(!equip&&!inventory)continue;
   if(equip){
-   Object.assign(old,select(next,'t type cls gear combat total facts ordinaryMaxHP ordinaryMaxMP tempHP tempMP hasLight baseStats hasPrayer hasWisdom slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
+   Object.assign(old,select(next,'t type cls gear combat total facts healthyMaxHP ordinaryMaxHP ordinaryMaxMP tempHP tempMP hasLight baseStats hasPrayer hasWisdom slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
    old.hp=Math.min(old.hp,old.maxHP);
    old.mp=Math.min(old.mp,old.maxMP);
    if(old.t!=='rogue')old.hidden=false;
    if(old.guard&&!old.hasShield){old.guard=0;old.guardCD=s.round+4}
    
   }
-  Object.assign(old,select(next,'pots mpPots trapCount canAggro canFire canRain'));
+  Object.assign(old,select(next,'pots mpPots trapCount canAggro canFire canRain canRoyal spareHands'));
   changed=true;
  }
  for(const [id,e] of Object.entries(enemies||{}))if(e&&number(e.currentHP,e.hp)>0&&!Object.hasOwn(s.u,id))join(enemy(id,e));
@@ -1082,8 +1100,7 @@ function approachMelee(s,a,t,adj){
  return diff<0||diff===0&&prefer.path.length<=other.path.length?prefer:other
 }
 function behind(s,a,t,adj){
- const prior=s.glade||a.contact===t.id||t.contact===a.id||s.reply;
- if(prior&&adj.includes(a.p))return {p:a.p,path:[a.p],yield:[]};
+ if(adj.includes(a.p))return {p:a.p,path:[a.p],yield:[]};
  const dir=t.facingX||-1;
  const candidates=adj.map(p=>{
    const path=G.route(s,a.id,[p],{mist:a.hidden});
@@ -1109,6 +1126,14 @@ function tape(s,action,rolls){
   return value
  }
 }
+// For status badges use the actual lines from live opposing bow users.
+function coveredBy(s,id){
+ const t=s.u[id];if(!t?.hp||t.hidden||t.pinned)return [];
+ return team(s,!t.bad).filter(b=>bow(b.t)).flatMap(b=>{
+  const v=G.shot(s,b.p,t,b);
+  return v.cover&&!v.blocked?[{id:b.id,cell:v.coverCell}]:[]
+ })
+}
 function targets(s,a){
  const list=team(s,!a.bad).filter(t=>!t.hidden&&!t.pinned);
  return a.forced?list.filter(t=>t.id===a.target):list
@@ -1116,14 +1141,20 @@ function targets(s,a){
 function shoutTargets(s,p,goal){
  return team(s,true).filter(b=>!b.enraged&&A.distance({p},b)<=A.AGGRO_RADIUS).sort((a,b)=>A.distance({p},a)-A.distance({p},b)||Number(b.id===goal)-Number(a.id===goal)||a.id.localeCompare(b.id)).slice(0,4)
 }
+function safeLeap(a){return a.t==='archer'&&a.canBow&&!a.safeUsed}
 function retreat(s,a){
- if(!A.linked(s,a))return [];
- const special=a.t==='archer'&&!a.safeUsed;
- const safe=p=>A.stand(s,a,p)&&!A.tiles(a,p).some(q=>s.traps.includes(q))&&same(s,p,a.p)&&!team(s,!a.bad).some(b=>A.distance(a,b,p)===1&&same(s,p,b.p)&&!b.hidden);
- if(special)return A.area(a.p,3,false).filter(safe).map(p=>G.route(s,a.id,[p])).filter(r=>r&&r.path.length<=4);
+ if(a.lock||a.pinned||a.frozen||a.stun)return [];
+ const special=safeLeap(a);
+ if(!special&&!A.linked(s,a))return [];
+ const safe=p=>A.Y(p)<(s.rows||A.H)&&A.stand(s,a,p)&&!A.tiles(a,p).some(q=>s.traps.includes(q))&&same(s,p,a.p)&&!team(s,!a.bad).some(b=>!b.pinned&&A.distance(a,b,p)===1&&same(s,p,b.p)&&!b.hidden);
+ if(special){
+  // Jump directly over actors or low terrain, never through a solid wall.
+  return A.area(a.p,3,false).filter(p=>safe(p)&&!G.line(s,a.p,p).blocked)
+    .map(p=>({p,path:[a.p,p],yield:[],leap:true}))
+ }
  const backwards=a.p+(a.bad?1:-1);
  const choices=sides(s,a.p).filter(p=>(p===backwards||A.X(p)===A.X(a.p))&&safe(p));
- return (choices.includes(backwards)?[backwards]:choices).map(p=>G.route(s,a.id,[p])).filter(Boolean)
+ return choices.map(p=>G.route(s,a.id,[p])).filter(r=>r?.path.length===2)
 }
 // Mist jumps ignore the path but not landing restrictions. Prefer a full
 // three-column jump to moving down a row. Never wrap over the left border.
@@ -1153,6 +1184,17 @@ function actions(s,skipStairs=false){
  function add(id,desc,options={}){
   const {kind='actor',extra=false,targets=kind==='self'?['self']:enemies,name=names[id]}=options;
   const disabled=options.disabled||(s.mainSpent===a.id&&!extra&&id!=='pass'?'Основное действие потрачено':extra&&!s.extra?'Дополнительное действие потрачено':!targets.length?'Нет подходящих целей':'');
+  const cooldown46=({double:[C.DOUBLE_SHOT_COOLDOWN,a.shotCD],mark:[C.HUNTER_MARK_COOLDOWN,a.markCD],
+   hamstring:[C.HAMSTRING_COOLDOWN,a.hamstringCD],sneak:[C.SNEAK_HIT_COOLDOWN,a.sneakCD],block:[C.SHIELD_COOLDOWN+1,a.guardCD]})[id];
+  if(cooldown46){
+   const [duration,ready]=cooldown46;
+   desc=desc.replace(/Перезарядка 5 раундов\./,'').trimEnd();
+   desc+=' Откат · '+duration+' '+(duration===1?'раунд':duration<5?'раунда':'раундов')+(id==='block'?' после снятия стойки.':'.');
+   if(id==='block'&&a.guard)desc+=' Осталось зарядов · '+a.guard+'.';
+   if(ready>s.round)desc+=' Снова доступно в раунде '+ready+'.';
+  }
+  if(id==='fortune')desc+=' Нужно хотя бы 1 настроение.';
+  if(id==='trap')desc+=' Дополнительное действие. В сумке · '+a.trapCount+'.';
   list.push({id,name,desc,kind,targets,extra,disabled,...(options.trails?{trails:options.trails}:{})})
  }
  const self=(id,desc,options)=>add(id,desc,{kind:'self',...options});
@@ -1198,7 +1240,10 @@ function actions(s,skipStairs=false){
  if(a.t==='priest'){
   const exch=C.faithManaOptions({...a,power:a.resource});
   self('faithMana','Обменять до '+exch.maxMana+' маны за '+C.faithManaCost(exch.maxMana,a.maxMP)+' веры.',{extra:s.extra,disabled:!exch.missing?'Мана уже полная':!exch.maxMana?'Недостаточно веры':''});
-  add('heal','8 маны. Исцеление на 30% от полного здоровья.',{targets:ids(team(s,false).filter(t=>t.hp<t.max)),disabled:mp(8)});
+  const healable=team(s,false),env={battleNo:s.number,day:s.day};
+  const needs=t=>t.hp<t.max||C.infectionActive(t.facts,env)||C.deepWoundActive(t.facts,env);
+  add('heal','8 маны. При успехе 30% HP и снятие Гнойной и Глубокой ран.',{targets:ids(healable.filter(needs)),disabled:mp(8)});
+  if(a.canRoyal)add('royal','12 маны. При успехе 50% HP, снятие Гнойной и Глубокой ран и болезни.',{targets:ids(healable.filter(t=>needs(t)||C.sicknessActive(t.facts,env))),disabled:mp(12)});
   const who={...a.facts,cls:a.cls,power:a.resource},levels=C.reviveLevels(who,s);
   add('revive','Раз в день. Восстановить 25, 50, 75 или 100% HP за столько же Веры.',{
    targets:ids(values(s.u).filter(h=>!h.bad&&h.hp===0&&reviveCell46(s,h)!=null)),disabled:C.whyCantRevive(who,s)});
@@ -1237,12 +1282,12 @@ function actions(s,skipStairs=false){
  if(a.t==='direwolf'&&!a.howled&&a.turn>=1&&!a.forced)self('howl','Аура страха действует, пока жив и в сознании вожак.');
  if(a.t==='chief'&&s.round>=5&&!a.roared&&!a.forced)self('roar','Усилить разбойников.');
  if(!a.bad&&a.mpPots&&a.mp<a.maxMP)self('potionmp','Восстановить до 10 MP.',{extra:true});
- if(!a.bad&&a.pots&&a.hp<a.max)self('potion','Восстановить до 10 HP. Один флакон на героя.',{extra:true});
+ if(!a.bad&&a.pots&&(a.hp<a.max||C.deepWoundActive(a.facts,{battleNo:s.number})))self('potion','Восстановить до 10 HP и снять Глубокую рану.',{extra:true});
  if(!a.bad&&s.extra&&!a.guard&&a.sneakCD!==s.round+5&&a.waitRound!==s.round&&s.waited46?.[a.id]!==s.round&&s.queue.some((q,i)=>i>0&&!q.bonusAttack))self('wait','Перенести ход в конец очереди один раз за раунд.');
  if(!a.forced){
-  if(A.linked(s,a)){
+  if(['archer','mage','priest'].includes(a.t)&&(safeLeap(a)||A.linked(s,a))){
    const trails=retreat(s,a);
-   add('retreat',a.t==='archer'&&!a.safeUsed?'До трёх клеток без перехватов один раз за бой.':'На одну клетку назад или в сторону. Возможен перехват.',{kind:'cell',targets:trails.map(t=>t.p),trails})
+   add('retreat',safeLeap(a)?'Прыжок до трёх клеток в любую сторону без перехвата. Один раз за бой.':'На одну клетку назад или в сторону. Возможен перехват.',{name:safeLeap(a)?'Тактический отход':names.retreat,kind:'cell',targets:trails.map(t=>t.p),trails})
   }
  }
  if(!skipStairs&&Object.keys(s.high||{}).length){
@@ -1271,7 +1316,7 @@ function buildPlan(s,act,target){
   }
   if(id==='trap'){view.area=[target];view.to=trapReturn(s,a,target);return ok()}
   const path=act.trails.find(r=>r.p===target);if(!path)return fail('Путь закрыт');
-  travel(path,a.hidden||id==='retreat'&&a.t==='archer'&&!a.safeUsed);return ok()
+  travel(path,a.hidden||id==='retreat'&&safeLeap(a));return ok()
  }
  if(id==='aggro'||id==='charge'){
   if(t){
@@ -1284,16 +1329,16 @@ function buildPlan(s,act,target){
   view.victims=ids(shoutTargets(s,view.to,target));return view.victims.length?ok():fail('В радиусе крика никого нет')
  }
  if(id==='spin'){
-  view.area=sides(s,p);view.victims=ids(A.affected(s,view.area,a.id));return ok()
+  view.area=sides(s,p);view.victims=ids(A.affected(s,view.area,a.id).filter(t=>!t.pinned));return ok()
  }
  if(id==='song'||id==='inspiring'||id==='roar'||id==='howl')view.victims=ids(team(s,id==='roar'));
  if(id==='march')view.victims=ids(team(s,true).filter(C.songAffects));
  if(id==='jump')view.victims=a.pinnedTo?[a.pinnedTo]:ids(leapTargets(s,a));
  if(act.kind==='self')return ok();
  view.victims=[t.id];
- if(['prayer','wisdom','revive','fortune','heal'].includes(id))return ok();
+ if(['prayer','wisdom','revive','fortune','heal','royal'].includes(id))return ok();
  if(id==='mark'){
-  view.shot=G.shot(s,p,t);
+  view.shot=G.shot(s,p,t,null);
   return view.shot.blocked?fail('Путь преграждён. Цель не видна'):ok()
  }
  if(ranged(a)||id==='staff'){
@@ -1414,6 +1459,31 @@ function refreshSupport46(s){
   b.fear=end<s.round&&!!(dire(s)?.hp&&dire(s).howled&&!dire(s).stun)
  }
 }
+function swapOffhand(input,id,key,options={}){
+ if(!input||input.phaseOver||input.hero!==id||input.reply||input.queue[0]?.bonusAttack)return null;
+ const s=hydrate(plain(input)),a=s.u[id],items=getItems(options),it=items[key];
+ if(!a||a.bad||a.hp<=0||blocked(a)||a.twoHanded||!it||!C.canEquip(it,a.cls,'offhand'))return null;
+ const old=a.slots.offhand,ix=a.spareHands?.indexOf(key)??-1;
+ if(ix<0||old===key||!(old==='torch'&&it.equipmentKind==='shield'||items[old]?.equipmentKind==='shield'&&key==='torch'))return null;
+ if(s.extra){a.extraRound=s.round;s.extra=false}
+ else if(options.useMain===true&&!s.mainSpent)s.mainSpent=id;
+ else return null;
+ a.spareHands[ix]=old;a.slots.offhand=key;a.swappedHand=true;
+ const p={...a.facts,cls:a.cls,level:a.level,hp:a.hp,mp:a.mp,slots:a.slots,maxHP:a.max,maxMP:a.maxMP,healthyMaxHP:a.healthyMaxHP};
+ const next=player(id,p,{items,isDark:s.cfg.isDark,day:s.day,round:s.round,number:s.number});
+ Object.assign(a,select(next,'gear combat total hasLight baseStats hasShield init'));
+ if(a.guard&&!a.hasShield){a.guard=0;a.guardCD=s.round+4}
+ s.revision++;s.event=a.name+' · '+items[old].name+' → '+it.name;
+ s.log=s.log.concat(s.event).slice(-25);
+ return s
+}
+function adjustHealthLimit(s,p){
+ const full=p.healthyMaxHP??p.ordinaryMaxHP;
+ p.healthyMaxHP=full;
+ p.ordinaryMaxHP=C.sicknessMaxHP(full,p.facts,{day:s.day});
+ if(p.hasPrayer||p.hasWisdom)updatePrayer(s,p,null);
+ else{p.max=p.maxHP=p.ordinaryMaxHP;p.hp=Math.min(p.hp,p.max)}
+}
 function resolve(s,act,which,v,roll,options){
  const {id:action}=act,u=s.u,a=u[s.hero],target=u[which],events=[],notes=[];
  const die=()=>roll(a,target,'attack',['march','inspiring'].includes(action)?'song':action);
@@ -1424,7 +1494,7 @@ function resolve(s,act,which,v,roll,options){
   if(!options.onCalc)return;
   const {parts=[],...extra}=detail?.()||{};
   const effects=(type==='song'?parts:[...parts,{label:'Песня',value:att.song},{label:'Ярость',value:att.fury},
-   {label:'Усталость',value:s.fatigue&&!att.bad?-1:0},{label:'Страх',value:-fear(att)}])
+   {label:'Усталость',value:s.fatigue&&!att.bad&&!att.facts?.haulFatigue?-1:0},{label:'Страх',value:-fear(att)}])
    .filter(p=>p.value&&p.label!=='Бросок').map(p=>({label:p.label,value:p.value}));
   const calculation={actor:att.id,target:def.id,kind,type,raw,total,bonus:total-raw,critThreshold,crit:outcome==='crit',hit,outcome,parts:effects,...extra};
   options.onCalc(calculation);
@@ -1443,7 +1513,51 @@ function resolve(s,act,which,v,roll,options){
  const players=()=>team(s,false);
  const boost=(b,n)=>{if(b.maxResource)b.resource=Math.min(b.maxResource,Math.max(0,b.resource+n))};
  const fear=b=>!b.bad&&!(b.inspiringUntil>=s.round)&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0;
- const modifier=b=>(b.song||0)+(b.fury||0)-(s.fatigue&&!b.bad?1:0)-fear(b);
+ const modifier=b=>(b.song||0)+(b.fury||0)-(s.fatigue&&!b.bad&&!b.facts?.haulFatigue?1:0)-fear(b);
+ const woundEnv={battleNo:s.number,day:s.day};
+ const ownTurnId=p=>[s.number,s.stage,s.round,p.id].join('/');
+ const trappedLast=()=>{const h=players();return h.length===1&&!!h[0].pinned&&!!dire(s)?.hp&&dire(s).pinnedTo===h[0].id};
+ function bossWound(b,c,damage,id){
+  if(!s.cfg.passives||!b.bad||c.bad||damage<=0||!c.hp||!['ratKing','direwolf'].includes(b.t))return;
+  const skip=s.hero===c.id?ownTurnId(c):'';
+  const foe={...b.facts,key:b.t==='ratKing'?'rat_king':'direwolf'};
+  const who={...c.facts,cls:c.cls};
+  if(b.t==='ratKing'){
+   if(c.facts.infectionUsedBattle===s.number||C.sicknessActive(c.facts,woundEnv))return;
+   const plan=C.planInfectionHit(who,foe,damage,woundEnv,skip,rng(s),id);
+   if(plan){Object.assign(c.facts,plan);event('status',b,c,c.name+' · Гнойная рана на 5 ходов.',{wound:'infectedWound',left:5})}
+  }else{
+   const plan=C.planDeepWoundHit(who,foe,damage,woundEnv,skip,rng(s));
+   if(plan){c.facts.deepWound=plan.deepWound;event('status',b,c,c.name+' · Глубокая рана на 3 хода.',{wound:'deepWound',left:3})}
+  }
+ }
+ function infectionEnd(c,active=c.facts.infectedWound){
+  if(!active)return;
+  const who={...c.facts,cls:c.cls,infectedWound:active};
+  const plan=C.planInfectionEnd(who,woundEnv,rng(s));
+  if(!plan)return;
+  Object.assign(c.facts,plan.facts,{infectionEndReceipt:{id:plan.id,diseased:plan.diseased}});
+  if(plan.diseased)adjustHealthLimit(s,c);
+  status(c,c.name+' · '+(plan.diseased?'Болезнь до дня '+c.facts.sickness.untilDay+', максимум '+c.max+' HP.':'Гнойная рана зажила, болезни нет.'),{disease:plan.diseased})
+ }
+ function finishWounds(){
+  if(s.cfg.field==='forest'&&!s.stage&&!dire(s)&&s.won)return;
+  for(const c of values(s.u))if(!c.bad){
+   infectionEnd(c);c.facts.deepWound=false
+  }
+ }
+ function tickHero(c){
+  const id=ownTurnId(c),f=c.facts,active=f.infectedWound;
+  const tick=C.planWoundTick({...f,hp:c.hp,maxHP:c.max},woundEnv,id);
+  if(!tick)return;
+  const loss=c.hp-tick.facts.hp;
+  const {hp,...rest}=tick.facts;Object.assign(f,rest,{woundTickReceipt:{id}});
+  changeHP(c,hp);
+  event('status',c,c,c.name+' · '+[tick.deepTick?'Глубокая рана':'',tick.infectedTick?'Гнойная рана':''].filter(Boolean).join(' и ')+' −'+loss+' HP.',{amount:-loss,woundTick:true});
+  if(tick.infectionEnded)infectionEnd(c,active);
+  defeat(c,c)
+ }
+ let spinCritPaid=false;
  function defeat(b,c){
   if(c.hp>0){
    if(c.t==='direwolf'&&!c.enraged&&c.hp*2<=c.max){c.enraged=true;c.ballDropped=true;resetFocus(c);status(c,'Лютоволк в бешенстве.')}
@@ -1521,23 +1635,23 @@ function resolve(s,act,which,v,roll,options){
   }else result=C.resolveEnemyAttack({roll:attack+C.enemyRollModifier(actor,world).atk,enemy:actor,battleNo:s.number});
   // Losing the next action to frost does not suppress a legal defense roll.
   const attackCalc=calc(b,c,'attack',type,raw,result.total??result.roll,result.outcome,result.hit,result.flags?.includes('no_crit')?null:result.critThreshold??19,
-   ()=>({parts:[...(result.parts||[]),{label:'Вой',value:howl},{label:'Помеха',value:-(opts.shot?.penalty||0)},
+   ()=>({parts:[...(result.parts||[]),{label:'Вой',value:howl},{label:opts.shot?.cover?'Укрытие':'Помеха',value:-(opts.shot?.penalty||0)},
     {label:'Метка охотника',value:mark},{label:'Атака',value:b.bad?result.roll-attack:0}]}));
   const can=!unopposed&&result.hit&&(!c.bad||c.human)&&!c.pinned&&!c.stun&&C.canDefend(def,world);
-  const defender=can?roll(c,b,'defense',type,{...(s.glade&&opts.shot?.cover?{cover:true,coverCell:opts.shot.coverCell}:{}),attackRoll:raw,attackTotal:result.total??result.roll,crit:result.outcome==='crit',indexInAction:events.length}):null;
-  const mod=(opts.shot?.cover&&(!s.glade||can)?1:0)+(c.bad?C.enemyRollModifier(def,world).def:C.defenseModifier(def,world))+modifier(c)+(c.hasPrayer?0:c.armor||0);
+  const defender=can?roll(c,b,'defense',type,{attackRoll:raw,attackTotal:result.total??result.roll,crit:result.outcome==='crit',indexInAction:events.length}):null;
+  const mod=(c.bad?C.enemyRollModifier(def,world).def:C.defenseModifier(def,world))+modifier(c)+(c.hasPrayer?0:c.armor||0);
   const damage=C.applyPowerStrike(C.exactDamage(result),opts.mult||1);
   const defended=C.resolveDefense({defender:def,world,roll:defender,canDefend:can,damage,defMod:mod});
   const hpAfter=Math.max(0,c.hp-defended.damageTaken);
   const h={hpAfter,damage:c.hp-hpAfter,total:result.total??result.roll,hit:result.hit,critical:result.outcome==='crit',
-   defRaw:defender,defTotal:can?defender+mod:null,defense:defended.outcome,cover:!!opts.shot?.cover&&can};
+   defRaw:defender,defTotal:can?defender+mod:null,defense:defended.outcome,cover:!!opts.shot?.cover};
   const shield=s.cfg.passives&&c.t==='warrior'&&h.hit&&!c.pinned&&
    C.planImpenetrable(world.players[c.id],{hit:true,eventId,roll:rng(s),damageType:spell?'magic':'physical',defense:{outcome:h.defense,damageTaken:h.damage}});
   if(shield?.applied){h.hpAfter=c.hp;h.damage=0;h.defense='block'}
   if(!can&&attackCalc)attackCalc.damage=h.damage;
   if(can)calc(c,b,'defense',type,defender,h.defTotal,h.defense,h.damage>0,null,
    ()=>({damage:h.damage,parts:[...(c.bad?[{label:'Защита',value:C.enemyRollModifier(def,world).def}]:C.defenseParts(def,world)),
-    {label:'Укрытие',value:opts.shot?.cover?1:0},{label:'Броня',value:c.hasPrayer?0:c.armor}]}));
+    {label:'Броня',value:c.hasPrayer?0:c.armor}]}));
   changeHP(c,h.hpAfter);
   if(!unopposed&&c.guard&&h.hit){
    if(c.guard===1)closeGuard(c);
@@ -1545,6 +1659,12 @@ function resolve(s,act,which,v,roll,options){
   }
   const txt=(glance?'Удар из тени · ':unopposed?'Перехват · ':'')+b.name+' → '+c.name+' '+(h.damage?(h.critical?'крит ':'')+'−'+h.damage+' HP':h.hit?'блок':'мимо')+(unopposed&&h.hit?', без броска защиты.':'.');
   const strikeEvent=event(type,b,c,txt,{p:opts.cell??c.p,amount:-h.damage,roll:raw,total:h.total,hit:h.hit,def:h.defRaw===null?null:defender,defTotal:h.defTotal,defense:h.defense,crit:h.critical,cover:!!h.cover,penalty:opts.shot?.penalty||0});
+  if(h.critical&&b.t==='warrior'&&!b.bad&&c.bad&&(type!=='spin'||!spinCritPaid)){
+   const before=b.resource;boost(b,1);
+   if(type==='spin')spinCritPaid=true;
+   strikeEvent.critRage=b.resource-before;
+   if(strikeEvent.critRage)event('status',b,b,b.name+' · критический удар, +1 ярости ('+b.resource+'/'+b.maxResource+').',{rageGain:1})
+  }
   if(h.critical&&!b.bad&&b.t!=='bard'&&!rainCritPaid){
    for(const ally of players())if(ally.t==='bard')boost(ally,C.MOOD_PER_ALLY_CRIT);
    if(action==='rain')rainCritPaid=true
@@ -1553,7 +1673,7 @@ function resolve(s,act,which,v,roll,options){
   if(shield?.applied)passive(c,c,'impenetrable','полный блок');
   // A concealed opportunistic cut has no presence, aggro, bleed or target change.
   if(!glance)react(b,c,h.hit,close,h.damage);
-  defeat(b,c);
+  defeat(b,c);bossWound(b,c,h.damage,eventId);
   if(c.hp&&h.hit&&spell?.burns&&h.damage>0){
    if(action==='rain'&&b===c)rainIgnitedCaster=true;
    c.burnSource=b.id;c.burn=spell.burnTurns;c.burnDamage=Math.ceil(world.players[b.id].total.int*C.BURN_RATE);
@@ -1667,7 +1787,7 @@ function resolve(s,act,which,v,roll,options){
    }
    event('wait',a,a,a.name+' · '+reason+'.');a.frozen=false;a.stun=false;return
   }
-  if(action==='retreat'&&a.t==='archer'&&!a.safeUsed)a.safeUsed=true;
+  if(action==='retreat'&&safeLeap(a))a.safeUsed=true;
   if(!move())return;
   if(['climb','descend','retreat'].includes(action)){
    status(a,a.name+' · '+act.name+' · '+A.name(a.p)+'.');return
@@ -1683,6 +1803,7 @@ function resolve(s,act,which,v,roll,options){
   if(action==='potionmp'){a.mpPots--;const n=Math.min(10,a.maxMP-a.mp);changeMP46(a,a.mp+n);status(a,'Зелье · +'+n+' MP.',{mana:n});return}
   if(action==='potion'){
    a.pots--;const amount=Math.min(10,a.max-a.hp);changeHP(a,a.hp+amount);
+   if(a.facts.deepWound){a.facts.deepWound=false;status(a,'Глубокая рана снята.')}
    event('heal',a,a,'Зелье · '+a.name+' +'+amount+' HP.',{amount});return
   }
   if(action==='faithMana'){
@@ -1692,11 +1813,19 @@ function resolve(s,act,which,v,roll,options){
    const cost=C.faithManaCost(n,a.maxMP);
    changeMP46(a,a.mp+n);a.resource-=cost;status(a,'Вера → мана · −'+cost+' веры, +'+n+' MP.',{mana:n});return
   }
-  if(action==='heal'){
-   const roll=die(),ok=roll+modifier(a)>=7;
-   const h=C.planSpellHeal(C.PRIEST_HEALING_RAY,target,target.max,ok,0);changeHP(target,h.hp);changeMP46(a,a.mp-8);
+  if(action==='heal'||action==='royal'){
+   const roll=die(),ok=roll+modifier(a)>=7,royal=action==='royal';
+   const spell=royal?{healPct:50,manaCost:12}:C.PRIEST_HEALING_RAY;
+   if(ok){
+    const f=target.facts,removed=[];
+    if(f.infectedWound){removed.push('Гнойная рана');f.infectedWound=false}
+    if(f.deepWound){removed.push('Глубокая рана');f.deepWound=false}
+    if(royal&&C.sicknessActive(f,woundEnv)){removed.push('Болезнь');f.sickness=false;adjustHealthLimit(s,target)}
+    if(removed.length)status(target,target.name+' · снято — '+removed.join(', ')+'.',{cleansed:removed})
+   }
+   const h=C.planSpellHeal(spell,target,target.max,ok,0);changeHP(target,h.hp);changeMP46(a,a.mp-spell.manaCost);
    calc(a,target,'attack',action,roll,roll+modifier(a),ok?'heal':'miss',ok);
-   event('heal',a,target,ok?'Исцеление · '+target.name+' +'+h.amount+' HP.':'Исцеление сорвалось.',{amount:h.amount,roll,hit:ok});return
+   event('heal',a,target,ok?names[action]+' · '+target.name+' +'+h.amount+' HP.':'Исцеление сорвалось.',{amount:h.amount,roll,hit:ok});return
   }
   if(action==='meditate'){
    const plan=C.planMeditate(a,s),gain=plan.mp-a.mp;
@@ -1706,7 +1835,7 @@ function resolve(s,act,which,v,roll,options){
   if(action==='revive'){
    const cell=reviveCell46(s,target);
    if(cell==null||target.bad||target.hp!==0||!act.levels.includes(options.level))throw {invalidRoll:true};
-   Object.assign(target.facts,C.resurrectionCleanse());
+   Object.assign(target.facts,C.resurrectionCleanse());adjustHealthLimit(s,target);
    for(const flag of ['pinned','burn','burnSource','burnDamage','stun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete target[flag];
    updatePrayer(s,target,null);
    const plan=C.planRevive(target,{power:a.resource},s,options.level);
@@ -1807,7 +1936,7 @@ function resolve(s,act,which,v,roll,options){
    }
    const amount=Math.min(t.hp,a.atk);changeHP(t,t.hp-amount);fx.target=t.id;
    event(leap?'jump':'melee',a,t,(leap?'Прыжок':'Терзание')+' → '+t.name+' −'+amount+' HP без защиты.',{from,...(a.wide?{landing:a.p}:{}),amount:-amount,def:null,hit:true});
-   defeat(a,t);return
+   defeat(a,t);bossWound(a,t,amount,[s.stage,s.round,s.count,a.id,t.id].join('-'));return
   }
   if(action==='hamstring')a.hamstringCD=s.round+C.HAMSTRING_COOLDOWN;
   const spell=spells[action],shot=v.shot;
@@ -1833,10 +1962,16 @@ function resolve(s,act,which,v,roll,options){
  }
  if(action==='gmAdjust46'){
   const {ids,pool,delta,deploy}=options;
-  const messages=[];
-  for(const id of ids){
+  const messages=[];s.adjustments=[];
+  for(const id of new Set(ids)){
    const c=u[id];
-   if(!c?.hp||c.fled)throw Error('Выберите живого участника боя.');
+   if(!c||c.fled)throw Error('Выберите участника боя.');
+   if(!c.hp&&pool==='hp'&&delta>0){
+    const cell=reviveCell46(s,c);if(cell==null)throw Error('Нет места для возвращения.');
+    c.p=cell;c.used=true;delete c.deathRound;
+    for(const key of ['pinned','pinnedTo','mark','burn','burnSource','burnDamage','stun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete c[key];
+    if(!c.bad){c.revived46=true;Object.assign(c.facts,C.resurrectionCleanse());adjustHealthLimit(s,c);updatePrayer(s,c,null)}
+   }
    const cap=pool==='hp'?c.maxHP:pool==='mp'?c.maxMP:c.maxResource;
    if(!cap)throw Error('У этого участника нет такого ресурса.');
    const old=c[pool],next=Math.max(0,Math.min(cap,old+delta));
@@ -1846,15 +1981,17 @@ function resolve(s,act,which,v,roll,options){
     changeHP(c,next);
     if(next<old&&!deploy)defeat(c,c)
    }else if(pool==='mp')changeMP46(c,next);else c[pool]=next;
+   s.adjustments.push({id,pool,before:old,after:c[pool],delta:c[pool]-old});
    messages.push(c.name+' · '+(pool==='hp'?'HP':pool==='mp'?'MP':'ресурс')+' '+old+' → '+c[pool])
   }
   if(!messages.length)return null;
   if(!deploy){
    s.queue=s.queue.filter(q=>u[q.id]?.hp>0);
-   if(!u[s.reply]?.hp||!a.hp){s.reply=null;s.trapReply=false}
-   if(!players().length||!team(s,true).length){
-    s.won=!!players().length;s.phaseOver=true;s.queue=[];s.reply=null;s.trapReply=false
-   }else if(!a.hp){
+   if(!u[s.reply]?.hp||!a?.hp){s.reply=null;s.trapReply=false}
+   if(!players().length||!team(s,true).length||trappedLast()){
+    s.won=!!players().length&&!team(s,true).length;s.phaseOver=true;s.queue=[];s.reply=null;s.trapReply=false;finishWounds()
+   }else if(!a?.hp||s.phaseOver){
+    s.phaseOver=false;delete s.won;delete s.countsForBalance;
     delete s.mainSpent;
     if(!s.queue.length)newRound(s);
     s.hero=s.queue[0].id;s.extra=!s.queue[0].bonusAttack&&u[s.hero].extraRound!==s.round
@@ -1920,7 +2057,14 @@ function resolve(s,act,which,v,roll,options){
   while(players().length&&team(s,true).length){
    if(!s.queue.length){newRound(s)}
    const entry=s.queue[0],b=u[entry.id];
-   if(!b.bleed||entry.bonusAttack)break;
+   if(entry.bonusAttack)break;
+   if(!b.bad){
+    if(!b.facts.deepWound&&!b.facts.infectedWound)break;
+    tickHero(b);
+    if(b.hp)break;
+    s.queue.shift();continue
+   }
+   if(!b.bleed)break;
    const tick=C.planRivenTick(b,{battleNo:s.number},s.round+'-'+b.id,b.max);
    if(!tick)break;
    Object.assign(b,tick.facts);b.bleed=b.rivenWound?.left||0;
@@ -1950,9 +2094,9 @@ function resolve(s,act,which,v,roll,options){
  refreshSupport46(s);
  s.rage=firstOf(s,'warrior')?.resource||0;
  const heroes=players().length,enemies=team(s,true).length;
- if(!heroes||!enemies){
+ if(!heroes||!enemies||trappedLast()){
   s.won=heroes>0&&!enemies;s.phaseOver=true;s.countsForBalance=s.won&&heroes*10>=s.cfg.n*3;
-  notes.push(s.won?'Победа.':'Отряд пал.');
+  finishWounds();notes.push(s.won?'Победа.':trappedLast()?'Поражение. Лютоволк прижал последнего героя.':'Отряд пал.');
   s.reply=null;s.trapReply=false;s.queue=[]
  }else{
   if(!s.queue.length)newRound(s);
@@ -2003,7 +2147,13 @@ function choose(s){
  foes.sort((a,b)=>score(a)-score(b));
  if(skill){
   if(find('potion')&&a.hp*10<=a.max*4)return pick('potion');
+  if(find('royal')){
+   const injured=friend.find(p=>C.sicknessActive(p.facts,{day:s.day}))||friend.find(p=>p.hp/p.max<=.5);
+   if(injured)return pick('royal',injured.id)
+  }
   if(find('heal')){
+   const infected=friend.find(p=>p.facts.infectedWound);
+   if(infected)return pick('heal',infected.id)
    const injured=friend.sort((b,c)=>b.hp/b.max-c.hp/c.max)[0];
    if(injured.hp/injured.max<=.59)return pick('heal',injured.id)
   }
@@ -2109,7 +2259,7 @@ function gmAdjust46(input,options){
  const s=hydrate(plain(input));
  return resolve(s,{id:'gmAdjust46'},null,{},null,options)
 }
-g.Duel={validateDeploy,gmAdjust46,boostWolf,begin,actions:read(actions),plan:read(plan),step,ai:read(ai),names,sync,hydrate,reconcile,Arena:A,Fields:g.Fields,Sight:G};
+g.Duel={validateDeploy,swapOffhand,gmAdjust46,boostWolf,begin,actions:read(actions),plan:read(plan),coveredBy:read(coveredBy),step,ai:read(ai),names,sync,hydrate,reconcile,Arena:A,Fields:g.Fields,Sight:G};
 })(realm);
 host.GBDuel46=realm.Duel;
 })(globalThis);

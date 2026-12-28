@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF45-P2-RAF-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.10-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -1935,6 +1935,10 @@ function deriveDrunkEffects(player, world) {
             tooltip: 'Опьянение ' + d.pct + '%',
             modifiers: { atk: d.atk, def: d.atk, critChance: d.critChance, critPower: d.critPower }
         });
+    }
+    if (player && player.haulFatigue) {
+        out.push({id:'haulFatigue',kind:'debuff',duration:'sleep',name:'Усталость',icon:EFFECT_ICONS.hangover,
+            tooltip:'После подъёма из колодца. −1 к атаке и защите до сна.',modifiers:{atk:-1,def:-1}});
     }
     if (hasHangover(player, world)) {
         out.push({
@@ -5040,6 +5044,7 @@ function whyCantSell(shop, key, item) {
     if(key==='wolf_ear' || key==='wolf_ear_perfect')return 'Сдайте ухо страже — 7 монет добытчику, 7 в общак';
     if (!shop || !shop.open) return 'Продать можно только в лавке — попросите Ведущего открыть магазин';
     if (!item) return 'Такой вещи нет';
+    if (item.type==='quest'||item.slot==='relic')return 'Квестовая вещь не продаётся';
     if (!shopBuysBack(shop, key)) return 'Эта лавка такое не берёт';
     if (buybackPrice(shop, item) <= 0) return 'Это ничего не стоит';
     return '';

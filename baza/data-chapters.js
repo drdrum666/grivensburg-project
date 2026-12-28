@@ -60,8 +60,8 @@
                   next: [{ to: 'sc_robbery', label: 'На нас напали' }] },
 
                 { id: 'sc_robbery', name: "2. Ограбление", kind: 'story',
-                  img: 'assets/chapters/chapter_1/scene_2_first_banditos.jpg',
-                  stream_file: 'assets/chapters/chapter_1/scene_2_first_banditos.jpg',
+                  img: 'assets/chapters/chapter_1/scene_1_first_town.jpg',
+                  stream_file: 'assets/chapters/chapter_1/scene_1_first_town.jpg',
                   gm_text: "Бандиты отбирают снаряжение и деньги. Осталось 10 монет, спрятанных в трусах. ЭТО ОБЪЯСНЕНИЕ стартовой бедности, боя здесь нет. Те же бандиты всплывут в финале у Графа — снаряжение вернётся.",
                   next: [{ to: 'sc_dragons_eggs', label: 'Идём дальше по городу' }] },
 
@@ -136,7 +136,7 @@
 
                 { id: 'sc1_rats', name: "12. Крысиный патруль", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_sewerage_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/rats_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_sewerage_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_12_battle_sewerage_16_9.jpg',
                   isDark: true,
                   gm_text: "Первый бой в канализации. После победы дайте группе дослушать Духа Удачи и решить, идти ли на шум.",
@@ -152,7 +152,7 @@
 
                 { id: 'sc2_king', name: "13. Король Нечистот", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_sewerage_boss_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/King_rat.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_sewerage_boss_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_13_battle_sewerage_boss_16_9.jpg',
                   isDark: true,
                   gm_text: "Тронный зал из мусора, старый стул вместо трона. ПОСЛЕ БОЯ: в мусоре годные вещи (лут). У кого нож — мини-игра на трофей, хвост пацюка.",
@@ -203,7 +203,7 @@
 
                 { id: 'sc3_wolves', name: "18. Павшие в лесу", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/forest_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_17_battle_dark_forrest_16_9.jpg',
                   isDark: true,
                   gm_text: "КОММЕНТАРИИ В БОЙ: смеркается, волки сливаются с лесом — хорошо тому, кто взял факел. КОГДА ОСТАЁТСЯ ОДИН волк, он воет и зовёт подмогу во главе с лютоволком.",
@@ -216,7 +216,7 @@
 
                 { id: 'sc4_alpha', name: "19. Альфа-Хищник", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/forest_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_18_battle_dark_forrest_16_9.jpg',
                   isDark: true,
                   gm_text: "Огромный серый волк с седой гривой и синим светом из глаз. ВО РТУ ЧТО-ТО ЦВЕТНОЕ — это мячик Спука. Самый сложный бой главы. ПОСЛЕ: трофей ухо волка, а внутри туши — вещи съеденных воинов, кольца и амулеты.",
@@ -326,7 +326,7 @@
 
                 { id: 'sc5_bandits', name: "32. Разборка у Графа", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_graff_dh.jpg',
-                  stream_file: 'assets/streamer/chapter_1/fights/Graf_fight.mp4',
+                  stream_file: 'assets/chapters/chapter_1/battle_graff_dh.jpg',
                   stream_still: 'assets/chapters/chapter_1/scene_30_banditos_fight.jpg',
                   gm_text: "ГЛАВАРЬ КРИЧИТ на 5-м раунде: своим +2 к атаке и защите на 2 хода. ПОСЛЕ БОЯ: лут щедрый — деньги каждому и ВЕРНУВШЕЕСЯ снаряжение, отобранное в начале главы.",
                   configs: {

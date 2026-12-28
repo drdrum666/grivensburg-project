@@ -1,50 +1,20 @@
-/* Grivensburg – Direwolf v21. Canvas 2D, no dependencies. Coordinates are local to the field.
- * start.html demonstrates the same public adapter as the host game. */
+/* Grivensburg · Direwolf on legacy hero cards. Enemy Motion v9, playfield timings. */
 (function(root){'use strict';
-const last={'40':8,'01':10,'12':10,'23':12,'31':10};
 const D=8.9, marks=Object.freeze({prepare:.67,launch:1.13,gone:2.2,entry:2.90,hit:3.76,flat:4.37,maul:4.49,end:D});
 const min=Math.min,max=Math.max, clamp=x=>min(1,max(0,x)),seg=(x,a,b)=>clamp((x-a)/(b-a)),smooth=x=>x*x*(3-2*x),S=(x,a,b)=>smooth(seg(x,a,b)),mix=(a,b,t)=>a+(b-a)*t,lerpv=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const rise=.67,jump=1.13,gone=2.20,entry=2.90,hit=3.76,floor=4.37;
 const bites=[[4.49,4.82,4.96,5.16,5.47],[5.54,5.81,5.94,6.15,6.43],[6.53,6.81,6.95,7.23,7.56],[7.60,7.91,8.06,8.30,8.54]];
 const react=t=>bites.reduce((z,[a,b,d,p,r])=>z+S(t,d,p)*(1-S(t,p,r)),0);
 let defaultBase='assets/fx/';if(typeof document!=='undefined' && document.currentScript?.src)defaultBase=new URL('./',document.currentScript.src).href;
-const decodedImages=new Map();
-function loadWolfImage(url){
- if(decodedImages.has(url))return decodedImages.get(url);
- const request=new Promise((resolve,reject)=>{
-   const image=new Image();
-   image.onload=async()=>{
-     try{if(image.decode)await image.decode();resolve(image);}
-     catch(error){reject(error);}
-   };
-   image.onerror=()=>reject(new Error('Не загрузился '+url));
-   image.src=url;
- }).catch(error=>{decodedImages.delete(url);throw error;});
- decodedImages.set(url,request);
- return request;
-}
 async function preload({base=defaultBase,onProgress}={}){
- base=base.replace(/\/?$/,'/');
- const urls={rise:'wolf-takeoff.webp',front:'wolf-camera.webp',empty:'wolf-card-empty.webp'};
- for(const [id,k] of Object.entries(last))for(let i=0;i<=k;i++){
-   const n=id+'-'+String(i).padStart(2,'0');urls[n]='poses/'+n+'.webp';
- }
- const entries=Object.entries(urls),out={audio:base+'maul.mp3'};
- let index=0,done=0;
- async function loadNext(){
-   while(index<entries.length){
-     const [key,path]=entries[index++];
-     try{out[key]=await loadWolfImage(base+path);}
-     catch(error){
-       const mirror=root.ASSET_MODE==='online' && root.GITHUB_URL && new URL('assets/fx/'+path,root.GITHUB_URL).href;
-       if(!mirror || mirror===new URL(base+path,document.baseURI).href)throw error;
-       out[key]=await loadWolfImage(mirror);
-     }
-     onProgress?.(++done,entries.length);
-   }
- }
- await Promise.all(Array.from({length:6},loadNext));
- return out;
+ const atlas=root.GB46Atlas;
+ if(!atlas)throw Error('Не загружен атлас противников v9');
+ const quality=root.GB46EnemyTextureSize===512?512:768;
+ // Joining an existing load must not replace the live roster or affect turns.
+ const ready=await atlas.prepare(['direwolf'],{quality});
+ if(!ready||!atlas.atlas.direwolf)return null;
+ onProgress?.(1,1);
+ return {audio:base.replace(/\/?$/,'/')+'maul.mp3',quality};
 }
 function createScene(canvas,assets,initial,{makeCanvas=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a}}={}){
  const c=canvas.getContext('2d'),im=Object.create(assets),createCanvas=makeCanvas;
@@ -113,77 +83,83 @@ function card(t){if(t<=hit)return;
 const {p,q,ground,f}=geom(t),cor=[[0,0],[1,0],[1,1],[0,1]],corn=cor.map(x=>p(...x));c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=9;poly(cor.map(x=>ground(...x)),'rgba(9,10,12,'+(.56*f)+')');c.restore();
 poly(corn.concat([corn[0]]).map(([x,y])=>[x,y+2.4]),'#6b5032');
 const a=p(0,.5),b=p(1,.5),A=p(1,0),B=p(1,1),u=[(b[0]-a[0])/im.target.width,(b[1]-a[1])/im.target.width],v=[(B[0]-A[0])/im.target.height,(B[1]-A[1])/im.target.height];c.save();c.transform(u[0],u[1],v[0],v[1],a[0]-v[0]*im.target.height/2,a[1]-v[1]*im.target.height/2);c.drawImage(warp(q),0,0);c.restore()}
-const anchors=[[529,486],[501,489],[501,489],[501,489],[594,421]],noses=[[577,356],[609,430],[593,487],[610,354],[538,341]];
-const ink={"01-00":[2,145,593,502],"01-01":[2,146,588,503],"01-02":[2,148,591,504],"01-03":[2,149,594,504],"01-04":[2,151,598,505],"01-05":[2,152,601,505],"01-06":[8,165,603,510],"01-07":[8,167,606,509],"01-08":[8,168,609,509],"01-09":[8,170,612,508],"01-10":[9,172,615,508],"12-00":[9,172,615,508],"12-01":[9,172,614,508],"12-02":[9,172,612,508],"12-03":[9,173,611,508],"12-04":[9,173,609,508],"12-05":[9,173,607,508],"12-06":[7,171,607,508],"12-07":[7,171,605,508],"12-08":[8,172,603,508],"12-09":[8,172,601,508],"12-10":[8,173,599,508],"23-00":[8,173,599,508],"23-01":[8,168,601,508],"23-02":[8,164,602,508],"23-03":[8,159,604,508],"23-04":[8,155,605,508],"23-05":[8,150,607,508],"23-06":[8,146,608,508],"23-07":[7,151,609,508],"23-08":[7,147,610,508],"23-09":[7,144,612,508],"23-10":[7,140,613,508],"23-11":[8,137,614,508],"23-12":[8,134,615,508],"31-00":[8,134,615,508],"31-01":[8,137,615,508],"31-02":[7,141,615,508],"31-03":[7,145,615,508],"31-04":[7,149,615,508],"31-05":[7,153,615,508],"31-06":[9,153,616,508],"31-07":[9,158,616,508],"31-08":[9,162,616,508],"31-09":[9,167,616,508],"31-10":[9,172,615,508],"40-00":[9,225,607,488],"40-01":[10,215,603,482],"40-02":[12,205,600,477],"40-03":[14,195,598,486],"40-04":[16,184,597,496],"40-05":[1,173,607,485],"40-06":[1,165,602,489],"40-07":[2,155,597,495],"40-08":[2,145,593,502]};
-function pose(t){let id='40',k=0;if(t<hit)k=S(t,entry+.33,hit);else if(t<floor+.1){id='01';k=S(t,hit+.04,floor+.075)}else{id='12';for(const [a,b,d,p,r] of bites){if(t<a)break;if(t<b){k=S(t,a,b);break}if(t<d){k=1;break}if(t<p){id='23';k=S(t,d,p);break}if(t<r){id='31';k=S(t,p,r);break}}}let j=Math.round(k*last[id]),f=j/last[id];const name=id+'-'+String(j).padStart(2,'0');return {pic:im[name],bounds:ink[name],an:lerpv(anchors[+id[0]],anchors[+id[1]],f),no:lerpv(noses[+id[0]],noses[+id[1]],f)}}
-const rotate=(p,ang)=>[p[0]*Math.cos(ang)-p[1]*Math.sin(ang),p[0]*Math.sin(ang)+p[1]*Math.cos(ang)];
-// Rotated silhouette bounds with a one-pixel transparent guard for filtered sampling.
-function extents(z,ang){const [l,t,r,b]=z.bounds,[ax,ay]=z.an,
- corners=[[l,t],[r,t],[r,b],[l,b]].map(([x,y])=>rotate([x-ax,y-ay],ang));
- return [min(...corners.map(x=>x[0])),min(...corners.map(x=>x[1])),max(...corners.map(x=>x[0])),max(...corners.map(x=>x[1]))]}
-// Use the same model scale from the first airborne exposure to the final bite.
-// v20 reference: 0.616; v21 is exactly 10% larger on both axes.
-const SIDE_SIZE=.616*1.10;
-const envelope=Object.values(ink).reduce((out,[l,t,r,b])=>[
- max(out[0],r-l+(b-t)*.122),max(out[1],b-t+(r-l)*.122)], [1,1]); // |angle| < .122 rad
+// Drive only the wolf from the shared v9 bank. Card geometry above still
+// supplies the impact point. The existing sound and defense marks stay fixed.
 let side;
 function planSide(){
- const [l,t,r,b]=view,pad=.024*min(r-l,b-t),box=[l+pad,t+pad,r-pad,b-pad];
- // One viewport-level fallback for a physically smaller window; never fit individual poses/slots.
- const scale=max(0,min(SIDE_SIZE,(box[2]-box[0])/envelope[0],(box[3]-box[1])/envelope[1]));
- const ext=extents(pose(hit),.085),[x,y,w,h]=target;
- const xmin=box[0]-ext[0]*scale,xmax=box[2]-ext[2]*scale,ymin=box[1]-ext[1]*scale,ymax=box[3]-ext[3]*scale;
+ const [l,t,r,b]=view, pad=.024*min(r-l,b-t),box=[l+pad,t+pad,r-pad,b-pad];
+ const scale=max(0,min(.275,(r-l-2*pad)/1590,(b-t-2*pad)/1110));
+ const [x,y,w,h]=target,need=max(0,box[0]+1390*scale-x-.8*w);
  const room=max(0,W-8-Math.max(x+w,...space.r.map(({rect:a})=>a[0]+a[2]))-32);
- // At the very left edge, make a little room for a full-size beast. Travel is temporary;
- // neighbours follow the real target edge and every regular slot keeps its original position.
- const inSight=x+w>l&&x<r&&y+h>t&&y<b;
- const nudge=inSight?min(room,.65*w,max(0,xmin-(x+.91*w))):0;
- const cx=between(between(x+.38*w+nudge,xmin,xmax),x+nudge+.09*w,x+nudge+.91*w);
- const cy=between(between(y+.52*h,ymin,ymax),y+.08*h,y+.92*h);
- const uvHit=[(cx-x-nudge)/w,(cy-y)/h];
- side={box,scale,nudge,uvHit};
+ side={box,scale,nudge:min(room,w*.65,need)};
 }
 function edgeTravel(t){return side.nudge*S(t,entry+.055,hit-.05)*(1-off(t))}
-function keepIn(ext,point,s,box){return [between(point[0],box[0]-ext[0]*s,box[2]-ext[2]*s),between(point[1],box[1]-ext[1]*s,box[3]-ext[3]*s)]}
-function actor(t){
- const {p}=geom(t),z=pose(t),fin=-.052,f=off(t),{scale,box,uvHit}=side,bite=p(...uv);
- const ss=rotate([(noses[2][0]-anchors[2][0])*scale,(noses[2][1]-anchors[2][1])*scale],fin);
- const rest=[bite[0]-ss[0],bite[1]-ss[1]];let ang=mix(.085,fin,f),at=lerpv(p(...uvHit),rest,f);
- if(t<=hit){
-   const u=seg(t,entry,hit),e=u*(1.28-.28*u);ang=.085+.036*Math.sin(Math.PI*u);
-   const end=keepIn(extents(pose(hit),.085),geom(hit).p(...uvHit),scale,box),
-         st=keepIn(extents(pose(entry),.085),[box[0],box[1]],scale,box);
-   at=keepIn(extents(z,ang),[mix(st[0],end[0],e),mix(st[1],end[1],.30*u*u+.70*u)],scale,box)
- }else if(t<floor){
-   // Retain the registered paw at impact, then follow the tipping face. Once the hero is
-   // down the jaws are locked to the real shoulder, even if the host scrolls the victim away.
-   at=lerpv(keepIn(extents(z,ang),at,scale,box),at,f);
- }
- const rn=rotate([(z.no[0]-z.an[0])*scale,(z.no[1]-z.an[1])*scale],ang);
- return {z,at,ang,scale,nose:[at[0]+rn[0],at[1]+rn[1]]}
+function eye(){return [boss[0]+.505*boss[2],boss[1]+.346*boss[3]]}
+function departure(t){
+ const u=seg(t,jump,gone), f=smooth(u), [l,top,r,b]=side.box;
+ const start=eye(),scale=min(side.scale,boss[2]/1150,boss[3]/840);
+ const k=mix(scale,side.scale,f);
+ const [x,y]=fit([-805,-480,810,410],[mix(start[0],l+(r-l)*.62,f),mix(start[1],top+(b-top)*.36,f)],k,side.box);
+ return {tr:[x,y,k],opacity:S(t,rise,rise+.14)*(1-S(u,.85,1))};
 }
- const lens={rise:{key:'rise',reg:[584,597]},front:{key:'front',reg:[522,589]}};
- function eye(){return [boss[0]+.505*boss[2],boss[1]+.346*boss[3]]}
- function aim(sp,at,desired){const [x,y]=sp.reg,q=im[sp.key];return fit([-x,-y,q.width-x,q.height-y],at,desired)}
- function departure(t){
-   const reg=eye(),h0=boss[3]*.786;
-   if(t<jump){const sp=lens.rise;return {sp,tr:aim(sp,reg,h0*mix(1,1.008,S(t,rise,jump))/1506),opacity:S(t,rise,rise+.14)}}
-   const sp=lens.front,u=seg(t,jump,gone),s=aim(sp,reg,h0*1.008/1193);
-   const [l,top,r,b]=view,ww=r-l,hh=b-top,q=im.front;
-   const k=min(.86*hh/q.height,.84*ww/q.width);
-   const p=aim(sp,[l+ww*.39+(sp.reg[0]-q.width/2)*k,top+hh*.50+(sp.reg[1]-q.height/2)*k],k);
-   // Convex interpolation of two fully contained rectangles: no transient overrun at any FPS.
-   const z=smooth(Math.pow(seg(u,0,.82),1.58));return {sp,tr:lerpv(s,p,z),opacity:1-S(u,.905,1)}
+function pose(action,frame){
+ const bank=root.GB46Atlas.atlas.direwolf, clip=bank?.motions?.[action];
+ if(!clip)return {action,frame,dy:0};
+ const tick=min(clip.frames.length-1,max(0,Math.floor(frame)));
+ const key=clip.frames[tick];
+ return {action,frame:tick,dy:(key.h||0)+(key.lane||0)};
+}
+function drawWolf(z,at,k,alpha=1){
+ if(!k||!alpha)return;
+ c.save();
+ try{
+  c.globalAlpha*=alpha;
+  // Mirror only the legacy card entrance from the left. Keep the same
+  // direction through pin, subsequent bites and transfer to another card.
+  c.translate(at[0],at[1]+z.dy*k);
+  c.scale(-1,1);
+  root.GB46Atlas.draw(c,{type:'direwolf',action:z.action,frame:z.frame,height:800*k,rage:true})
+ }finally{c.restore()}
+}
+function intro(t){
+ if(t<rise||t>=gone)return;
+ const {tr:[x,y,k],opacity}=departure(t);
+ const frame=t<jump?19*seg(t,rise,jump):19+7*seg(t,jump,gone);
+ drawWolf(pose('leap',frame),[x,y+345*k],k,opacity);
+}
+function bitePose(t){
+ // Align both tear events (frames 11 and 23) with the four host bite marks.
+ for(const n of [0,2]){
+  const a=bites[n][0],d=bites[n][2],e=bites[n+1][2],r=bites[n+1][4];
+  if(t>=a&&t<=r)return pose('tear',t<d?11*seg(t,a,d):t<e?11+12*seg(t,d,e):23+11*seg(t,e,r))
  }
- function intro(t){
-   if(t<rise||t>=gone)return;
-   const {sp,tr:[x,y,k],opacity}=departure(t),pic=im[sp.key];
-   c.save();c.globalAlpha=opacity;c.drawImage(pic,x-sp.reg[0]*k,y-sp.reg[1]*k,pic.width*k,pic.height*k);c.restore()
- }
+ return pose('hold',(t-floor)*24)
+}
+function actor(t){
+ const {box,scale}=side;
+ const q=off(t),site=geom(t).p(...uv);
+ const z=t<=hit?pose('leap',26+6*seg(t,entry,hit)):
+  t<floor?pose('leap',32+10*seg(t,hit,floor)):bitePose(t);
+ const u=seg(t,entry,hit),e=1-(1-u)**1.38;
+ const [left,top,right,bottom]=box, [x,y,w,h]=target;
+ // At the leftmost card, shrink the incoming pose so the muzzle stops
+ // inside the chosen target instead of crossing into the adjacent ally.
+ const contact=x+w*.58+side.nudge;
+ const incoming=min(scale,max(.1,(contact-left)/1360));
+ const k=mix(incoming,scale,q);
+ const cx=contact-575*incoming;
+ const cy=between(y+h*.36+390*incoming,top+720*incoming,bottom);
+ const from=[mix(left-430*incoming,cx,e),mix(top+650*incoming,cy,u*u)];
+ // The original card is the victim. Only the mouth of the new wolf is
+ // attached to its shoulder. Never import a demo target sprite.
+ const rest=[site[0]-409*k,site[1]+216*k];
+ const at=lerpv(from,rest,q);
+ return {at,scale:k,z,nose:site}
+}
 function random(j){const a=Math.sin(j*75.2731+9.123)*38512.6;return a-Math.floor(a)}
 function effects(t){for(let i=0;i<bites.length;i++){const [a,b,d,p,r]=bites[i];for(let j=0;j<28;j++){let n=i*181+j,born=d+.019+random(n+42)*.115,age=t-born,life=.29+random(n+501)*.26;if(age<0||age>life)continue;let origin=actor(born).nose,dir=(i%2===0?1:-1)*(j%7===0?-1:1),vx=dir*(70+random(n+2)*193),vy=-35-random(n+4)*168;let dx=vx*age,dy=vy*age+352*age*age;let px=origin[0]+dx,py=min(origin[1]+dy,geom(t).p(1,.5)[1]+2);c.save();c.globalAlpha=1-S(age,life-.15,life);c.translate(px,py);c.rotate(Math.atan2(vy+704*age,vx));let rr=1+random(n)*2;c.fillStyle=['#aa3040','#7b1729','#b53a42','#761e2b'][j%4];c.beginPath();c.ellipse(0,0,rr*(j%7===0?1.0:2.1),rr*.65,0,0,2*Math.PI);c.fill();c.restore()}}}
 function attack(t){if(t<entry)return;const ac=actor(t);let f=off(t);if(f>0){const site=geom(t).p(...uv);shadowEllipse(site[0]-91,site[1]+12,145,13,.35*f);if(t>bites[0][2]){c.save();const s=geom(t);poly([[0,0],[1,0],[1,1],[0,1]].map(v=>s.p(...v)));c.clip();c.strokeStyle='#742732';c.lineCap='round';for(let k=0;k<3;k++){c.beginPath();c.moveTo(site[0]-7,site[1]+k*2);c.quadraticCurveTo(site[0]+2,site[1]+6+k*1.1,site[0]+13-k*2,site[1]+4+k);c.lineWidth=2.1-k*.4;c.stroke()}c.restore()}}
-c.save();if(t<hit)c.globalAlpha=S(t,entry,entry+.105);c.translate(...ac.at);c.rotate(ac.ang);c.scale(ac.scale,ac.scale);if(t<=hit){const [l,tp,r,b]=ac.z.bounds;c.drawImage(ac.z.pic,l,tp,r-l,b-tp,l-ac.z.an[0],tp-ac.z.an[1],r-l,b-tp)}else c.drawImage(ac.z.pic,-ac.z.an[0],-ac.z.an[1]);c.restore();effects(t)}
+drawWolf(ac.z,ac.at,ac.scale,S(t,entry,entry+.105));effects(t)}
 
  function phase(t){return t<rise?'ready':t<jump?'windup':t<gone?'launch':t<entry?'away':t<hit?'incoming':t<floor?'fall':t<bites[0][0]?'landed':t<D?'maul':'pinned'}
  function state(time){const t=clamp(time/D)*D;return {time:t,phase:phase(t),bossBlend:S(t,rise,rise+.14),targetHidden:t>hit,shifts:positions(t),axis:(t>=rise&&t<gone?departure(t).tr.slice(0,2):eye()).map(v=>v*K),targetId}}
@@ -198,8 +174,7 @@ c.save();if(t<hit)c.globalAlpha=S(t,entry,entry+.105);c.translate(...ac.at);c.ro
    card(t);
    const ac=actor(D), lift=smooth(u), x=ac.at[0]+(view[2]+180-ac.at[0])*lift;
    const y=ac.at[1]-(ac.at[1]-view[1]+80)*lift-56*Math.sin(Math.PI*u);
-   c.translate(x,y);c.rotate(ac.ang-.18*Math.sin(Math.PI*u));c.scale(ac.scale,ac.scale);
-   c.drawImage(ac.z.pic,-ac.z.an[0],-ac.z.an[1]);c.restore();
+   drawWolf(pose('release',u*24),[x,y],ac.scale,1-S(u,.88,1));c.restore();
    return {...s,time,phase:'transfer',bossBlend:1,targetHidden:u<1};
  }
  configure(initial);return {configure,setVisible,state,paint,inspect(t){const a=actor(t);return {sideScale:a.scale,paw:a.at.map(x=>x*K),nose:a.nose.map(x=>x*K),shoulder:geom(t).p(...uv).map(x=>x*K),corners:[[0,0],[0,1],[1,0],[1,1]].map(u=>geom(t).p(...u).map(x=>x*K))}}}
@@ -262,6 +237,6 @@ function bindBoard({board,canvas,assets,boss,heroes,targetId,bossBlend=()=>{},on
   dispose(){if(disposed)return;disposed=true;stop('disposed');observer?.disconnect();for(const fn of cleanups)fn();cancelAnimationFrame(viewId);cancelAnimationFrame(resizeId);restore();bossBlend(0);if(own)canvas.remove();else canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);if(wasStatic)board.style.position=boardPos;music.removeAttribute('src');music.load()}
  };return api
 }
-const api=Object.freeze({version:'21.0',duration:D,marks,preload,createScene,bindBoard});
+const api=Object.freeze({version:'Enemy Motion v9',duration:D,marks,preload,createScene,bindBoard});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GrivensburgDirewolf=api;
 })(typeof window!=='undefined'?window:globalThis);
