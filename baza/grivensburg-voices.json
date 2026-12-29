@@ -1,7 +1,7 @@
 {
   "format": "grivensburg.voice.v1",
   "language": "ru",
-  "baseUrl": "https://raw.githubusercontent.com/drdrum666/grivensburg-project/main/sounds/voice/chapter_1/",
+  "baseUrl": "../sounds/voice/chapter_1/",
   "tracks": {
     "g1_p01_s01_t01": {
       "speaker": "Дух Удачи",

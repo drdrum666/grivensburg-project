@@ -111,7 +111,7 @@ root.Arena={W,N,X,Y,xy,valid,dist,alive,at}
  [p('tree',5,1,2,2),p('bush',1,4,2,2)],[[3,3],[2,0],[0,2],[0,5],[3,6],[1,6]],[[8,2],[8,5],[6,4],[9,0],[1,3],[10,4],[9,6],[10,2],[7,0],[6,6]]);
  map('drains','rats','Старый коллектор','Канализация','Колонна закрывает обзор. За завалом можно спрятаться от выстрела.',
  [p('pillar',5,2,1,2),p('heap',3,4,2,2)],[[3,3],[2,1],[0,2],[2,5],[3,6],[0,6]]);
- map('hall','bandits','Зал графа','Усадьба','Зал пуст. Прикройте стрелков и следите за открытыми флангами.',
+ map('hall','bandits','Зал графа','Усадьба','Прикройте стрелков и следите за открытыми флангами.',
  [],[[3,3],[2,0],[0,2],[1,5],[3,6],[0,6]],
  [[7,3],[7,5],[6,0],[9,6],[9,4],[6,2]],[[9,1],[10,3],[10,5],[8,0],[8,4],[10,0],[8,2],[7,6]]);
 
@@ -294,18 +294,20 @@ const enemyMotion46=(()=>{
    clips.push(p);
    if(rage){carried=false;extra(p.after,'rage');red=true}
   }
+  if(carried&&bundle.fx.prepareDrop&&bundle.fx.actor===id)extra(bundle.after,'drop',bundle.fx.target);
   return clips
  }
  function idle(o,u,clock){
   const type=o.type;
   const phase=clock+Array.from(o.id).reduce((n,v)=>n*7+v.charCodeAt(0),0)*17;
   if(o.pin||u?.pinnedTo)return A('hold',phase);
+  if(o.status?.stunned||u?.clubStun)return motion(type,'stun')?A('stun',phase):A('rest',0);
   if(o.status?.dazed||u?.stun)return A('flex',phase);
-  if(o.status?.stunned&&motion(type,'stun'))return A('stun',phase);
   if((u?.guard||o.guard)&&motion(type,'brace'))return A('brace',mark(motion(type,'brace'),'brace'));
-  const glance=Math.floor(phase%264);
+  const glance=Math.floor(phase%528);
   if(glance<N(type,'look')&&!o.status?.ice&&!u?.frozen)return A('look',glance);
-  return A('rest',phase)
+  const length=N(type,'rest'),frame=length?phase%(2*length):0;
+  return A('rest',frame<length?frame:0)
  }
  function action(o,S,t,part){
   const type=o.type,dt=t-S.hit;
@@ -357,16 +359,27 @@ const enemyMotion46=(()=>{
   return clip
  }
  const rainMarks=[.503,.552,.482,.603,.65,.57,.528,.587,.624];
+ function split(type,key){
+  const m=motion(type,key),n=N(type,key);
+  if(!m||!n)return;
+  const start=m.meleeFrom||0,beat=m.shot?.to??mark(m,key==='boost'?'critical':'hit');
+  if(beat<=start)return;
+  const end=Math.max(start,Math.min(beat-1,start+Math.round(.3*(n-start))-1));
+  return {start,end,beat,n};
+ }
  function select(o,u,id,S,t,clock,part){
   const type=o.type,key=o.id,after=part?.after.u[id];
   const hold=window.__hold46,fin=window.__finish46;
   if(!part&&hold?.actor===id){
-   const end=N(type,hold.key)-4;
-   if(end>=0)return A(hold.key,Math.min(end,(performance.now()-hold.start)*.024))
+   const q=split(type,hold.key);
+   if(q)return A(hold.key,Math.min(q.end,q.start+(performance.now()-hold.start)*.024))
   }
   if(fin?.actor===id&&part&&part.fx.actor===id&&S&&part.fx.action!=='walk'&&!part.atlasOnly){
-   const end=N(type,fin.key)-4;
-   if(end>=0)return t<=S.hit+3?A(fin.key,end+Math.min(3,Math.max(0,t-S.hit+2))):idle(o,u,clock)
+   const q=split(type,fin.key);
+   if(q){
+    const f=Math.max(q.end,q.beat+t-S.hit);
+    return f<q.n?A(fin.key,f):idle(o,u,clock)
+   }
   }
   if(part?.atlasOnly&&part.fx.actor===id)return A(part.atlasOnly,part.t*N(type,part.atlasOnly));
   const walk=floor44.atlasWalk;
@@ -471,7 +484,7 @@ const enemyMotion46=(()=>{
   if(hasBall(u)&&dt<24)clip.dropFrame=dt;
   return paint(o,lerp(o.x,x,slide),lerp(o.y,y,slide),facing9(o,true),1,clip)
  }
- return {cut,draw,corpse}
+ return {cut,draw,corpse,split}
 })();
 
 ;
@@ -1181,7 +1194,7 @@ const resultCue=(S,ev)=>gbRoll(ev);
 const PROC_TABLE={
  passive: ['W24','warrior','Непробиваемый','impenetrable','Полный блок физического удара щитом.'],
  second:  ['W23','warrior','Второе дыхание','second_wind','Подъём с четвертью здоровья за 5 ярости.'],
- stun:    ['W25','warrior','Череполом','stunned','Попадание оружием оглушает цель.'],
+ stun:    ['W25','warrior','Череполом','stunned','10% при попадании. Оглушает на один ход.'],
  riven:   ['R15','rogue','Рваная рана','riven','Кровотечение на три хода цели.'],
  bonus:   ['A15','archer','Тактическое превосходство','tactical','Один дополнительный выстрел в конце очереди.'],
  faith:   ['P29','priest','Истинная вера','faith','До 5 Веры за попадание палочкой или посохом.'],
@@ -1313,7 +1326,7 @@ function cuePlan(S,ev){
  const named=S.meta.card||list(S.id,'mana riff anthem taunt fortune')||S.r==='bard'&&S.id==='dance';
  S.card=!!(S.zoom&&(S.pass||S.id==='guard'||performance||named&&!S.crit));
  if(list(S.id,'riven dance')&&!performance)S.card=false;
- if(S.spin)S.card=true;
+ if(S.spin||S.id==='riff')S.card=true;
  if(S.pass&&ev?.eyesSeen)S.card=false;
  S.skillArt=S.spin?'spin':S.card&&!S.crit?({double:'double',split:'double',hamstring:'hamstring',mark:'mark',revive:'revive',riven:'riven'})[S.id]||'':'';
  S.banner=!S.card?0:S.pass?64:performance?45:S.id==='guard'?58:S.spin?42:S.skillArt?51:S.r==='rogue'?43:37;
@@ -1967,7 +1980,15 @@ function chargeFlash(S,t,units){
  c.restore()
 }
 function finishSetup(m,ev,follow=false){
- m.input=ev;addCharge(m);resolveFinal(m);
+ m.input=ev;
+ const tail=m.foe&&list(m.id,'punch shoot')&&window.__finish46;
+ const frames=tail&&m.before[m.i].gbID==='enemy:'+tail.actor&&enemyMotion46.split(m.r,tail.key);
+ if(frames){
+  // Let the defense pose begin before impact, and play all recovery cels.
+  m.hit=Math.max(8,frames.beat-frames.end);m.hits=[m.hit];
+  m.n=Math.max(m.hit+30,m.hit+frames.n-frames.beat+4);
+ }else addCharge(m);
+ resolveFinal(m);
  m.skipRoll=follow||m.id==='maul';m.input=ev;
  gbConfirmed(m,ev);
  for(const q of Object.values(m.after)){
@@ -7429,7 +7450,7 @@ function paint(S,f,ms,clean=false){
    clickable.push({id:o.id,x:x*cam.z+cam.x,y:b.top*cam.z+cam.y,w:b.ww*cam.z,h:b.hh*cam.z,cx:o.x*cam.z+cam.x})
  };
  if(S&&(cam.fade>.07||t>=0&&t<S.n-7)){ordered=ordered.filter(a=>a.id!==S.i&&!S.group.includes(a.id)).concat(ordered.filter(a=>a.id===S.i||S.group.includes(a.id)))}
- if(S&&hotBall(S.id))pyroAction(S,units,t,true);if(units.chief?.type==='direwolf'&&(units.chief.pinTop||S?.id==='leap'))ordered=ordered.filter(q=>q.id!=='chief').concat(units.chief);
+ if(S&&hotBall(S.id))pyroAction(S,units,t,true);if(!window.floor44&&units.chief?.type==='direwolf'&&(units.chief.pinTop||S?.id==='leap'))ordered=ordered.filter(q=>q.id!=='chief').concat(units.chief);
  if(S&&cam.focus>.001){
    const featured=o=>o.id===S.i||S.group.includes(o.id);
    for(const o of ordered)if(!featured(o))draw(o);
@@ -7445,7 +7466,7 @@ function paint(S,f,ms,clean=false){
  if(visibleHud)hpPlates=drawHud(S,f,t,units,cam,clock,S||!clean?rollOpacity(S,f):0);else fieldPins.length=0;
  if(!visibleHud)drawBeastDaze(units,cam);
  if(fieldTips.active)fieldTips.sync(S);
- if((S?.zoom||S?.spin)&&S.card&&f>=S.bannerAt&&f<S.bannerAt+S.banner)titleCard(S,f-S.bannerAt);
+ if((S?.zoom||S?.spin||S?.id==='riff')&&S.card&&f>=S.bannerAt&&f<S.bannerAt+S.banner)titleCard(S,f-S.bannerAt);
  drawProc(S,f,units,cam);
  if(S?.evade&&t>=S.hit&&t<S.hit+16){
    const o=units[S.j],d=t-S.hit;
@@ -7680,7 +7701,7 @@ function gbAssign(units){
   const rec=u.record||{},label=String(u.name||rec.name||roles[type]||type).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu,'').trim().slice(0,72);
   names[k]=label;
   if(u.enemy){enemyNames[k]=label||type;continue}
-  const gender=rec.gender==='female'?'F':'M',choice=type+gender+((rec.portrait===2||type==='priest'&&rec.portrait===4)?2:1);
+  const gender=rec.gender==='female'?'F':'M',choice=type+gender+((rec.portrait===2&&!(type==='warrior'&&gender==='M')||type==='priest'&&rec.portrait===4)?2:1);
   heroes[k]=D.cast[u.model]?.role===type?u.model:D.cast[choice]?choice:D.cast[type+gender+'1']?type+gender+'1':gbDefaultHero[type];
   if(type==='mage'||type==='priest'){
    const equipment=rec.slots||rec;
@@ -8657,7 +8678,7 @@ function model(r){
     if(window.CombatRules?.isRogue?.(r)??paired)role='rogue'
   }
   const name=role+(r.gender==='female'?'F':'M');
-  const v=Number(r.portrait??r.variant);
+  const v=name==='warriorM'?1:Number(r.portrait??r.variant);
   // Отдельного боевого комплекта warriorM2 пока нет. Карточки и портрет остаются прежними.
   const n=(name==='priestF'&&v===4)||v===2?2:1;
   return H[name+n]?name+n:H[name+'1']?name+'1':''
@@ -9147,7 +9168,7 @@ function buildEvent(part,getBoard,snap,camera,id){
  const proc=fx.events.find(e=>e.passive),passive=({
    'Адский флекс':'hell_flex','Признак мастерства':'mastery_sign','Непробиваемый':'impenetrable',
    'Тактическое превосходство':'tactical_superiority','Рваная рана':'riven_wound',
-   'Истинная вера':'true_faith','Второе дыхание':'second'
+   'Истинная вера':'true_faith','Второе дыхание':'second','Череполом':'stun'
  })[proc?.passive]||false;
  const healing=k==='revive'||k==='heal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
  for(const e of items){
@@ -9432,15 +9453,22 @@ window.floor44=(()=>{
  function layer(order,S){
   if(!bridge||!state)return order;
   const props=bridge.props(state).filter(o=>gbEyesShot||o.b.type!=='stage');
-  let out=order.concat(props).sort((a,b)=>a.y-b.y);
-  if(!S&&peek42)out.sort((a,b)=>(a.id===peek42.id?1:0)-(b.id===peek42.id?1:0));
-  if(S?.shadow)out.sort((a,b)=>(a.id===S.i?1:0)-(b.id===S.i?1:0));
-  if(!S&&walk)out.sort((a,b)=>(a.id===walk.id?1:0)-(b.id===walk.id?1:0));
-  // Keep the depth order of scenery. Sort only the actor slots. A pinned hero stays beneath the alpha.
-  const front=o=>!o.bad&&!state.u[source(o.id)]?.pinned?1:0;
-  const actors=out.filter(o=>o.gbID).sort((a,b)=>front(a)-front(b));let i=0;
-  out=out.map(o=>o.gbID?actors[i++]:o);
-  return out
+  // Maintain the scenery's own depth slots. Among resting units, nearer rows
+  // win. Heroes take precedence only on their own row, except under a pin.
+  const out=order.concat(props).sort((a,b)=>a.y-b.y);
+  const units=out.filter(o=>o.gbID).map(o=>{
+    const u=state.u[source(o.id)];
+    return {o,row:u?Arena.Y(u.p):o.y,rank:u?.pinned||o.onFloor?-1:o.bad?0:1}
+  }).sort((a,b)=>a.row-b.row||a.rank-b.rank);
+  let i=0;
+  const sorted=out.map(o=>o.gbID?units[i++].o:o);
+  // The same actor leads during the run, wind-up, wait for defense and impact.
+  const active=S?.i??walk?.id??local(model?.anim?.fx?.actor)??local(window.__hold46?.actor);
+  if(active!=null){
+   const at=sorted.findIndex(o=>o.gbID&&o.id===active);
+   if(at>=0)sorted.push(sorted.splice(at,1)[0])
+  }
+  return sorted
  }
  function rock(o){bridge.rock(c,state,o,playing,walk)}
  function pick(x,y,m){
@@ -9458,7 +9486,7 @@ window.floor44=(()=>{
  function alpha(k,S){
   if(!S&&walk&&walk.shadeId===k)return walk.fade;
   if(!S&&walk)return walk.id===k?walk.shadow?1-range(walk.t,0,.27,.74,1):1:.60;
-  if(!S&&inFront42(k))return .22;
+  if(!S&&!model?.anim&&!window.__hold46&&inFront42(k))return .22;
   if(!S&&model?.action==='rain'&&!model.anim&&model.plan?.area?.length&&!model.plan.area.includes(state.u[source(k)]?.p))return .48;
   return 1
  }
@@ -10030,7 +10058,7 @@ function scale(s,p,u){
  if(plan46(s)){
   // Фигуры и их позы нормализованы HF46 через HEIGHT. Поправку числа рядов
   // применяем один раз к росту на исходной глубине из сцены 1.7.1.
-  if(s.glade.location==='sewer'){
+  if(s.glade.location==='sewer'||s.glade.location==='manor'){
    const feet=plan46(s).feetY[row]*941/900;
    return 296*900/941*(1+.00046*(feet-670))*s.glade.unitScale
   }
@@ -10732,6 +10760,7 @@ function pieces(before,res,description){
    out[out.length-1].after=after;
    return out
  }
+ if(fx.prepareDrop&&!(trail?.path?.length>1))return [];
  if(fx.action==='rain')return [{before,after,fx,title:description,ms:2550,t:0}];
 
  for(const e of fx.events.filter(e=>e.type==='intercept')){
@@ -10777,7 +10806,7 @@ function pieces(before,res,description){
  function configure(o={}){
   options={...options,...o};
   if(o.adjustment&&o.adjustment.id!==g.__adjust46?.id)g.__adjust46={...o.adjustment,start:performance.now()};
-  if(Object.hasOwn(o,'hold46'))g.__hold46=o.hold46?{...o.hold46,start:performance.now()}:null;
+  if(Object.hasOwn(o,'hold46')&&(!o.hold46||g.__hold46?.id!==o.hold46.id))g.__hold46=o.hold46?{...o.hold46,start:performance.now()}:null;
   if(Object.hasOwn(o,'finish46'))g.__finish46=o.finish46;
   g.__externalRoll46=!!options.externalRoll;g.__calc46=!!options.calcActive;
   g.__volume=Math.max(0,Math.min(1,+(options.volume??.68)));
@@ -10890,7 +10919,9 @@ function pieces(before,res,description){
   return true
  }
  async function play(bundle,o){
-  if(!await present(bundle.before,o,false))return false;
+  const warm=o?.finish46&&g.__hold46?.id===o.finish46.id;
+  if(!await present(bundle.before,warm?{...o,hold46:g.__hold46}:o,false))return false;
+  if(warm)g.__hold46=null;
   if(!alive)return false;
   sequence=pieces(bundle.before,{s:bundle.after,fx:bundle.fx},bundle.title||actions46[bundle.fx.action]||'');
   if(g.GB46Atlas)sequence=enemyMotion46.cut(sequence,bundle);
@@ -10903,7 +10934,7 @@ function pieces(before,res,description){
   if(audioctx&&audioctx!==fxAudio.audio)audioctx.close().catch(()=>{})
  }
  animHandle=requestAnimationFrame(animate);
- g.screen46={play,configure,show:async(s,o)=>present(s,o,false),destroy,stop,sound,
+ g.screen46={play,windupSplit:enemyMotion46.split,configure,show:async(s,o)=>present(s,o,false),destroy,stop,sound,
    pick:(x,y)=>frames.pick(x,y,model()),
    refreshEnemies(){for(const type in g.GB46Atlas.atlas){
     const k=type+'_idle',im=g.GB46Atlas.image(type);
@@ -10986,6 +11017,7 @@ function pieces(before,res,description){
     if(!alive||v!==version)return false;
     if(!w.GB46Atlas)throw new Error('Не загружен атлас противников v9');
     activeTypes=[...new Set(Object.values(s.u).filter(u=>u.bad).map(u=>u.t))].sort();
+    if(s.glade?.location==='manor'&&!activeTypes.includes('rat'))activeTypes.push('rat');
     const signature=activeTypes.join('|');
     if(started&&signature!==loadedTypes)view.screen46.stop();
     preferRemote=!!preferred&&preferred.origin!==root.origin;
@@ -11037,7 +11069,7 @@ function pieces(before,res,description){
     if(fill&&container.style.position==='relative')container.style.position=originalPosition
    }
    return {
-     show:(s,o)=>run('show',s,o),
+     show:(s,o)=>run('show',s,o),windupSplit:(t,k)=>view.screen46?.windupSplit(t,k),
      play:(part,o)=>run('play',part,o),
      configure(o={}){defaults={...defaults,...o};if(alive)view.screen46?.configure(defaults)},
      pick(x,y){return alive&&view.screen46?.pick(x,y)},
@@ -11082,6 +11114,7 @@ function create(api,{root,wrap,stage,strip,notice}){
  }
  const styles=doc.createElement('style');
  styles.textContent=`
+ #wrap #audience #astatus{z-index:14;bottom:7%;width:max-content;max-width:80%;color:#ffe2a0;font:bold clamp(15px,1.4vw,32px)/1.3 Georgia,serif;pointer-events:none}
  #wrap #audience #aresult{display:block;top:calc(50% - var(--u)*19.1);width:calc(var(--u)*66.25);max-width:none;height:auto;background:none;padding:0;border:none;box-shadow:none}
  #wrap[data-mode=tactics] #audience #aresult{top:5.3%}
  #wrap.cinematic[data-mode=tactics]:has(#aresult:not([hidden])) #map>canvas{top:18%;height:77%}
@@ -11180,7 +11213,7 @@ function create(api,{root,wrap,stage,strip,notice}){
   const left=live.phase==='dice'&&live.need?.kind==='defense'?7000:deadline-performance.now();
   if(left<=0){hideResult();return}
   // Original art, three seconds of reading time. In combo both views start together.
-  const withCard=shown.final&&format!=='line'&&!!g.gbRollResult46;
+  const withCard=shown.final&&format!=='line'&&!!g.gbRollResult46&&!(shown.ev.riff&&format==='combo');
   const showLine=!shown.final||format!=='card'||!g.gbRollResult46;
   result.hidden=!showLine;
   box.classList.toggle('combo',showLine);
@@ -11228,12 +11261,13 @@ function create(api,{root,wrap,stage,strip,notice}){
   const song=!def&&['song','inspiring','march'].includes(c.type);
   const heal=!def&&c.type==='heal';
   const remote=!!g.GITHUB_URL,portrait=song||heal;
-  const art=seal?'':song?(g.GB46Offline?.b_card_chord||(g.GITHUB_URL||'')+'assets/animations/combat/shared/cards/card_chord.webp'):
+  const riff=song&&r.type==='song';
+  const art=(seal||riff)?'':song?(g.GB46Offline?.b_card_chord||(g.GITHUB_URL||'')+'assets/animations/combat/shared/cards/card_chord.webp'):
       heal?(g.GITHUB_URL||'')+'assets/gear/spells/healing_hand.webp':
       (c.type==='spin'&&!def&&outcome==='hit')?
       (g.GITHUB_URL||'')+'assets/cards_def_attack/warrior/card_warrior_razmah.png':
       g.resolveCard?.({cls,isRogue:cls==='rogue',outcome,rng:()=>((seed*1664525+1013904223)>>>0)/4294967296})||'';
-  const ev={who,targetName,raw,total,outcome:verdict,illustrated46:!!art,card:art,portrait,remote,damage:c.damage,pair,
+  const ev={who,targetName,raw,total,riff,outcome:verdict,illustrated46:!!art,card:art,portrait,remote,damage:c.damage,pair,
     defenseOutcome:def?c.outcome:miss?'miss':null,tags:threshold?[...tags,{text:threshold,kind:'crit'}]:tags};
   if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
   shown={ev,final,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,def?'':targetName,pair,raw,note,total,threshold,verdict].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
@@ -11270,6 +11304,10 @@ function create(api,{root,wrap,stage,strip,notice}){
    }
    const fx=active&&JSON.parse(t.event.fx);
    if(active){
+    if(held?.id===key&&held.preparing){
+     await held.preparing;
+     if(v!==ticket)return;
+    }
     const isHeld=held?.id===key&&held.done;
     const source=isHeld?held.pose:JSON.parse(t.event.before);
     const motion=isHeld?{...fx,trail:null,events:fx.events.filter(e=>e.type!=='move')}:fx;
@@ -11279,19 +11317,24 @@ function create(api,{root,wrap,stage,strip,notice}){
     const w=t.windup,a=s.u[w.actor],b=s.u[w.target],v0=g.GBDuel46.plan(s,t.pending.action,t.pending.target);
     const dest=v0?.trail?.p??a.p;
     const pose={...s,u:{...s.u,[a.id]:{...a,p:dest,dir:(b.p%11)>=(dest%11)?1:-1}}};
-    held={id:w.id,pose,info:w};
-    if(v0?.trail?.path?.length>1)await screen.play({before:s,after:pose,fx:{actor:a.id,target:b.id,action:'retreat',trail:v0.trail,guards:[],events:[],victims:[]}},{...config(),hold46:null,finish46:null});
-    if(v!==ticket)return;
-    await screen.show(pose,{...config(),hold46:w,finish46:null});
-    if(v===ticket)held.done=true
+    const slot=held={id:w.id,pose,info:w};
+    slot.preparing=(async()=>{
+     const prepareDrop=a.t==='direwolf'&&!a.ballDropped&&!a.enraged&&!a.howled;
+     if(prepareDrop)pose.u[a.id].ballDropped=true;
+     if(prepareDrop||v0?.trail?.path?.length>1)await screen.play({before:s,after:pose,fx:{actor:a.id,target:b.id,prepareDrop,action:'retreat',trail:v0.trail,guards:[],events:[],victims:[]}},{...config(),hold46:null,finish46:null});
+     if(held!==slot||!screen)return;
+     await screen.show(pose,{...config(),hold46:w,finish46:null});
+     if(held!==slot)return;
+     const q=screen.windupSplit?.(a.t,w.key);
+     if(q)await new Promise(done=>setTimeout(done,Math.ceil((q.end-q.start+1)*1000/24)));
+     slot.done=true
+    })();
+    await slot.preparing
    }else {held=null;await screen.show(s,{...config(),hold46:null,finish46:null})}
    if(v!==ticket)return;
    screen.configure(config());
    if(retry.hidden)say('');
-   if(fx){
-    const departures=fx.events.filter(e=>e.type==='flee');
-    if(departures.length)say(departures.map(e=>e.txt).join(' '),4500)
-   }
+
   }catch(e){
    if(v!==ticket)return;
    // Preserve the resolved turn even when a single clip could not be played.
@@ -11305,6 +11348,22 @@ function create(api,{root,wrap,stage,strip,notice}){
     if(t.last&&lastFinal!==key){
      lastFinal=key;
      calc({...t.last,id:t.last.id+'-final'},true)
+    }
+    // The victory screen replaces the battlefield as soon as the last viewer acknowledges.
+    // Show the confirmed flight after the blow, including when every surviving animal fled.
+    const committed=JSON.parse(t.event.fx);
+    const fled=committed.events.filter(e=>e.type==='flee');
+    if(fled.length){
+     const pack=fled.map(e=>s.u[e.actor]).filter(Boolean),wolf=pack[0]?.t==='wolf';
+     const title=wolf?'Лютоволк повержен':'Царский Пацюк повержен';
+     const names=pack.map(a=>a.name).join(', ');
+     const numbers=pack.map(a=>a.name.match(/^(?:Нажористый Пацюк|Дикий Волк|Волк|Пацюк)\s*№?\s*(\d+)$/i)?.[1]);
+     const group=numbers.every(Boolean)?(wolf?'Волки':'Крысы')+' № '+numbers.slice(0,-1).join(', ')+' и '+numbers.at(-1):names;
+     const msg=pack.length>1?group+' испугались и убежали':
+       pack.length?names+' испугался и убежал':fled.map(e=>e.txt).join(' ');
+     say(title+'. '+msg,4100);
+     await new Promise(done=>setTimeout(done,3500));
+     if(v!==ticket)return
     }
     receipt(key,'ack')
    }

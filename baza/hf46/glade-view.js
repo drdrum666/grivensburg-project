@@ -1292,8 +1292,356 @@ const Canal=(()=>{
  }
  return {draw,prepare,props,obstacle,ready:()=>!!plates}
 })();
+
+const isManor=s=>s?.glade?.location==='manor'&&s.cfg?.field==='hall';
+const manor=(()=>{
+ const SW=1672,SH=941,KX=W/SW,KY=H/SH,BASE_HEIGHT=296;
+ let pending,plates;
+ catalog.chair={name:'Кресло графа',cover:true};
+const CornerRat=(()=>{
+  // entry time, right edge, near edge, range, time inward, sniff, time outward
+  const passes=[
+    [4,  false,false,88,.75,.76,.64],
+    [21, true, true, 196,.94,.49,.78],
+    [43, true, false,130,.73,.76,.68],
+    [59, false,true, 168,.88,.56,.71]
+  ];
+  // Distance at constant speed with a short braking section. Running poses
+  // are tied to the distance covered, so the feet also slow down at the end.
+  const stop=u=>u<.8?u/.9:1-(1-u)*(1-u)/.36;
+  function draw(g,t,low){
+    const now=t%76;
+    for(const [at,right,near,range,enter,wait,leave] of passes){
+      const dt=now-at,away=dt-enter-wait;
+      if(dt<0||away>=leave)continue;
+      const out=away>=0,rest=!out&&dt>=enter;
+      const u=out?stop(1-away/leave):rest?1:stop(dt/enter);
+      const k=near?.063:.051,reach=range+65;
+      const left=right!==out,x=right?1672+65-u*reach:u*reach-65;
+      const y=(near?903:397)+(near?-18:9)*u+(out?1:-1)*(near?10:4)*Math.sin(u*Math.PI);
+      const step=Math.floor((out?1-u:u)*reach/(k*1160)*12)%12;
+      const atlas=host.GB46Atlas,motion=atlas?.atlas?.rat?.motions?.run;
+      if(!motion)return;
+      const hop=0;
+      g.save();
+      g.imageSmoothingEnabled=true;g.imageSmoothingQuality=low?'low':'medium';
+      glow(g,x+3,y+1.3,k*610,k*105,'#240e09',.43,.05);
+      glow(g,x,y,k*415,k*59,'#170c07',.76/(1+hop*.22),.14);
+      g.translate(x,y-hop);if(!left)g.scale(-1,1);
+      if(rest)g.rotate(.011*Math.sin((dt-enter)*35));
+      g.globalAlpha*=.95;
+      atlas.draw(g,{type:'rat',action:rest?'rest':'run',frame:rest?0:Math.floor(step*motion.length/12),height:atlas.size.rat*k});
+      g.restore();
+      return;
+    }
+  }
+  return {draw}
+})();
+
+// Sun through the mullions, in the hall's native 1672 x 941 coordinates.
+const SalonLight=(()=>{
+ const {sin,cos,max,min,abs,exp}=Math, sat=x=>max(0,min(1,x));
+ const ramp=x=>(x=sat(x),x*x*(3-2*x));
+ const gate=(v,a,b,blur)=>ramp(.5+(v-a)/blur)*ramp(.5+(b-v)/blur);
+ // Two arched windows and the diagonal spill on the left-hand tapestry.
+ // Project the painted crossbars from the lit edge of each recess.
+ function shafts(x,y,i){
+   const d=x-(i?1302:546), h=y-d*.96, pen=14+max(0,d)*.10;
+   const panes=gate(h,-14,25,pen)*.47+gate(h,34,90,pen)*.92+
+    gate(h,101,151,pen)*.73+gate(h,163,238,pen)*.6;
+   const beam=ramp((d+45)/82)*(1-ramp((d-22)/346))*(1-ramp((y-264)/121));
+   const spill=i?0:(gate(y-x*.81,-27,31,33)+gate(y-x*.81,67,125,36)*.84+
+        gate(y-x*.81,-140,-92,30)*.73)*ramp((429-y)/110)*ramp((432-x)/103);
+   return spill+beam*(.15*gate(h,0,249,88)+panes)
+ }
+ function glow(x,w){return exp(-x*x/(w*w))}
+ function texture(x,y,w,h,fn){
+   const img=document.createElement('canvas'),scale=3;
+   img.width=Math.ceil(w/scale);img.height=Math.ceil(h/scale);
+   const c=img.getContext('2d'),pixels=c.createImageData(img.width,img.height);
+   for(let v=0,k=0;v<img.height;v++)for(let u=0;u<img.width;u++,k+=4){
+     const p=fn(x+(u+.5)*w/img.width,y+(v+.5)*h/img.height);
+     pixels.data[k]=p[0];pixels.data[k+1]=p[1];pixels.data[k+2]=p[2];pixels.data[k+3]=p[3]
+   }
+   c.putImageData(pixels,0,0);return {img,x,y,w,h}
+ }
+ function pane(i,x0,y0,w,h){
+   const cx=i?1218:462;
+   return texture(x0,y0,w,h,(x,y)=>{
+     const aura=glow(x-cx,113)*glow(y-114,175);
+     const air=shafts(x,y,i)+.27*gate(x,cx-76,cx+82,26)*gate(y,-3,240,36);
+     const edge=ramp((x0+w-x)/60)*ramp((y0+h-y)/75)*(x0?ramp((x-x0)/56):1);
+     return [255,214,136,edge*((i?25:42)*air+36*aura)]
+   })
+ }
+ // Long bands across the rug, then soft vertical reflections only on exposed stone.
+ function streaks(x,y){
+   const d=y-415,u=x-d*3.67,w=25+.29*abs(d);
+   const v=(gate(u,-33,78,w)*.68+gate(u,101,202,w)+gate(u,275,392,w)
+       +gate(u,485,582,w)*.57)*glow(d-17,89)*gate(x,19,837,170);
+   return [255,203,116,v*35*ramp((y-393)/28)*ramp((644-y)/83)]
+ }
+ function reflect(x,y){
+   const b=glow(x-310,42)*.91+glow(x-512,34)*.64+glow(x-696,31)*.72
+       +glow(x-941,33)*.82+glow(x-1304,39)*.39;
+   return [255,202,114,b*glow(y-914,28)*ramp((y-901)/8)*ramp((947-y)/17)*18]
+ }
+ function clouds(x,y){
+   const q=ramp((y-492)/80),mask=ramp((578-x)/74)*(1-q)+ramp((980-x)/243)*q;
+   const field=.76*glow(x-235,445)*glow(y-165,270)+.95*glow(x-380,590)*glow(y-547,196);
+   return [46,36,56,24*field*mask*ramp((785-y)/115)]
+ }
+ function point(){
+   const img=document.createElement('canvas');img.width=img.height=32;
+   const c=img.getContext('2d'),g=c.createRadialGradient(16,16,0,16,16,16);
+   g.addColorStop(0,'#fffdd5');g.addColorStop(.14,'#fff3bdef');g.addColorStop(.26,'#ffdf9185');
+   g.addColorStop(.48,'#ffc6642e');g.addColorStop(1,'#ffbe5500');
+   c.fillStyle=g;c.fillRect(0,0,32,32);return img
+ }
+ let maps,seed=8096;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ // Dust is advected slowly across fixed sunbeams. Depth controls speed, diameter and sharpness.
+ const dust=Array.from({length:226},(_,j)=>{
+   const side=j%4===0,depth=rand(),strip=j%4===1||j%4===2,
+    x=side?1165+rand()*380:strip?12+rand()*346:354+rand()*360,
+    y=strip?x*.81+[0,95,-115][j%3]+72*(rand()-.5):36+rand()*410;
+   return {x,y,p:rand()*6.283,s:2.75+depth*4.1+rand()*3.9,
+    rate:.125+rand()*.19,size:3.8+7.9*depth*depth,side:side?1:0,strip}
+ });
+ function draw(c,t,low,floor){
+   if(!maps)maps=[pane(0,0,0,605,467),pane(1,1110,0,562,468),texture(172,736,1290,205,reflect),
+     texture(0,385,1002,262,streaks),texture(0,0,990,795,clouds),point()];
+   const a=.53+.21*sin(.49*t+.8)+.16*sin(.207*t-.7)+.075*sin(.94*t+.4);
+   const b=.54+.25*sin(.46*t-.93)+.16*sin(.21*t+1.7)+.045*cos(1.02*t);
+   const room=.69*a+.31*b;
+   c.save();c.imageSmoothingEnabled=true;
+   const show=(i,alpha)=>{const q=maps[i];c.globalAlpha=alpha;c.drawImage(q.img,q.x,q.y,q.w,q.h)};
+   if(!floor)show(4,.78*(1-room));
+   if(floor){show(2,room);show(3,a)}
+   else{
+    show(0,.13+.77*a);show(1,b*.76+.10);
+    const n=low?152:dust.length;
+    for(let j=0;j<n;j++){
+     const {x:u,y:v,p,s,rate,size,side:i,strip}=dust[j],q=t*rate+p;
+     const x=u+19*sin(q)+12*cos(.57*q+3*p)+4*sin(q*1.96-p);
+     const rawY=v+s*t+13*sin(q*.93)+7*sin(q*1.7-2*p);
+     const y=strip?v+26*sin(q*.71+p)+9*cos(1.44*q-p):((rawY+470)%470);
+     let ray=shafts(x,y,i);
+     const field=ray+.15*glow(x-(i?1218:462),94)+.18*glow(x-(i?1360:529),105)*glow(y-265,143);
+     const fade=gate(y,35,431,70)*gate(x,3,1669,34);
+     const power=fade*min(1,field*1.63)*(.62+.22*sin(q*2.2)+.16*cos(q*4.4+p))*(.75+(i?b:a)*.35);
+     if(power<.052)continue;
+     c.globalAlpha=sat(power*1.22);c.drawImage(maps[5],x-size*.5,y-size*.5,size,size);
+     if(size>6){
+      c.globalAlpha=sat(power*.87);c.fillStyle='#fff1bb';
+      c.beginPath();c.ellipse(x,y,size*.097,size*.062,q*2.9,0,Math.PI*2);c.fill()
+     }
+    }
+   }
+   // Local glints on the small objects on the enlarged carpet.
+   for(const [x,y,start,period] of [[363,393,3.6,39],[1160,570,12.5,51],[524,632,21,45],[1286,446,32,58]]){
+     if((y>=490)!==floor)continue;
+     const age=(t+period-start)%period;
+     if(age>1.14)continue;
+     const k=sin(age*2.756)**4;
+     c.globalAlpha=.74*k;c.drawImage(maps[5],x-8,y-6,16,12);
+     c.globalAlpha=.51*k;c.drawImage(maps[5],x-11,y-1.5,22,3)
+   }
+   c.restore()
+ }
+ return {draw}
+})();
+
+// All landmarks are local to the retouched 595 × 422 Matilda layer in the PSD.
+// The jaw and pinna pivot on the head. The upper lip remains locked to the nose.
+const Matilda=(()=>{
+ const {sin,cos,PI,max,min}=Math, tau=2*PI;
+ const mix=(x,y,t)=>x+(y-x)*t;
+ const smooth=n=>(n=min(1,max(n,0)),n*n*(3-2*n));
+ let rig;
+ function setup(){
+   const body=plates[2],green=plates[3];
+   const plane=(w,h)=>{const s=document.createElement('canvas');s.width=w;s.height=h;return s};
+   const still=plane(595,422),b=still.getContext('2d');b.drawImage(body,0,0);
+   function detach(d,x,y,w,h){
+     const p=new Path2D(d),sprite=plane(w,h),j=sprite.getContext('2d');
+     j.translate(-x,-y);j.clip(p);j.drawImage(body,0,0);
+     b.save();b.globalCompositeOperation='destination-out';b.fill(p);b.restore();
+     return {sprite,x,y}
+   }
+   const chin={sprite:plane(80,48),x:492,y:174};
+   // Lap the turning jaw under the cheek. Leave the cheek and the lit part of the muzzle intact.
+   const j=chin.sprite.getContext('2d');j.translate(-492,-174);
+   j.save();
+   j.clip(new Path2D('M494 184 Q512 183 518.8 190 C524 200 540 195 560 188 L568 228 L490 228 Z'));
+   j.drawImage(body,0,0);j.restore();
+   const feather=j.createLinearGradient(496,0,526,0);
+   feather.addColorStop(0,'#0000');feather.addColorStop(.40,'#0005');feather.addColorStop(1,'#000');
+   j.globalCompositeOperation='destination-in';j.fillStyle=feather;j.fillRect(492,174,80,48);
+   b.save();b.globalCompositeOperation='destination-out';
+   b.fill(new Path2D('M526 196 Q536 197.5 560 188 L565 227 H530 Z'));b.restore();
+   const pinna=detach('M540 83 Q552 79 558 72 H595 V128 H556 Q557 115 555 99 Q553 88 540 83Z',538,70,57,61);
+   const sprig=plane(23,49);sprig.getContext('2d').drawImage(green,0,0,23,49,0,0,23,49);
+   const tuft=plane(91,71);tuft.getContext('2d').drawImage(green,23,0,91,71,0,0,91,71);
+   return {still,chin,pinna,sprig,tuft}
+ }
+ // Draw the eyelid over the actual iris only, preserving the original gaze and lashes.
+ function eyelid(g,v,far){
+   if(v<.001)return;
+   g.save();g.translate(far?551.4:481.8,far?109.7:113.9);
+   if(far){g.rotate(-.38);g.scale(-.321,.715)}
+   const lid=new Path2D('M-13.7 .3 C-10 -11.8 4 -11.5 12.8 4 Q13 6 11 6.9 C-1 9.7 -12.4 9 -13.7 .3Z');
+   g.clip(lid);
+   const skin=g.createLinearGradient(0,-8,1,8);
+   skin.addColorStop(0,far?'#261714':'#40251e');skin.addColorStop(.52,far?'#372324':'#654136');
+   skin.addColorStop(.9,far?'#211415':'#43251e');skin.addColorStop(1,'#2d170f');
+   const a=mix(-11.1,7.64,v),b=mix(-10.9,9.95,v),e=4.7+v*1.5;
+   const lower=mix(8.8,7.6,v);
+   g.beginPath();g.moveTo(-15,-14);g.lineTo(-14,-.5);g.bezierCurveTo(-9,a,2,b,13.4,e);g.lineTo(15,-14);
+   g.closePath();g.fillStyle=skin;g.fill();
+   g.fillStyle=far?'#241517':'#4d2d26';g.beginPath();g.moveTo(-14,-.5);g.bezierCurveTo(-9,lower,1,lower+2.2,13.4,e);
+   g.lineTo(14,13);g.lineTo(-16,13);g.fill();
+   g.beginPath();g.moveTo(-14,-.5);g.bezierCurveTo(-9,a,2,b,13.4,e);g.lineWidth=2.2;g.strokeStyle='#1b0b0c';g.stroke();
+   g.restore()
+ }
+ const blinks=[[2.5,.245],[7.4,.27],[7.87,.19],[14.3,.27],[18.62,.247],[26.5,.31],[32.1,.24],[36.5,.23],[42.24,.27],[49.95,.29],[50.42,.235],[57.34,.22],[63.44,.28],[68.07,.205],[75.62,.29]];
+ function lids(t){
+   let v=0;
+   for(const [at,len] of blinks){
+     const d=(t%81.7)-at;
+     if(d>=0&&d<len){v=smooth(min(d/(len*.33),(len-d)/(len*.48)));break}
+   }
+   return v
+ }
+ function flick(t){
+   let f=0;
+   for(const trigger of [3.93,12.9,22.66,23.14,35.8,41.5,55.3]){
+     const dt=(t%61.6)-trigger;
+     if(dt>=0&&dt<.72)f+=.29*sin(13.6*dt)*Math.exp(-5.6*dt)*smooth((.72-dt)/.18)
+   }
+   return f
+ }
+ function draw(g,t){
+   if(!rig)rig=setup();
+   const {still,chin,pinna,sprig,tuft}=rig;
+   g.save();
+   g.scale(1672/3840,941/2160);g.translate(1622,327);
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
+   const phase=tau*(.89*t+.047*sin(2.1*t)+.083*sin(.731*t));
+   const pause=(t+2.2)%12.85;
+   const force=(.93+.07*cos(1.93*t))*(1-.966*smooth((pause-10.33)/.67)*smooth((12.82-pause)/.6));
+   const drop=((1-cos(phase))*.5)**1.25*force;
+   const lateral=3.65*(sin(phase-.34)+.33)*force;
+   const a=.116*drop,dx=lateral+.55*drop;
+   g.save();g.translate(548.5,91.5);g.rotate(flick(t));g.translate(-548.5,-91.5);
+   g.drawImage(pinna.sprite,pinna.x,pinna.y);g.restore();
+   // Throat backing stays under the parted lips, never over the muzzle.
+   const inner=g.createLinearGradient(532,187,534,206);
+   inner.addColorStop(0,'#1a0a09');inner.addColorStop(.58,'#361515');inner.addColorStop(1,'#6a3230');
+   g.beginPath();g.moveTo(520,192.5);g.quadraticCurveTo(527,189,535,189.8);g.lineTo(556.2,185.8);
+   g.lineTo(555+dx,195.8+drop*6.68);g.quadraticCurveTo(548+dx,203+drop*6.45,534+dx,203+drop*3.7);
+   g.lineTo(520,202);g.closePath();g.fillStyle=inner;g.fill();
+   g.save();g.translate(500+dx,183);g.rotate(a);g.translate(-500,-183);
+   g.drawImage(chin.sprite,chin.x,chin.y);g.restore();
+   g.drawImage(still,0,0);
+   const v=lids(t);eyelid(g,v,false);eyelid(g,v,true);
+   // Grass held at the corner of the mouth swings slightly behind the chewing stroke.
+   g.save();g.translate(558+.63*dx,190+.54*drop*6.8);
+   g.rotate(.113*sin(phase-.67)*force+.021*sin(t*2.3)-.018);
+   g.drawImage(tuft,-16,-6);g.restore();
+   g.save();g.translate(530+dx,202+drop*3.65);g.rotate(-.08*sin(phase-.25)*force);
+   g.drawImage(sprig,-11,-18);g.restore();
+   g.restore()
+ }
+ return {draw}
+})();
+const RoomPlate=(()=>{
+ let cache;
+ function paint(g){
+   const m=g.getTransform(),w=g.canvas.width,h=g.canvas.height;
+   g.imageSmoothingEnabled=true;
+   const stable=Math.abs(m.a*1672-w)<.01&&Math.abs(m.d*941-h)<.01&&w<2950;
+   if(stable){
+     if(!cache||cache.width!==w||cache.height!==h){
+       cache=document.createElement('canvas');cache.width=w;cache.height=h;
+       const c=cache.getContext('2d',{alpha:false});c.imageSmoothingQuality='high';
+       c.drawImage(plates[0],0,0,w,h)
+     }
+     g.drawImage(cache,0,0,1672,941)
+   }else{
+     g.imageSmoothingQuality='medium';g.drawImage(plates[0],0,0,1672,941)
+   }
+ }
+ return {paint}
+})();
+function renderRoom(g,t,critters=false,low=true){
+ g.save();RoomPlate.paint(g);
+ Matilda.draw(g,t);
+ SalonLight.draw(g,t,low,false);
+ SalonLight.draw(g,t,low,true);
+ if(critters)CornerRat.draw(g,t,low);
+ g.restore()
+}
+
+function chairBase(q){return q.points[2][1]-.15*(q.points[2][1]-q.points[0][1])}
+function fullHeight(y,scale){return BASE_HEIGHT*(1+.00046*(y-670))*scale}
+// Optical bounds of the upholstery and four feet, without the alpha padding.
+const seatBox=[3,1,353,529];
+function chairSize(q){
+ const y=chairBase(q),h=.70*fullHeight(q.foot,Glade.unitScale(q.rows));
+ return {x:q.x,y,h,w:h*seatBox[2]/seatBox[3]}
+}
+function seatArt(c,q,figures){
+ const img=plates[1],{x,y,h,w}=chairSize(q);
+ const hides=figures.some(u=>Math.abs(u.x-x)<.65*w&&u.y<y&&u.y>y-h);
+ c.save();
+ // Contact shadows under each of the four carved feet and a softer one cast to the right.
+ glow(c,x+w*.08,y-h*.034,w*.68,h*.105,'#2b100c',.66,.11);
+ glow(c,x+.20*w,y-h*.052,w*.71,h*.085,'#250e0b',.40,.09,.065);
+ for(const [dx,dy] of [[-.35,-.072],[-.146,-.003],[.184,-.112],[.438,-.041]])
+  glow(c,x+dx*w,y+dy*h,.114*w,h*.017,'#160609',.97,.23);
+ const key=hides?'behind':'normal';
+ let texture=seatArt.cache?.[key];
+ if(!texture){
+  texture=buffer(img.width,img.height);const t=texture.getContext('2d');t.drawImage(img,0,0);
+  t.globalCompositeOperation='source-atop';t.fillStyle='#30131a36';t.fillRect(0,0,img.width,img.height);
+  const fade=t.createLinearGradient(0,img.height,0,0);
+  fade.addColorStop(0,'#000');fade.addColorStop(hides?.22:.70,'#000');fade.addColorStop(hides?.57:.9,hides?'#0008':'#000e');fade.addColorStop(1,hides?'#0005':'#000a');
+  t.globalCompositeOperation='destination-in';t.fillStyle=fade;t.fillRect(0,0,img.width,img.height);
+  (seatArt.cache??={})[key]=texture
+ }
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(texture,...seatBox,x-w/2,y-h,w,h);c.restore()
+}
+
+ function prepare(){
+  if(!pending)pending=Promise.all(host.GrivensburgManorArt.map(async src=>{
+   const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error('Ошибка загрузки зала'));im.src=src});return im
+  })).then(images=>{plates=images}).catch(e=>{pending=null;throw e});
+  return pending
+ }
+ function props(s){
+  const src=s.glade.objects;
+  if(layouts.has(src))return layouts.get(src);
+  const {xx,yy,xs,feetY}=Glade.project(s.rows,SW,SH);
+  const objects=src.map(o=>{
+   const {c,r}=o,q={rows:s.rows,x:xs[c],foot:feetY[r],points:[[xx[c],yy[r]],null,[xx[c+1],yy[r+1]]]};
+   const {x,y,w,h}=chairSize(q);
+   return {id:'@'+o.id,prop44:true,manor:true,q,x:x*KX,y:y*KY,foot:y*KY,w:w*KX,h:h*KY,b:{type:o.key}}
+  });
+  layouts.set(src,objects);return objects
+ }
+ function draw(c,s,time=0,low=true,critters=false){
+  c.save();c.scale(KX,KY);renderRoom(c,time,critters,low);c.restore()
+ }
+ function obstacle(c,g,actors){
+  const figures=actors.filter(a=>!a.dead&&!a.collapsed&&a.opacity!==0).map(a=>({x:a.x/KX,y:a.y/KY}));
+  c.save();c.scale(KX,KY);seatArt(c,g.q,figures);c.restore()
+ }
+ return {draw,prepare,props,obstacle,ready:()=>!!plates}
+})();
 const projects={3:Glade.project(3),5:Glade.project(5),7:Glade.project(7)};
-const projection=s=>isSewer(s)||s?.glade?.location==='wolf-glade'&&s.cfg?.field==='forest'?projects[s.rows]:null;
+const projection=s=>isManor(s)||isSewer(s)||s?.glade?.location==='wolf-glade'&&s.cfg?.field==='forest'?projects[s.rows]:null;
 const art={},loaded=new Map(),materials=new Map(),layouts=new WeakMap();
 const pathOf=(o,n)=>(catalog[o.key].byRows?.[n]||catalog[o.key].file).split('/').pop();
 function request(name){
@@ -1311,8 +1659,8 @@ function files(s,motion){
  if(motion)list.push('raven-heads.webp','raven-source.webp');
  return list
 }
-function prepare(s,motion=false){return isSewer(s)?sewer.prepare():projection(s)?Promise.all(files(s,motion).map(request)):Promise.resolve()}
-function ready(s){return isSewer(s)?sewer.ready():files(s,false).every(name=>!!art[name])}
+function prepare(s,motion=false){return isManor(s)?manor.prepare():isSewer(s)?sewer.prepare():projection(s)?Promise.all(files(s,motion).map(request)):Promise.resolve()}
+function ready(s){return isManor(s)?manor.ready():isSewer(s)?sewer.ready():files(s,false).every(name=>!!art[name])}
 function material(name,key){
  if(materials.has(name))return materials.get(name);
  const src=art[name],w=src.width,h=src.height;
@@ -1340,6 +1688,7 @@ function material(name,key){
 }
 // Кэш привязан к исходным объектам. В снимок игры не записываем ни Canvas, ни служебные поля.
 function props(s){
+ if(isManor(s))return manor.props(s);
  if(isSewer(s))return sewer.props(s);
  const objects=s.glade.objects;
  if(layouts.has(objects))return layouts.get(objects);
@@ -1361,6 +1710,7 @@ function cast(c,g){
  glow(c,x,g.b-1,span*.82,ry*.5,'#080512',.7,.1)
 }
 function obstacle(c,g,actors=[],frames,atlas){
+ if(g.manor)return manor.obstacle(c,g,actors);
  if(g.sewer)return sewer.obstacle(c,g,actors);
  const {l,top,w,h,img,base}=g;
  // Силуэт живой модели берётся из её же текущего кадра, включая шаг и взмах.
@@ -1414,7 +1764,7 @@ function obstacle(c,g,actors=[],frames,atlas){
  c.drawImage(src,l,top,w,h)
 }
 function foreground(c,s){
- if(isSewer(s))return;
+ if(isManor(s)||isSewer(s))return;
  const raised=s.glade.objects.map(o=>catalog[o.key].edge);
  for(const [k,side,x] of [['L','left',0],['R','right',1040]]){
   const selected=s.glade.foreground?.[side];
@@ -1423,6 +1773,7 @@ function foreground(c,s){
  }
 }
 function background(c,s){
+ if(isManor(s))return manor.draw(c,s);
  if(isSewer(s))return sewer.draw(c,s);
  c.drawImage(art.plate,0,0,W,H);
  for(const o of props(s))cast(c,o)
@@ -1457,7 +1808,7 @@ function tracker(canvas){
   hide();hover=o;if(t.redraw)requestAnimationFrame(t.redraw);
   const d=catalog[o.key];
   box=doc.createElement('aside');box.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;max-width:min(264px,80vw);box-sizing:border-box;padding:8px 12px;border:1px solid #98764b;border-radius:6px;background:#15131af5;color:#f6e5c4;font:14px/1.32 Georgia,serif;box-shadow:0 4px 12px #0009;white-space:pre-line';
-  box.textContent=d.name+' · '+o.blocked.map(q=>'АБВГДЕЖЗИКЛ'[q.c]+(q.r+1)).join(', ')+'\n'+(d.cover?'Встаньте рядом так, чтобы куст был между вами и стрелком. Под верхушкой можно пройти.':o.key==='pillar'?'Нельзя пройти или выстрелить сквозь колонну.':o.key==='oak'?'Нельзя пройти или выстрелить сквозь дуб.':'Нельзя пройти. Укрытия не даёт.');
+  box.textContent=d.name+' · '+o.blocked.map(q=>'АБВГДЕЖЗИКЛ'[q.c]+(q.r+1)).join(', ')+'\n'+(o.key==='chair'?'Нельзя пройти. Если цель стоит вплотную за креслом, выстрел через него получает −1 к атаке. На магию не влияет.':d.cover?'Встаньте рядом так, чтобы куст был между вами и стрелком. Под верхушкой можно пройти.':o.key==='pillar'?'Нельзя пройти или выстрелить сквозь колонну.':o.key==='oak'?'Нельзя пройти или выстрелить сквозь дуб.':'Нельзя пройти. Укрытия не даёт.');
   doc.body.append(box);
   box.style.left=clamp(e.clientX-box.offsetWidth*.5,4,doc.documentElement.clientWidth-box.offsetWidth-4)+'px';
   box.style.top=(e.clientY>box.offsetHeight+17?e.clientY-box.offsetHeight-12:e.clientY+12)+'px';
@@ -1498,6 +1849,7 @@ function create(canvas){
  }
  async function open(s){
   if(!projection(s)){close();return}
+  if(isManor(s)){close();await manor.prepare();return}
   if(isSewer(s)){close();await sewer.prepare();return}
   await prepare(s,true);
   if(!weather){
@@ -1506,7 +1858,7 @@ function create(canvas){
   }
  }
  function enter(s){
-  const g=s.glade;if(!g||!weather||isSewer(s))return;
+  const g=s.glade;if(!g||!weather||isSewer(s)||isManor(s))return;
   if(!woods){woods=makeWoodsSound();previous=null;audio(enabled,volume,paused)}
   if(g.battleId!==battle){battle=g.battleId;phase=null;start=-20}
   if(g.phase===phase)return;
@@ -1526,12 +1878,13 @@ function create(canvas){
   tick(ms){if(!paused)clock+=Math.min(.12,ms/1000)},
   get reveal(){return phase==='alpha'?smooth((clock-start-.27)/.85):1},
   draw(c,s,low){
+   if(isManor(s))return manor.draw(c,s,clock,low,true);
    if(isSewer(s))return sewer.draw(c,s,clock,low);
    c.drawImage(art.plate,0,0,W,H);events.draw(c,clock);
    weather.draw(c,clock,phase==='alpha'?smooth((clock-start)/2.65):0,clock-start,low);
    ravens.draw(c,clock);for(const o of props(s))cast(c,o)
   },
-  front(c,s,cam){foreground(c,s);shields(c,s,cam,isSewer(s)?null:poke)}
+  front(c,s,cam){foreground(c,s);shields(c,s,cam,(isSewer(s)||isManor(s))?null:poke)}
  }
 }
 host.WolfGladeView={create,projection,props,prepare,ready,background,obstacle,foreground,shields,reset};

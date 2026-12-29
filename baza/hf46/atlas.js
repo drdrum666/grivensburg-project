@@ -1032,7 +1032,7 @@ async function unpack(url,type,q){
  const images={},red={},jaw={},motions={},dims={};
  const poses=Object.keys(d.dims);
  if(type==='direwolf')poses.push('props');
- await Promise.all(poses.map(async p=>{
+ for(let i=0;i<poses.length;i+=6)await Promise.all(poses.slice(i,i+6).map(async p=>{
   const image=new Image();
   image.src='data:image/webp;base64,'+webp[p];
   await image.decode();

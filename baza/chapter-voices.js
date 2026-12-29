@@ -2,23 +2,10 @@
 (function (w) {
     'use strict';
     const root = 'sounds/voice/chapter_1/';
-    const published = 'https://drdrum666.github.io/grivensburg-project/' + root;
-    const repository = 'https://raw.githubusercontent.com/drdrum666/grivensburg-project/main/' + root;
     const filename = /^[a-z_]+\/(ru|en)\/g1_[a-z0-9_]+\.mp3$/;
-    function online(file, base) {
-        if (!filename.test(file)) return '';
-        // Custom web catalogues retain their own origin. Both official hosts serve the same files.
-        const dir = String(base || '');
-        return new URL(file, /^https?:\/\//i.test(dir) && dir !== repository ? dir : published).href;
-    }
-    function url(file, base) {
+    function url(file) {
         if (!filename.test(file || '')) return '';
-        // Local HF46.1 takes are available even when older assets use GitHub.
-        if (["spirit/ru/g1_p02_s19_t04_ru.mp3","spirit/ru/g1_p03_s31_t03_ru.mp3","spirit/ru/g1_p03_s31_t04_ru.mp3","spirit/ru/g1_p04_s39_t02_ru.mp3","spirit/ru/g1_p04_s39_t03_ru.mp3","bandit/ru/g1_p04_s39_b01_ru.mp3","soldier/ru/g1_p02_s19_g01_ru.mp3","soldier/ru/g1_p02_s19_g03_ru.mp3","spirit/ru/g1_p02_s19_t01_ru.mp3","spirit/ru/g1_p02_s19_t02_ru.mp3","spirit/ru/g1_p04_s39_t01_ru.mp3"].includes(file) &&
-            (!base || [repository, published].includes(String(base))) &&
-            /^(file|https?):/.test(document.baseURI))
-            return new URL(root + file, document.baseURI).href;
-        return w.ASSET_MODE === 'offline' ? new URL(root + file, w.GrivensburgSceneAssets.base).href : online(file,base);
+        return new URL(root+file,document.baseURI).href;
     }
     function sources(src, rec) {
         let original;
@@ -27,7 +14,7 @@
         const file = rec?.file || (index >= 0 ? original.pathname.slice(index+root.length+1) : '');
         if (!filename.test(file)) return ['http:','https:'].includes(original.protocol) ? [original.href] : [];
         const query = rec?.revision ? '?v=' + encodeURIComponent(rec.revision) : original.search;
-        const all = [url(file,rec?.base), online(file,rec?.base), new URL(file,published).href, new URL(file,repository).href];
+        const all = [url(file)];
         return [...new Set(all.filter(Boolean).map(u=>u+query))];
     }
 
@@ -105,5 +92,5 @@
         box.lang = value.lang;
         box.textContent = value.speaker + ' — ' + value.text;
     }
-    w.GrivensburgVoices = { url, online, sources, watchPicture, caption };
+    w.GrivensburgVoices = { url, online:url, sources, watchPicture, caption };
 })(window);

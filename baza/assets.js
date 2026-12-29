@@ -82,44 +82,13 @@
    ═══════════════════════════════════════════════════════════ */
 
 (function (w) {
-    var ONLINE = 'https://drdrum666.github.io/grivensburg-project/';
-    var OFFLINE = '';            /* пусто = рядом с html: site/assets/... */
-    var KEY = (w.location && w.location.protocol === 'file:') ? 'grivensburg_assets_hf42_portable' : 'grivensburg_assets_39';
+    // The portable edition always uses the catalogue next to the three HTML pages.
+    var mode='offline',OFFLINE='';
+    w.ASSET_MODE=mode;
+    w.GITHUB_URL='';
+    w.setAssetMode=next=>next==='offline';
+    w.toggleAssetMode=()=>false;
 
-    function read() {
-        try {
-            var v = w.localStorage && w.localStorage.getItem(KEY);
-            return v === 'offline' ? 'offline' : 'online';
-        } catch (e) { return 'online'; }   /* localStorage закрыт — работаем из сети */
-    }
-
-    /* Адрес можно задать и ссылкой: ?assets=offline. Нужно стримеру и
-       клиенту, у которых своей кнопки нет. Выбор запоминается. */
-    try {
-        var q = new URLSearchParams(w.location && w.location.search || '');
-        var forced = q.get('assets');
-        if (forced === 'offline' || forced === 'online') {
-            w.localStorage.setItem(KEY, forced);
-        }
-    } catch (e) { /* не вышло — не страшно */ }
-
-    var mode = /^(content|blob|data):$/.test(w.location?.protocol) ? 'online' : read();
-
-    w.ASSET_MODE = mode;
-    w.GITHUB_URL = (mode === 'offline') ? OFFLINE : ONLINE;
-
-    /* Переключить и перезагрузить. Зовёт кнопка в дашборде. */
-    w.setAssetMode = function (next) {
-        try { w.localStorage.setItem(KEY, next === 'offline' ? 'offline' : 'online'); }
-        catch (e) { return false; }
-        if (w.location && w.location.reload) w.location.reload();
-        return true;
-    };
-    w.toggleAssetMode = function () {
-        return w.setAssetMode(read() === 'offline' ? 'online' : 'offline');
-    };
-
-    /* Достроить путь. Готовые ссылки не трогаем. */
     w.assetUrl = function (path) {
         if (!path) return '';
         var p = w.gbArtPath(String(path));

@@ -416,7 +416,7 @@ const surfaces={"wolves": "data:image/webp;base64,UklGRt7vAQBXRUJQVlA4WAoAAAAgAA
    Координаты всех миниатюр даны в сетке по 128 единиц на сторону. */
 (function (host) {
 'use strict';
-const names = {heap:'Куча крысиного помёта',tree:'Старый дуб',stone:'Камень',pillar:'Колонна',table:'Обеденный стол',sofa:'Диван с коровьей шкурой'};
+const names = {heap:'Куча крысиного помёта',tree:'Старый дуб',stone:'Камень',pillar:'Колонна',table:'Обеденный стол',sofa:'Диван с коровьей шкурой',chair:'Кресло графа'};
 const cache=new Map(), TAU=Math.PI*2;
 function miniature(c,kind,v){
   let n=4235+1399*v;
@@ -448,6 +448,29 @@ function miniature(c,kind,v){
   const nail=(x,y,r=2)=>dot(x,y,r,r,radial(x-.35*r,y-.4*r,r*1.25,'#fff9d0','#dfad59','#66391d','#402514'),'#381611',.9);
   const gold=(x,y,x2,y2)=>grad(x,y,x2,y2,'#79421f','#fad28d','#bd7532','#603416','#e1a458');
   c.lineJoin='round';c.lineCap='round';
+
+  function chair(){
+    shadow(3,5,65,62);
+    rect(-47,-46,98,94,12,gold(-30,-45,23,49),'#210e08',4);
+    rect(-38,-37,85,76,11,radial(12,-8,55,'#d95b40','#992026','#4e0813','#2b0b10'),'#522310',3);
+    rect(-34,-32,77,65,9,null,'#e88e4c',1.7);
+    for(const [x,y] of [[-12,-14],[18,-14],[3,0],[-12,14],[18,14]]){
+      around(x,y,0,()=>{
+        line('M-8 -8L8 8M-8 8L8 -8','#490c1588',1.8);
+        dot(0,0,5,5,radial(0,0,5,'#21060a','#45051000'));
+        nail(0,0,2.4)
+      })
+    }
+    for(const side of [-1,1])around(0,side*41,0,()=>{
+      rect(-42,-11,91,22,10,gold(0,-11,0,11),'#38140b',2.8);
+      rect(-39,-8,80,16,7,grad(0,-8,0,8,'#74121c','#de6147','#941820','#480711'),'#471009',1.7);
+      nail(44,0,8);nail(44,0,3.6)
+    });
+    shape('M-22 -46Q-37 0 -22 46Q-46 63 -53 36Q-65 0 -53 -36Q-47 -63 -22 -46Z',gold(-58,0,-20,0),'#291108',3);
+    shape('M-29 -42Q-43 0 -29 42Q-49 48 -50 0Q-49 -48 -29 -42Z',grad(-51,0,-32,0,'#4d0912','#d55139','#7e131e','#3c090d'),'#55200c',2);
+    for(const y of [-43,43])nail(-39,y,6);
+    shape('M-62 0L-54 -12L-48 0L-54 12Z',gold(-61,-5,-50,4),'#522310',1.5)
+  }
 
   function heap(){
     c.scale(v%2?-1:1,1);
@@ -670,7 +693,7 @@ function miniature(c,kind,v){
       })
     }
   }
-  ({heap,tree,table,sofa})[kind]()
+  ({heap,tree,table,sofa,chair})[kind]()
 }
 
 function drawTerrain(c,s,A){
@@ -680,7 +703,7 @@ function drawTerrain(c,s,A){
     if(type==='pillar'||type==='stone'){
       host.drawProp(c,type,vx,vy,Math.min(w,h)*.437);return
     }
-    if(!['heap','tree','table','sofa'].includes(type))return;
+    if(!['heap','tree','table','sofa','chair'].includes(type))return;
     const v=(type==='tree'||type==='heap')?(x*7+y*13)&3:0;
     const key=type+':'+v;
     let src=cache.get(key);
@@ -692,7 +715,10 @@ function drawTerrain(c,s,A){
       pen.translate(sw/2,sh/2);pen.scale(2,2);miniature(pen,type,v);
       cache.set(key,src)
     }
-    c.drawImage(src,x*w,y*h,w*cols,h*rows)
+    if(type==='chair'){
+      const size=Math.min(w*cols,h*rows-24);
+      c.drawImage(src,vx-size/2,vy-12-size/2,size,size)
+    }else c.drawImage(src,x*w,y*h,w*cols,h*rows)
   };
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(s.props?.length)s.props.forEach(draw);
@@ -939,7 +965,7 @@ function gladeFloor(c,s,show){
   for(const y of yy)line(c,[[xx[0],y],[xx.at(-1),y]],'#f2e1b974',1.4);
   xs.forEach((x,i)=>text(c,A.name(i)[0],x,yy[0]-16,20,'#efcf98',40,3,true));
   ys.forEach((y,i)=>{for(const x of [26,1574])text(c,i+1,x,y,20,'#efcf98',30,3,true)});
-  for(const o of s.glade.objects)for(const q of o.blocked)fillCell(c,A.xy(q.c,q.r),2,'#17162025',o.key.includes('Cover')?'#A8E1CC9A':'#caa771a8',2)
+  for(const o of s.glade.objects)for(const q of o.blocked)fillCell(c,A.xy(q.c,q.r),2,'#17162025',(o.key==='chair'||o.key.includes('Cover'))?'#A8E1CC9A':'#caa771a8',2)
  }
 }
 function floor(c,s,show){
@@ -1096,7 +1122,7 @@ function chevron(c,angle,r,accent){
 }
 // Keep the compact tactical flags. Hit regions use the same transform
 // as the token, including the reduced scale on a seven-row glade.
-const effectGlyph={intercepted:'↯',trap:'×',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',presence:'×',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+const effectGlyph={intercepted:'↯',trap:'×',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'×',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
 function flags46(c,a,s,pins){
  const rows=window.GB46UI.effectsFor(a,s);
  if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
@@ -1340,6 +1366,11 @@ function draw(c,m){
  if(!plan)glade?.reset(c.canvas);
  c.save();c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
  floor(c,s,m.grid!==false);
+ if(!plan&&m.effectPins&&s.cfg.chair!=null&&s.ob[s.cfg.chair]==='chair'){
+  const p=s.cfg.chair,[x,y]=point(p);
+  m.effectPins.push({x,y,w:CW/2-1,h:CH/2-1,who:A.name(p)+' · Кресло графа',
+   e:{tip:'Укрытие. Если цель стоит вплотную за креслом, при выстреле через него стрелок получает −1 к атаке. На магию не влияет.'}})
+ }
 
  if(m.anim?.fx.action==='rain')rainTop43(c,m);
  else if(m.anim)animate(c,{...m,plan:null});

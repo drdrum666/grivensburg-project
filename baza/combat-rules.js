@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.10-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.11-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -1655,7 +1655,7 @@ function derivePlayerEffects(player, world) {
         icon:EFFECT_ICONS.deep_wound,duration:'while',tooltip:'Герой прижат. Обычное попадание союзника заманивает волка на следующий прыжок. Приморозка, оглушение и танец освобождают героя сразу.',modifiers:{}});
     if (infectionActive(player,world)) debuffs.push({id:'infected_wound',kind:'debuff',category:'infection',
         name:'Гнойная рана',icon:EFFECT_ICONS.infected_wound,duration:'turns',counter:num(player.infectedWound.left),
-        tooltip:'Гнойная рана: −1 HP в начале собственного хода. Обычное лечение не снимает. После окончания или конца боя — одна проверка болезни.',modifiers:{}});
+        tooltip:'Гнойная рана: −1 HP в начале собственного хода. Рану снимают Исцеляющий луч и Царский подхил. Если рану не вылечить, после её окончания или в конце боя будет одна проверка болезни.',modifiers:{}});
     if (sicknessActive(player,world)) {
         var penalty = ceilGame(num(player.normalMaxHP) * 0.1), days = num(player.sickness.untilDay)-num(world.day);
         debuffs.push({id:'sickness',kind:'debuff',category:'disease',name:'Болезнь',icon:EFFECT_ICONS.sickness,duration:'days',counter:days,
@@ -1816,9 +1816,9 @@ function attackEffectAllowed(defense,kind,hit,source) {
     if(hit===false || num(d.damageTaken)<=0 || d.outcome==='block')return false;
     return kind!=='stun' || ['parry','dodge'].indexOf(d.outcome)<0;
 }
-var HEAD_STUN_CHANCE=.15;
-function weaponStunFacts(actor, enemy, defense, spell, hitId, targetId, roll) {
-    var weapon = globalItems()[passiveHands(actor).mainhand];
+var HEAD_STUN_CHANCE=.10;
+function weaponStunFacts(actor, enemy, defense, spell, hitId, targetId, roll, equipped) {
+    var weapon = equipped || globalItems()[passiveHands(actor).mainhand];
     if (!weapon || !weapon.stunChance || spell || !hitId || !enemyAlive(enemy)
         || !attackEffectAllowed(defense, 'stun', true)) return null;
     // The same hit on the same target keeps its roll through database retries.

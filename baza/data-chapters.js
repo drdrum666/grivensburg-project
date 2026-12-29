@@ -95,8 +95,8 @@
 
                 // ── РАЗВИЛКА 1: доска объявлений ───────────────────────
                 { id: 'sc_desk', name: "8. Доска объявлений ⭐РАЗВИЛКА", kind: 'story',
-                  img: 'assets/chapters/chapter_1/ch1_s010_board.webp',
-                  stream_file: 'assets/chapters/chapter_1/ch1_s010_board.webp',
+                  img: 'assets/chapters/chapter_1/dashbord/ch1_s010_board_dash.webp',
+                  stream_file: 'assets/chapters/chapter_1/dashbord/ch1_s010_board_dash.webp',
                   gm_text: "ТРИ ЗАКАЗА: гигантские крысы (просто), волки в лесу (опасно), пропавшая жена Графа Рафаэля (награда 20 монет). Пройти надо всё — это порядок, а не выбор навсегда. Логично начать с крыс.",
                   next: [
                       { to: 'sc_shaterochka', label: '🐀 Крысы — сначала за снаряжением' },
@@ -153,7 +153,7 @@
                 { id: 'sc2_king', name: "13. Король Нечистот", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_sewerage_boss_dh.jpg',
                   stream_file: 'assets/chapters/chapter_1/battle_sewerage_boss_dh.jpg',
-                  stream_still: 'assets/chapters/chapter_1/scene_13_battle_sewerage_boss_16_9.jpg',
+                  stream_still: 'assets/chapters/chapter_1/dashbord/ch1_s017_growl_dash.webp',
                   isDark: true,
                   gm_text: "Тронный зал из мусора, старый стул вместо трона. ПОСЛЕ БОЯ: в мусоре годные вещи (лут). У кого нож — мини-игра на трофей, хвост пацюка.",
                   configs: {
@@ -204,7 +204,7 @@
                 { id: 'sc3_wolves', name: "18. Павшие в лесу", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
                   stream_file: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
-                  stream_still: 'assets/chapters/chapter_1/scene_17_battle_dark_forrest_16_9.jpg',
+                  stream_still: 'assets/chapters/chapter_1/scene_17_battle_dark_forrest _16_9.jpg',
                   isDark: true,
                   gm_text: "КОММЕНТАРИИ В БОЙ: смеркается, волки сливаются с лесом — хорошо тому, кто взял факел. КОГДА ОСТАЁТСЯ ОДИН волк, он воет и зовёт подмогу во главе с лютоволком.",
                   configs: {
@@ -217,7 +217,7 @@
                 { id: 'sc4_alpha', name: "19. Альфа-Хищник", kind: 'battle',
                   img: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
                   stream_file: 'assets/chapters/chapter_1/battle_dark_forrest_dh.jpg',
-                  stream_still: 'assets/chapters/chapter_1/scene_18_battle_dark_forrest_16_9.jpg',
+                  stream_still: 'assets/chapters/chapter_1/scene_18_battle_dark_forrest _16_9.jpg',
                   isDark: true,
                   gm_text: "Огромный серый волк с седой гривой и синим светом из глаз. ВО РТУ ЧТО-ТО ЦВЕТНОЕ — это мячик Спука. Самый сложный бой главы. ПОСЛЕ: трофей ухо волка, а внутри туши — вещи съеденных воинов, кольца и амулеты.",
                   configs: {
@@ -232,8 +232,7 @@
                   stream_file: 'assets/chapters/chapter_1/scene_19_second_reward.jpg',
                   gm_text: "Труп оказался СКЕЛЕТОМ лет пятидесяти: натянуто красное платье, в кости напихано мясо в тряпках. Умные поймут — их послали в ловушку. Дать игрокам подумать.",
                   next: [
-                      { to: 'sc_relic_ball', label: '🎾 Нашли яркий мячик' },
-                      { to: 'sc_back_to_graf', label: '↩ Утром идём к Графу' }
+                      { to: 'sc_relic_ball', label: '🎾 Подобрать мячик' }
                   ] },
 
                 // ── ЛИНИЯ СПУКА ───────────────────────────────────────
@@ -244,8 +243,8 @@
                   next: [{ to: 'sc_who_are_you', label: 'Подходим к фигуре в капюшоне' }] },
 
                 { id: 'sc_who_are_you', name: "22. Кто вы, мистер?", kind: 'story',
-                  img: 'assets/chapters/chapter_1/scene_20_whoyou_are_mister_spook.jpg',
-                  stream_file: 'assets/chapters/chapter_1/scene_20_whoyou_are_mister_spook.jpg',
+                  img: 'assets/chapters/chapter_1/scene_20_who you_are_mister_spook.jpg',
+                  stream_file: 'assets/chapters/chapter_1/scene_20_who you_are_mister_spook.jpg',
                   gm_text: "«Это неважно. Я ходил по лесу и потерял очень важную вещь». Если мячик уже найден — отдают сразу; если нет, он сам спросит потом.",
                   next: [{ to: 'sc_mister_spook', label: 'Отдаём мячик' }] },
 
@@ -354,8 +353,8 @@
                   next: [{ to: 'sc_all_aboard', label: 'Поднимаемся на борт' }] },
 
                 { id: 'sc_all_aboard', name: "36. Все на борт", kind: 'story',
-                  img: 'assets/chapters/chapter_1/scene_35_all_aboard_the_ship.jpg',
-                  stream_file: 'assets/chapters/chapter_1/scene_35_all_aboard_the_ship.jpg',
+                  img: 'assets/chapters/chapter_1/scene_35_all aboard_the_ship.jpg',
+                  stream_file: 'assets/chapters/chapter_1/scene_35_all aboard_the_ship.jpg',
                   next: [{ to: 'sc_sailing', label: 'Отплытие' }] },
 
                 { id: 'sc_sailing', name: "37. Отплытие — КОНЕЦ ГЛАВЫ", kind: 'story',

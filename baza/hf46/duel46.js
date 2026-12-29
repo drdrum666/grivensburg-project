@@ -150,7 +150,7 @@ root.Arena={tiles,fits,stand,distance,affected,floor,TRAP_PRICE,AGGRO_RADIUS,W,H
  [p('tree',5,1,2,2),p('bush',1,4,2,2)],[[3,3],[2,0],[0,2],[0,5],[3,6],[1,6]],[[8,2],[8,5],[6,4],[9,0],[1,3],[10,4],[9,6],[10,2],[7,0],[6,6]]);
  map('drains','rats','Старый коллектор','Канализация','Колонна перекрывает выстрел. Скелет и куча помёта мешают пройти.',
  [p('pillar',5,2,1,2),p('heap',3,4,2,2)],[[3,3],[2,1],[0,2],[2,5],[3,6],[0,6]]);
- map('hall','bandits','Зал графа','Усадьба','Зал пуст. Прикройте стрелков и следите за открытыми флангами.',
+ map('hall','bandits','Зал графа','Усадьба','Прикройте стрелков и следите за открытыми флангами.',
  [],[[3,3],[2,0],[0,2],[1,5],[3,6],[0,6]],
  [[7,3],[7,5],[6,0],[9,6],[9,4],[6,2]],[[9,1],[10,3],[10,5],[8,0],[8,4],[10,0],[8,2],[7,6]]);
 
@@ -266,6 +266,10 @@ function line(s,from,to){
   }
   if(first===null)continue;
   const left=steps(from,first),right=steps(to,last);
+  if(obj.type==='chair'){
+   if(right===1&&right<nearest){nearest=1;coverCell=last;blocker='chair'}
+   continue
+  }
   if(right<=2&&right<nearest){nearest=right;coverCell=last;blocker=obj.id||obj.key||obj.type}
   if(left===2&&obstructionCell===null)obstructionCell=first;
  }
@@ -514,6 +518,9 @@ function flank(a,t,dir){
 }
 const ids=arr=>arr.map(t=>t.id);
 const blocked=a=>a.frozen||a.stun||a.pinned;
+// A successful intercept belongs to the running hero's current action.
+// The club costs the next own turn. It does not erase the pending reply.
+const clubReply=(s,a)=>s.cfg.club10&&s.reply&&(!a.bad||a.clubStun)&&a.stun&&!a.pinned&&!a.frozen;
 function rng(s){
  // Разные начальные значения дают несвязанные броски первого бойца.
  let z=s.seed=(s.seed+0x6D2B79F5)>>>0;
@@ -551,7 +558,7 @@ const select=(x,keys)=>Object.fromEntries(keys.split(' ').filter(k=>x[k]!=null).
 const enemyNames={fat_rat:'rat',rat_king:'ratKing',wild_wolf:'wolf',direwolf:'direwolf',alfa_wolf:'direwolf',bandit_leader:'chief',bandit_boss:'chief',bandit:'bandit',bandit_archer:'bowman'};
 const getItems=opts=>opts.items||globalThis.masterItemsDB||globalThis.itemsDB||{};
 function identify(t,p){
- const letter=p.gender==='female'?'F':'M',n=number(p.portrait,1);
+ const letter=p.gender==='female'?'F':'M',n=t==='warrior'&&letter==='M'?1:number(p.portrait,1);
  const variant=t+letter+(letter==='F'&&(['mage','warrior'].includes(t)&&n===2||t==='priest'&&n===4)||letter==='M'&&t==='bard'&&n===2?'2':'1');
  const ordinal=t==='priest'?(letter==='F'?(n===4?4:1):2):t==='mage'&&letter==='M'?3:t==='warrior'&&n===2?2:Number(variant.at(-1));
  return {variant,seatKey:t+'_'+(letter==='F'?'female':'male')+'_drow_base_'+ordinal}
@@ -659,7 +666,7 @@ function validateDeploy(s){
  for(const a of actors)if(!A.stand(s,a,a.p))return {ok:false,reason:'Клетка занята или выходит за границы поля'};
  // A continuation has fixed survivors, not a deployment. The placement of
  // their last turn is final, even when several allies have surrounded one.
- if(v.continuation||v.location==='sewer')return {ok:true};
+ if(v.continuation||v.location==='sewer'||v.location==='manor')return {ok:true};
  const opts=R.Glade.options(s.rows,v.layoutSeed),pack=v.phase==='pack';
  const base=R.Ground.validate({...opts,starts:pack?startCells(s,R):null},v.objects);
  if(!base.ok||pack)return base;
@@ -866,6 +873,57 @@ function lineUp(s){
  const rear=back.length===1?[[0,mid]]:back.length===2?[[0,layout.rows===3?0:1],[0,layout.rows===3?2:layout.rows-2]]:[[0,0],[1,mid],[0,layout.rows-1]];
  for(const a of back)seat(a,rear.map(([x,y])=>A.xy(x,y)),true)
 }
+// ManorBattle.roll from the scene. The layout roll is independent of combat rolls.
+function placeChair(s,opts){
+ const guests=team(s,false),n=s.rows,area=[],reserve=[];
+ const taken=new Set(Object.values(s.u).map(o=>o.p));
+ for(let col=1;col<=4;col++)for(let y=0;y<n;y++){
+  const cell=A.xy(col,y);
+  if(taken.has(cell)||!A.floor(s,cell))continue;
+  reserve.push(cell);
+  if(guests.some(o=>A.X(o.p)===col&&A.Y(o.p)>y&&A.Y(o.p)-y<=(n===7?4:n===5?3:1)))continue;
+  const near=guests.slice(0,4).find(o=>o.p===cell-1);
+  area.push(cell);
+  if(near)for(let i=0;i<(near.t==='archer'?4:1);i++)area.push(cell)
+ }
+ const list=area.length?area:reserve;
+ const pick=q=>q[Math.floor(opts.chairRoll*q.length)];
+ let p=pick(list);
+ const pinned=new Set(Object.values(opts.positions||{}));
+ if(pinned.has(p)){
+  const other=list.filter(q=>!pinned.has(q));
+  p=pick(other.length?other:reserve.filter(q=>!pinned.has(q)));
+ }
+ if(p==null)throw Error('Нет места для кресла');
+ s.props.push({type:'chair',key:'chair',id:'chair',x:A.X(p),y:A.Y(p),w:1,h:1,cover:true});
+ s.ob[p]='chair';s.cfg.chair=p
+}
+
+function manorLayout(s,opts){
+ const saved=opts.glade,n=s.rows;
+ const layoutSeed=String(saved?.layoutSeed??opts.layoutSeed??s.cfg.seed);
+ if(saved){
+  const p=saved.chair;
+  if(saved.location!=='manor'||saved.rows!==n||!Number.isInteger(p)||!A.floor(s,p)||A.X(p)<1||A.X(p)>4||A.Y(p)>=n)throw Error('Некорректная клетка кресла в зале графа');
+  s.props.push({type:'chair',key:'chair',id:'chair',x:A.X(p),y:A.Y(p),w:1,h:1,cover:true});
+  s.ob[p]='chair';s.cfg.chair=p
+ }else{
+  let field=Number(layoutSeed);
+  if(!Number.isFinite(field)){
+   field=2166136261;
+   for(let i=0;i<layoutSeed.length;i++)field=Math.imul(field^layoutSeed.charCodeAt(i),16777619)
+  }
+  let z=((field^0x4600139a)+0x6D2B79F5)>>>0;
+  z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);
+  const chairRoll=opts.chairRoll>=0&&opts.chairRoll<1?opts.chairRoll:((z^(z>>>14))>>>0)/4294967296;
+  placeChair(s,{...opts,chairRoll})
+ }
+ const chair=s.cfg.chair,c=A.X(chair),r=A.Y(chair);
+ s.glade={version:'manor-3.1',location:'manor',battleId:saved?.battleId||opts.id||'manor-'+layoutSeed,
+  rows:n,layoutSeed,chair,unitScale:gladeRules().Glade.unitScale(n),
+  phase:team(s,true).some(a=>a.t==='chief')?'boss':'pack',
+  objects:[{id:'chair',key:'chair',c,r,blocked:[{c,r}]}],activeBossReserve:[],reserved:[],continuation:false}
+}
 function begin(opts={}){
  const field=({sewer:'drains',rats:'drains',wolves:'forest',bandits:'hall'})[opts.field]||opts.field||'forest';
  const map=g.Fields.all[field];if(!map)throw Error('Неизвестное поле');
@@ -878,13 +936,14 @@ function begin(opts={}){
  if(!n||n===Object.keys(u).length)throw Error('Для боя нужны обе стороны');
  numbered({u});
  const d=[0,1,2].includes(+opts.d)?+opts.d:1;
- const cfg={field,n,d,...(field==='forest'&&opts.classic?{classic:true}:{}),isDark:!!opts.isDark,passives:true,secondWind:opts.secondWind!==false,seed:number(opts.seed,1)>>>0};
+ const cfg={field,n,d,...(opts.club10?{club10:true}:{}),...(field==='forest'&&opts.classic?{classic:true}:{}),isDark:!!opts.isDark,passives:true,secondWind:opts.secondWind!==false,seed:number(opts.seed,1)>>>0};
  const s={u,cfg,day:opts.day||1,number:opts.number??1,stage:+opts.stage||0,round:Math.max(0,(opts.round||1)-1),count:0,
   title:opts.title||map.name,theme:map.theme,mode:'duel',diceMode:opts.mode==='2d10'?'2d10':'d20',phaseOver:false,
   fatigue:opts.fatigue??(opts.number>=4),allow:opts.allow!==false,seed:cfg.seed,queue:[],traps:[],log:[],extra:true,event:'',revision:0};
  if(field==='forest'&&!opts.legacyLayout&&(!opts.previous||opts.previous.glade))gladeLineUp(s,opts);
  else if(field==='drains'&&!opts.legacyLayout)sewerLayout(s,opts);
  else lineUp(s);
+ if(field==='hall'&&!opts.legacyLayout)manorLayout(s,opts);
  const chosen=team(s,false).map(t=>opts.positions?.[t.id]??t.p);
  if(chosen.some(p=>!A.floor(s,p)||!s.glade?.continuation&&A.X(p)>=4)||new Set(chosen).size!==n)throw Error('Недопустимая расстановка отряда');
  team(s,false).forEach((a,i)=>a.p=chosen[i]);
@@ -1203,7 +1262,7 @@ function actions(s,skipStairs=false){
   if(!blocked(a))add('attack','Бесплатный обычный выстрел из текущей позиции.',{name:'Дополнительный выстрел'});
   return pass('Отказаться от дополнительного выстрела.')
  }
- if(blocked(a))return pass(a.pinned?'Героя прижал лютоволк.':a.frozen?'Действовать мешает лёд.':'Головокружение.');
+ if(blocked(a)&&!clubReply(s,a))return pass(a.pinned?'Героя прижал лютоволк.':a.frozen?'Действовать мешает лёд.':(!a.bad||a.clubStun)&&s.cfg.club10?'Оглушение от дубины. Пропуск хода.':'Головокружение.');
  if(s.reply){
   add('attack',s.trapReply?'Без перемещения с места остановки.':'После перехвата можно ударить только того, кто остановил движение.',{name:s.trapReply?'Ударить с места':'Ударить перехватчика',targets:[s.reply]});
   if(a.bad)return list;
@@ -1488,6 +1547,7 @@ function resolve(s,act,which,v,roll,options){
  const {id:action}=act,u=s.u,a=u[s.hero],target=u[which],events=[],notes=[];
  const die=()=>roll(a,target,'attack',['march','inspiring'].includes(action)?'song':action);
  const bonus=!!s.queue[0]?.bonusAttack;
+ const skippedForClub=s.cfg.club10&&!a.bad&&a.stun&&!s.reply&&!bonus;
  const fx={actor:a.id,action,target:which,trail:v.trail,guards:v.guards,shot:v.shot,blocked:v.blocked,area:v.area,victims:v.victims,events};
  if(bonus)fx.bonusAttack=true;
  const calc=(att,def,kind,type,raw,total,outcome,hit,critThreshold=null,detail=null)=>{
@@ -1582,7 +1642,8 @@ function resolve(s,act,which,v,roll,options){
   if(amount>0){
    if(c.t==='warrior'&&c.hp>0)boost(c,1);
    if(c.t==='bard')boost(c,-Math.abs(C.MOOD_LOST_WHEN_HIT));
-   if(c.stun)c.stun=false;
+   // Damage breaks the bard's dance on enemies, never a hero's club stun.
+   if(c.stun&&!c.clubStun&&(c.bad||!s.cfg.club10))c.stun=false;
   }
   if(!hit||!c.hp||!c.bad||c.forced)return;
   if(b===a&&b.sneakNextHit&&(action==='attack'||action==='shadow'))return;
@@ -1674,6 +1735,33 @@ function resolve(s,act,which,v,roll,options){
   // A concealed opportunistic cut has no presence, aggro, bleed or target change.
   if(!glance)react(b,c,h.hit,close,h.damage);
   defeat(b,c);bossWound(b,c,h.damage,eventId);
+  // Optional first-chapter rules. A legacy record without club10 takes no new RNG draws.
+  if(s.cfg.club10&&s.cfg.passives&&b.bad&&b.key==='bandit_leader'&&!c.bad&&h.hit&&c.hp>0&&h.hpAfter>0&&h.damage>0&&
+     !['block','parry','dodge'].includes(h.defense)){
+   const chance=rng(s);
+   if(chance<C.HEAD_STUN_CHANCE){
+    const proc=C.planHeadStun({enemy:actor,player:{...def,hp:c.hp,turnNo:c.turn},playerId:c.id,world,eventId,hit:true,
+     defense:{outcome:h.defense,damageTaken:h.damage},roll:chance,protectionRoll:rng(s)*100});
+    if(proc){
+     if(proc.applied){
+      c.stun=true;
+      if(c.facts.inspiringSong){delete c.facts.inspiringSong;refreshSupport46(s)}
+     }
+     event('status',b,c,c.name+' · '+proc.reason+'.',{passive:'Удар по голове',headStun:proc.applied})
+    }
+   }
+  }
+  if(s.cfg.club10&&s.cfg.passives&&!b.bad&&b.t==='warrior'&&b.slots?.mainhand==='faceted_club'&&
+     c.bad&&c.hp>0&&h.hpAfter>0&&h.hit&&!spell&&h.damage>0&&!['block','parry','dodge'].includes(h.defense)){
+   // Use the room's seeded RNG once per eligible hit, even on a database retry.
+   const receipt=C.weaponStunFacts(actor,{...def,currentHP:c.hp,hp:c.hp},
+    {outcome:h.defense,damageTaken:h.damage},false,eventId,c.id,rng(s),{stunChance:C.HEAD_STUN_CHANCE*100});
+   if(receipt?.stun){
+    c.stun=true;c.clubStun=true;
+    if(c.pinnedTo)release(s);
+    event('status',b,c,c.name+' · Череполом оглушает на один ход.',{passive:'Череполом',weaponStun:true})
+   }
+  }
   if(c.hp&&h.hit&&spell?.burns&&h.damage>0){
    if(action==='rain'&&b===c)rainIgnitedCaster=true;
    c.burnSource=b.id;c.burn=spell.burnTurns;c.burnDamage=Math.ceil(world.players[b.id].total.int*C.BURN_RATE);
@@ -1776,7 +1864,8 @@ function resolve(s,act,which,v,roll,options){
   if(action==='pass'){
    if(s.mainSpent===a.id){event('wait',a,a,a.name+' · ход завершён.');return}
    if(bonus){event('wait',a,a,'Дополнительный выстрел пропущен.');return}
-   let reason=a.pinned?'прижат к земле':a.frozen?'заморожен':a.stun?'головокружение':'пропуск хода';
+   if(clubReply(s,a)){event('wait',a,a,a.name+' · отказ от ответного удара.');return}
+   let reason=a.pinned?'прижат к земле':a.frozen?'заморожен':a.stun?((!a.bad||a.clubStun)&&s.cfg.club10?'оглушение от дубины, ход пропущен':'головокружение'):'пропуск хода';
    if(a.bad&&reason==='пропуск хода'&&choose(s)?.act?.id==='pass'){
     const options=targets(s,a);
     if(!options.length)reason=a.forced?'не видит цель агра':'нет видимых целей';
@@ -1785,7 +1874,7 @@ function resolve(s,act,which,v,roll,options){
      reason=a.forced?'нет прохода к цели агра':!hasSide?'все места у целей заняты':'проход к цели перекрыт'
     }else reason='нет позиции для выстрела'
    }
-   event('wait',a,a,a.name+' · '+reason+'.');a.frozen=false;a.stun=false;return
+   event('wait',a,a,a.name+' · '+reason+'.');a.frozen=false;a.stun=false;delete a.clubStun;return
   }
   if(action==='retreat'&&safeLeap(a))a.safeUsed=true;
   if(!move())return;
@@ -1836,7 +1925,7 @@ function resolve(s,act,which,v,roll,options){
    const cell=reviveCell46(s,target);
    if(cell==null||target.bad||target.hp!==0||!act.levels.includes(options.level))throw {invalidRoll:true};
    Object.assign(target.facts,C.resurrectionCleanse());adjustHealthLimit(s,target);
-   for(const flag of ['pinned','burn','burnSource','burnDamage','stun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete target[flag];
+   for(const flag of ['pinned','burn','burnSource','burnDamage','stun','clubStun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete target[flag];
    updatePrayer(s,target,null);
    const plan=C.planRevive(target,{power:a.resource},s,options.level);
    target.hp=plan.target.hp;target.p=cell;target.used=true;target.revived46=true;
@@ -1969,7 +2058,7 @@ function resolve(s,act,which,v,roll,options){
    if(!c.hp&&pool==='hp'&&delta>0){
     const cell=reviveCell46(s,c);if(cell==null)throw Error('Нет места для возвращения.');
     c.p=cell;c.used=true;delete c.deathRound;
-    for(const key of ['pinned','pinnedTo','mark','burn','burnSource','burnDamage','stun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete c[key];
+    for(const key of ['pinned','pinnedTo','mark','burn','burnSource','burnDamage','stun','clubStun','frozen','lock','hamstring','bleed','rivenWound','guard','sneakNextHit','song','songUntil','fear','contact','armor','armorUntil'])delete c[key];
     if(!c.bad){c.revived46=true;Object.assign(c.facts,C.resurrectionCleanse());adjustHealthLimit(s,c);updatePrayer(s,c,null)}
    }
    const cap=pool==='hp'?c.maxHP:pool==='mp'?c.maxMP:c.maxResource;
@@ -2037,7 +2126,7 @@ function resolve(s,act,which,v,roll,options){
    event('status',u[a.burnSource]||a,a,'Горение · −'+loss+' HP.',{amount:-loss});
    defeat(u[a.burnSource]||a,a)
   }
-  if(s.cfg.passives&&a.t==='archer'&&a.hp&&team(s,true).length){
+  if(!skippedForClub&&s.cfg.passives&&a.t==='archer'&&a.hp&&team(s,true).length){
    const q=C.planTacticalEnd({...a,cls:'archer',slots:a.slots},{battleNo:s.number,round:s.round,queue:s.queue},a.id,s.count,rng(s));
    if(q){
     a.tactical=q.facts.tactical;
@@ -2069,7 +2158,7 @@ function resolve(s,act,which,v,roll,options){
    if(!tick)break;
    Object.assign(b,tick.facts);b.bleed=b.rivenWound?.left||0;
    const loss=Math.min(tick.damage,b.hp);changeHP(b,b.hp-loss);
-   if(loss)b.stun=false;
+   if(loss&&!b.clubStun)b.stun=false;
    event('status',u[tick.sourceId]||b,b,'Кровотечение · '+b.name+' −'+loss+' HP.',{amount:-loss,bleed:true});
    defeat(u[tick.sourceId]||b,b);
    if(b.hp)break;
@@ -2083,9 +2172,13 @@ function resolve(s,act,which,v,roll,options){
   for(const b of team(s,true)){
    if(b.t!==(fallen.t==='direwolf'?'wolf':'rat')||b.lock||blocked(b)||b.moraleRound===s.round)continue;
    b.moraleRound=s.round;
-   if(rng(s)>=.5)continue;
+   const draw=rng(s),fled=draw<.5,roll=1+Math.floor(draw*100);
+   const reason=fallen.t==='direwolf'?'После гибели Лютоволка':'После гибели Царского Пацюка';
+   const txt=reason+' · '+b.name+(fled?' испугался и сбежал.':' остался в бою.');
+   (fx.morale??=[]).push({id:b.id,name:b.name,leader:fallen.id,round:s.round,roll,threshold:50,fled,txt});
+   if(!fled){notes.push(txt);continue}
    b.fled=true;b.hp=0;
-   event('flee',b,b,b.name+' сбежал после гибели вожака.',{fled:true});
+   event('flee',b,b,txt,{fled:true});
   }
   s.queue=s.queue.filter(q=>u[q.id].hp);
   if(s.reply&&!u[s.reply]?.hp){s.reply=null;s.trapReply=false}
@@ -2120,7 +2213,7 @@ function choose(s){
   const v=buildPlan(s,act,target);
   return v.ok?{act,target,v}:null
  };
- if(blocked(a)||s.mainSpent===a.id)return pick('pass');
+ if((blocked(a)&&!clubReply(s,a))||s.mainSpent===a.id)return pick('pass');
  if(s.reply)return pick('attack',s.reply)||pick('pass');
  if(s.queue[0]?.bonusAttack){
   for(const t of targets(s,a).sort((b,c)=>b.hp-c.hp)){

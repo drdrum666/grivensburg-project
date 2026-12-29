@@ -265,7 +265,7 @@ function model(r){
     if(window.CombatRules?.isRogue?.(r)??paired)role='rogue'
   }
   const name=role+(r.gender==='female'?'F':'M');
-  const v=Number(r.portrait??r.variant);
+  const v=name==='warriorM'?1:Number(r.portrait??r.variant);
   // Отдельного боевого комплекта warriorM2 пока нет. Карточки и портрет остаются прежними.
   const n=(name==='priestF'&&v===4)||v===2?2:1;
   return H[name+n]?name+n:H[name+'1']?name+'1':''

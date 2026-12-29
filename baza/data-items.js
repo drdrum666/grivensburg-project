@@ -18,7 +18,7 @@
         faceted_club: { name: "Череполом", type: "gear", slot: "mainhand", isTwoHanded: true,
             classes: ['warrior'], equipmentKind: 'weapon', cost: 0, isLoot: true, dropsFrom: 'bandit_leader',
             rarity: 'uncommon', stunChance: 10, icon: GITHUB_URL + "assets/gear/warrior/mainhand/faceted_club.webp",
-            stats: {str: 1}, atk: 1, def: 0, desc: "Этой двуручной дубинкой Главарь бандитов оглушал своих противников." },
+            stats: {str: 1}, atk: 1, def: 0, desc: "Шанс оглушить врага на один ход — 10%. Блок, парирование и уклонение предотвращают оглушение." },
         rusty_dagger: { name: "Ржавый Кинжал", type: "gear", slot: "mainhand", classes: ['archer'], equipmentKind: 'dagger', cost: 6, isLoot: true, icon: GITHUB_URL + "assets/gear/archer/mainhand/rusty_dagger.webp", stats: {}, atk: 1, def: 0, desc: "+1 Шанс Атаки" },
         short_bow: { name: "Короткий Лук", type: "gear", slot: "mainhand", classes: ['archer'], equipmentKind: 'bow', cost: 8, isLoot: true, isTwoHanded: true, icon: GITHUB_URL + "assets/gear/archer/mainhand/short_bow.webp", stats: {init: 1}, atk: 1, def: 0, desc: "+1 к броску атаки, +1 Инициатива (2-Руч)" },
         long_bow: { name: "Длинный Лук", type: "gear", slot: "mainhand", classes: ['archer'], equipmentKind: 'bow', cost: 12, isLoot: true, isTwoHanded: true, icon: GITHUB_URL + "assets/gear/archer/mainhand/long_bow.webp", stats: {agi: 1}, atk: 1, def: 0, desc: "+1 к броску атаки, +1 Ловкость (2-Руч)" },
@@ -83,8 +83,6 @@
         torch: { name: "Факел", type: "gear", slot: "offhand", classes: ['all'], cost: 2, isLight: true, icon: GITHUB_URL + "assets/gear/offhand/torch.webp", stats: {}, atk: 0, def: 0, desc: "+2 Атаки в темноте" },
         trap: { name: "Капкан", type: "quest", classes: ['all'], cost: 2, icon: "assets/icons/trap_icon.png", stats: {}, atk: 0, def: 0, desc: "Только невидимый разбойник. Выбери клетку на поле. После установки ты уйдёшь в тумане на три клетки влево и по возможности на одну вниз. Тратится дополнительное действие. Враг не сможет двигаться один ход, но сможет атаковать с места." },
         rope: { name: "Веревка", type: "quest", classes: ['all'], cost: 2, icon: GITHUB_URL + "assets/icons/rope_icon.png", stats: {}, atk: 0, def: 0, desc: "Спуск в ямы" },
-        crowbar: { name: "Лом", type: "quest", classes: ['all'], cost: 2, icon: GITHUB_URL + "assets/items/crowbar.png", stats: {}, atk: 0, def: 0, desc: "Взлом" },
-        ship_ticket: { name: "Билет на Корабль", type: "quest", classes: ['all'], cost: 20, icon: GITHUB_URL + "assets/items/ticket.png", stats: {}, atk: 0, def: 0, desc: "Пропуск в Акт 2" },
         potion_hp: { name: "Зелье Жизни", type: "consumable", classes: ['all'], cost: 4, isLoot: true, effect: "heal", val: 10, icon: GITHUB_URL + "assets/gear/poison/small_health.webp", stats: {}, atk: 0, def: 0, desc: "Восст. 10 HP" },
         potion_mp: { name: "Зелье Маны", type: "consumable", classes: ['all'], cost: 4, isLoot: true, effect: "mana", val: 10, icon: GITHUB_URL + "assets/gear/poison/small_mana.webp", stats: {}, atk: 0, def: 0, desc: "Восст. 10 MP" },
         dragon_egg_tincture: { name: "Настойка из яиц Дракона", type: "consumable", classes: ['all'], cost: 3, isLoot: true, effect: "booze", mood: 5, drunkSteps: 1, icon: GITHUB_URL + "assets/icons/dragon_egg_liqueu.png", stats: {}, atk: 0, def: 0, desc: "С запахом настоящих яиц. +20% опьянения, +5 Настроения барду" },
@@ -100,7 +98,6 @@
         blue_amulet_int: { name: "Амулет Синяя Слеза", type: "gear", slot: "amulet", classes: ['all'], cost: 25, isLoot: true, icon: GITHUB_URL + "assets/gear/neck/blue_amulet_int.webp", stats: {critPower: 0.15}, atk: 0, def: 0, desc: "+0.15 к силе крита" },
         knuckle_ring: { name: "Перстень-Кастет", type: "gear", slot: "ring", classes: ['all'], cost: 25, isLoot: true, icon: GITHUB_URL + "assets/gear/rings/knuckle_ring.webp", stats: {str: 1}, atk: 0, def: 0, desc: "+1 Сила" },
         purple_amulet: { name: "Фиолетовый Кулон", type: "gear", slot: "amulet", classes: ['all'], cost: 25, isLoot: true, icon: GITHUB_URL + "assets/gear/neck/purple_amulet.webp", stats: {init: 1}, atk: 0, def: 0, desc: "+1 Инициатива" },
-        rock: { name: "Камень", type: "junk", classes: [], cost: 0, icon: GITHUB_URL + "assets/items/rock.png", stats: {}, atk: 0, def: 0, desc: "Бесполезно" },
         provision: { name: "Припасы", type: "consumable", classes: ['all'], cost: 4, isLoot: true, effect: "provision", icon: GITHUB_URL + "assets/icons/supplies.png", stats: {}, atk: 0, def: 0, desc: "Порция еды на привал" },
         relic_spook: { name: "Мистер Спук", type: "gear", slot: "relic", classes: ['all'], cost: 0, cooldownDays: 7, companion: 'spook', icon: GITHUB_URL + "assets/gear/relic/relic_spook.webp", stats: {}, atk: 0, def: 0, desc: "Зовёт Спука на один бой. Перезарядка 7 игровых дней. Выдаёт ведущий" }
     };

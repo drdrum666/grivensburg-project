@@ -32,13 +32,13 @@
            Нарисовали второго барда — поправили ОДНО число. */
         variants: {
             drow: {
-                warrior_female: 2, warrior_male: 2,
+                warrior_female: 2, warrior_male: 1,
                 mage_female: 2,
                 priest_female: 2, bard_male: 2
             },
             /* Сверено со списком файлов в репозитории, а не на глаз. */
             orc: {
-                warrior_female: 2, warrior_male: 2,
+                warrior_female: 2, warrior_male: 1,
                 mage_female: 2
             }
         },
@@ -97,6 +97,7 @@
 
     /* Путь к портрету. Вернёт '' — значит картинки нет, показывать нечего. */
     window.gbPortraitNumber = function (race,cls,gender,n) {
+        if(cls==='warrior' && gender!=='female')return 1;
         if(race==='drow'){
             if(cls==='priest' && gender==='female' && n===2)return 4;
             if(cls==='priest' && gender==='male')return 2;

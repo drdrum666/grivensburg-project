@@ -538,6 +538,30 @@
 
 /* Пульт: держит список и номер трека, наружу отдаёт что писать в базу.
    Сам ничего не проигрывает — у мастера тихо. */
+
+    // HF46.11. Transport paths stay portable when the game is moved or opened from disk.
+    // A measured album index is available even if the silent GM tab cannot load metadata.
+    const album11 = Object.freeze({"sounds/ambient/ambient_1.mp3":168.829388,"sounds/ambient/ambient_10.mp3":192.731429,"sounds/ambient/ambient_11.mp3":182.073469,"sounds/ambient/ambient_12.mp3":169.508571,"sounds/ambient/ambient_13.mp3":143.203265,"sounds/ambient/ambient_14.mp3":184.946939,"sounds/ambient/ambient_15.mp3":133.067755,"sounds/ambient/ambient_16.mp3":243.670204,"sounds/ambient/ambient_17.mp3":229.146122,"sounds/ambient/ambient_18.mp3":174.811429,"sounds/ambient/ambient_19.mp3":202.109388,"sounds/ambient/ambient_2.mp3":184.711837,"sounds/ambient/ambient_3.mp3":203.31102,"sounds/ambient/ambient_4.mp3":207.386122,"sounds/ambient/ambient_5.mp3":179.800816,"sounds/ambient/ambient_6.mp3":223.007347,"sounds/ambient/ambient_7.mp3":166.844082,"sounds/ambient/ambient_8.mp3":184.241633,"sounds/ambient/ambient_9.mp3":269.035102,"sounds/ambient/intro_1.mp3":207.15102,"sounds/ambient/intro_2.mp3":198.034286,"sounds/ambient/intro_3.mp3":198.530612,"sounds/ambient/intro_4.mp3":184.267755,"sounds/ambient/intro_5.mp3":184.006531,"sounds/ambient/intro_6.mp3":168.150204,"sounds/ambient/intro_7.mp3":190.72,"sounds/ambient/intro_8.mp3":199.523265,"sounds/battle/battle_1.mp3":199.836735,"sounds/battle/battle_10.mp3":189.962449,"sounds/battle/battle_2.mp3":214.883265,"sounds/battle/battle_3.mp3":270.027755,"sounds/battle/battle_4.mp3":249.39102,"sounds/battle/battle_6.mp3":263.209796,"sounds/battle/battle_7.mp3":299.885714,"sounds/battle/battle_8.mp3":216.868571,"sounds/battle/battle_9.mp3":214.047347,"sounds/spels/bard/groovy_riff/inspiring_riff/inspiring_riff_1.mp3":232.92,"sounds/spels/bard/groovy_riff/inspiring_riff/inspiring_riff_2.mp3":188.04,"sounds/spels/bard/groovy_riff/inspiring_riff/inspiring_riff_3.mp3":165.6,"sounds/spels/bard/groovy_riff/inspiring_riff/inspiring_riff_4.mp3":157.152,"sounds/spels/bard/groovy_riff/inspiring_riff/inspiring_riff_5.mp3":193.2});
+    function musicKey11(url){
+        const s=String(url||'');
+        const local=s.match(/(?:^|\/)(sounds\/(?:ambient|battle|spels\/bard\/groovy_riff\/inspiring_riff)\/[a-zA-Z0-9_-]+\.mp3)(?:[?#].*)?$/);
+        return local?local[1]:s;
+    }
+    window.musicDuration11=url=>album11[musicKey11(url)]||0;
+    window.musicPacket11=function(input,local=true){
+        const out={...(input||{})};
+        const path=url=>{
+            const key=musicKey11(url);
+            return local&&key.startsWith('sounds/')?(window.GITHUB_URL||'')+key:key;
+        };
+        if(out.track)out.track=path(out.track);
+        if(out.overlay){
+            const o=out.overlay={...out.overlay};
+            if(Array.isArray(o.list))o.list=o.list.map(path);
+            if(o.track)o.track=path(o.track);
+        }
+        return out;
+    };
     window.makeMusicRemote = function (opts) {
         opts = opts || {};
         var now = opts.now || Date.now, send = opts.send || function () {};
@@ -554,8 +578,10 @@
             return prefs;
         }
         var adaptive=window.GBAdaptive.options(userMix()),speechEnabled=true,speechDepth=7,durations=new Map(),measurements=new Map();
+        let suspended11=false,failedVersion11=-1,failures11=0;
+        function length11(track){return durations.get(track)||window.musicDuration11(track);}
         function durationOf(track,cb){
-            if(durations.has(track)){cb(durations.get(track));return;}
+            if(length11(track)){cb(length11(track));return;}
             if(measurements.has(track)){measurements.get(track).push(cb);return;}
             measurements.set(track,[cb]);
             measure(track,function(sec){
@@ -594,39 +620,82 @@
         }
         var measure=opts.measure||function(track,cb){
             if(typeof Audio==='undefined'){cb(0);return;}
-            const primary=String(track),backup=primary.replace('https://drdrum666.github.io/grivensburg-project/','https://raw.githubusercontent.com/drdrum666/grivensburg-project/main/');
-            // The host also needs the duration or the remote playlist stops after one track.
-            function load(url){
-                const probe=new Audio();probe.preload='metadata';
-                let finished=false;
-                const timer=setTimeout(()=>done(0),10000);
-                function done(duration){
-                    if(finished)return;
-                    finished=true;clearTimeout(timer);probe.onloadedmetadata=probe.onerror=null;
-                    if(Number.isFinite(duration)&&duration>0)cb(duration);
-                    else if(url!==backup)load(backup);
-                    else cb(0);
-                }
-                probe.onloadedmetadata=()=>done(probe.duration);probe.onerror=()=>done(0);probe.src=url;
+            const probe=new Audio();
+            let finished=false;
+            const timeout=setTimeout(()=>done(0),10000);
+            function done(duration){
+                if(finished)return;
+                finished=true;clearTimeout(timeout);
+                probe.onloadedmetadata=probe.ondurationchange=probe.onerror=null;
+                try{probe.removeAttribute('src');probe.load();}catch{}
+                cb(duration);
             }
-            load(primary);
+            probe.preload='metadata';
+            probe.onloadedmetadata=probe.ondurationchange=()=>{
+                if(Number.isFinite(probe.duration)&&probe.duration>0)done(probe.duration);
+            };
+            probe.onerror=()=>done(0);
+            try{probe.src=track;}catch{done(0);}
         };
-        function rearm(){
-            var version=++clockVersion;if(timer){clearTimeout(timer);timer=null;}
-            if(R.overlay?.performance)return;
-            var clock=R.overlay||R,track=clock.list[clock.idx];if(!track)return;
-            durationOf(track,function(sec){
-                if(version!==clockVersion||!(sec>0)||!R.playing)return;
-                if(timer)clearTimeout(timer);
-                /* Advance 450 ms before the file finishes so receivers can
-                   crossfade the final tail instead of sitting in silence. */
-                timer=setTimeout(function(){R.ended();},Math.max(0,(sec-offset(clock,true))*1000-450));
-            });
+        function fail11(version){
+            if(version!==clockVersion||failedVersion11===version||suspended11||!R.playing)return;
+            failedVersion11=version;
+            clearTimeout(timer);
+            // A missing album must not cause a fast loop of room writes.
+            const delay=Math.min(15000,1200*2**Math.min(4,failures11++));
+            timer=setTimeout(()=>{
+                if(version===clockVersion&&!suspended11)R.ended(true);
+            },delay);
         }
+        function rearm(){
+            suspended11=false;
+            const version=++clockVersion;
+            clearTimeout(timer);timer=null;
+            const clock=R.overlay||R,track=clock.list[clock.idx];
+            if(!track)return;
+            if(R.overlay?.performance){
+                // A song can expire while the host is reloading its saved game.
+                const left=Number(clock.endsAt)-now();
+                if(Number.isFinite(left))timer=setTimeout(()=>{
+                    if(version===clockVersion&&R.overlay===clock)R.setOverlay(false,{force:true});
+                },Math.max(0,left+1));
+                return;
+            }
+            function schedule(sec){
+                if(version!==clockVersion||!R.playing||failedVersion11===version)return;
+                if(!(sec>0)){
+                    // Give a receiver a chance to return the actual metadata first.
+                    timer=setTimeout(()=>{if(version===clockVersion)durationOf(track,s=>{
+                        if(s>0)schedule(s);else fail11(version);
+                    })},3000);
+                    return;
+                }
+                clearTimeout(timer);
+                // Keep the original 450 ms lead for the 850 ms crossfade.
+                timer=setTimeout(()=>{if(version===clockVersion)R.ended();},
+                    Math.max(0,(sec-offset(clock,true))*1000-450));
+            }
+            durationOf(track,schedule);
+        }
+        // Only the controller ever changes tracks. A late receipt must match the exact
+        // clock, file and command, including across seek, restore, pause and bard overlays.
+        R.receive11=function(msg){
+            if(!msg||suspended11||!R.playing||R.overlay?.performance)return;
+            const c=R.overlay||R,track=c.list[c.idx];
+            if(!track||msg.commandId!==R.commandId||msg.track!==musicKey11(track)||
+                msg.startedAt!==c.startedAt||msg.overlayId!==(R.overlay?.id||'')||
+                !Number.isFinite(msg.at)||Math.abs(now()-msg.at)>15000)return;
+            if(msg.event==='ended'){R.ended();return;}
+            if(msg.event==='error'){fail11(clockVersion);return;}
+            if(msg.event==='duration'&&!length11(track)&&Number.isFinite(msg.sec)&&msg.sec>0&&msg.sec<86400){
+                durations.set(track,msg.sec);rearm();
+            }
+        };
         function resetTrack(){var c=R.overlay||R;c.position=0;c.startedAt=now();}
         R.setScene=function(kind,sceneKey){
             sceneKey=sceneKey||'';
-            if(kind===R.kind&&sceneKey===R.sceneKey&&R.playing)return;
+            if(!suspended11&&kind===R.kind&&sceneKey===R.sceneKey&&R.playing)return;
+            failures11=0;
             R.sceneKey=sceneKey;command();R.kind=kind;fill(kind);R.idx=0;
             R.position=0;R.startedAt=now();R.playing=!!R.list.length;publish();
         };
@@ -637,7 +706,7 @@
         R.pause=function(){freeze();command();R.playing=false;publish();};
         R.stop=function(){freeze();resetTrack();command();R.playing=false;publish();};
         R.seek=function(value){
-            var c=R.overlay||R,d=durations.get(c.list[c.idx]);
+            var c=R.overlay||R,d=length11(c.list[c.idx]);
             if(R.overlay?.performance||!d||!Number.isFinite(Number(value)))return;
             c.position=Math.min(d,Math.max(0,Number(value)));c.startedAt=now();command();publish();
         };
@@ -657,8 +726,10 @@
         R.prev=function(){var c=R.overlay||R;if(!c.list.length)return;command();c.idx=(c.idx-1+c.list.length)%c.list.length;resetTrack();R.playing=true;publish();};
         R.shuffle=function(){var c=R.overlay||R;if(c.list.length<2)return;command();c.idx=(c.idx+1+Math.floor((opts.rng||Math.random)()*(c.list.length-1)))%c.list.length;resetTrack();R.playing=true;publish();};
         R.setVolume=function(v){R.volume=Math.max(0,Math.min(1,Number(v)||0));publish(false);};
-        R.ended=function(){
-            if(!R.playing||R.overlay?.performance)return;
+        R.ended=function(failed=false){
+            if(suspended11||!R.playing||R.overlay?.performance)return;
+            if(!failed)failures11=0;
+            command();
             if(R.overlay?.finishing){R.setOverlay(false,{force:true});return;}var c=R.overlay||R;if(!c.list.length)return;
             var previous=c.list[c.idx];c.idx++;
             if(c.idx>=c.list.length){c.list=shuffle(c.list,previous);c.idx=0;}
@@ -673,7 +744,7 @@
                 var url=window.inspiringMusicList()[cue.trackIndex];if(!url)return;
                 freeze();var wasPlaying=R.overlay?.resumePlaying??R.playing;
                 R.overlay={id:cue.performanceId,list:[url],idx:0,position:Math.max(0,(now()-cue.startedAt)/1000),startedAt:now(),finishing:true,performance:true,endsAt:cue.endsAt,resumePlaying:wasPlaying};
-                R.playing=true;publish();return;
+                command();R.playing=true;publish();return;
             }
             if(active&&R.overlay?.finishing){R.overlay.finishing=false;publish();return;}
             if(!active&&R.overlay&&!options.force){
@@ -681,7 +752,7 @@
                 if(options.finishTrack){R.overlay.finishing=true;publish();return;}
             }
             if(!!active===!!R.overlay)return;
-            freeze();
+            freeze();command();
             if(active){
                 var list=shuffle(window.inspiringMusicList(),lastOverlayTrack);if(!list.length)return;
                 R.overlay={id:'riff-'+now()+'-'+(++commandNo),list:list,idx:0,position:0,startedAt:now()};
@@ -689,15 +760,15 @@
             publish();
         };
         R.restore=function(st){
-            st=st||{};R.restoreSpeech(st);R.kind=st.kind||'peace';R.sceneKey=st.sceneKey||'';R.volume=st.volume==null?.6:Math.max(0,Math.min(1,Number(st.volume)||0));
+            st=window.musicPacket11(st);R.restoreSpeech(st);R.kind=st.kind||'peace';R.sceneKey=st.sceneKey||'';R.volume=st.volume==null?.6:Math.max(0,Math.min(1,Number(st.volume)||0));
             R.playing=!!st.playing;R.commandId=st.commandId||'';fill(R.kind);R.idx=R.list.indexOf(st.track);
             if(R.idx<0&&st.track){R.list.unshift(st.track);R.idx=0;}if(R.idx<0)R.idx=0;
             R.position=Math.max(0,Number(st.position)||0);R.startedAt=Number(st.startedAt)||now();
             R.overlay=st.overlay&&Array.isArray(st.overlay.list)&&st.overlay.list[st.overlay.idx]?JSON.parse(JSON.stringify(st.overlay)):null;
             rearm();
         };
-        R.stopClock=function(){clockVersion++;if(timer){clearTimeout(timer);timer=null;}};
-        R.state=function(){var c=R.overlay||R,track=c.list[c.idx]||'',duration=durations.get(track)||0;return {title:titleOf(track),position:Math.min(duration||Infinity,offset(c,R.playing)),duration:duration,
+        R.stopClock=function(){suspended11=true;clockVersion++;if(timer){clearTimeout(timer);timer=null;}};
+        R.state=function(){var c=R.overlay||R,track=c.list[c.idx]||'',duration=length11(track);return {title:titleOf(track),commandId:R.commandId,position:Math.min(duration,offset(c,R.playing)),duration:duration,
             seekable:duration>0&&!R.overlay?.performance,speechEnabled:speechEnabled,speechDepth:speechDepth,adaptive:{...adaptive},kind:R.overlay?'inspiring':R.kind,playing:R.playing,volume:R.volume,track:c.list[c.idx]||'',count:c.list.length,overlay:!!R.overlay};};
         return R;
     };
@@ -705,7 +776,16 @@
 /* Every viewer follows the current GM snapshot, including its first subscription.
    Only the GM advances the playlist; reopening a view does not restart music. */
     window.makeStreamMusic = function (opts) {
-        return { apply:function(st){opts.sink.apply(st||{});}, ended:function(){} };
+        opts.sink.receipt11=function(event,st,sec){
+            if(!opts.notify||!st?.playing||st.overlay?.performance)return;
+            const c=st.overlay||st;
+            if(!c.track||!Number.isFinite(c.startedAt))return;
+            if(event==='duration'&&(!Number.isFinite(sec)||sec<=0||window.musicDuration11(c.track)))return;
+            opts.notify({event,track:musicKey11(c.track),commandId:st.commandId||'',
+                startedAt:c.startedAt,overlayId:st.overlay?.id||'',sec:Number.isFinite(sec)?sec:0,
+                at:window.CombatRules?.songNow()??Date.now()});
+        };
+        return {apply(st){opts.sink.apply(window.musicPacket11(st));}};
     };
 
 /* Приёмник: играет ровно то, что прислал мастер. Ничего не выбирает. */
@@ -748,7 +828,8 @@
         };
         function retire(a,ms){
             if(!a)return;
-            a.onended=null;
+            a.__cancelWatch11?.();a.onended=null;
+            a.ontimeupdate=null;a.onloadedmetadata=null;a.ondurationchange=null;a.onerror=null;a.oncanplay=null;
             fadeAudio(a,0,ms==null?CROSSFADE_MS:ms,function(){
                 try{a.pause();}catch(e){}
                 a.onloadedmetadata=null;a.onerror=null;a.oncanplay=null;
@@ -771,7 +852,7 @@
             }, function (err) {
                 if (S.audio !== a || err?.name==='AbortError') return false;
                 if(err?.name && err.name!=='NotAllowedError'){S.blocked=false;return false;} // Media error event owns the single retry.
-                S.blocked = true;
+                a.__cancelWatch11?.();S.blocked = true;
                 if (opts.onBlocked) opts.onBlocked();
                 return false;
             });
@@ -780,7 +861,16 @@
             if(!audio||!clock)return;
             const at=Math.max(0,Number(clock.position)||0)+(running&&clock.startedAt?Math.max(0,(window.CombatRules?.songNow() ?? Date.now())-clock.startedAt)/1000:0);
             const target=Number.isFinite(audio.duration)?Math.min(at,Math.max(0,audio.duration-.05)):at;
-            try{if(force||Math.abs((audio.currentTime||0)-target)>1.5)audio.currentTime=target;}catch{}
+            try{
+                if(force||Math.abs((audio.currentTime||0)-target)>1.5){
+                    audio.currentTime=target;
+                    // A seek away from the fading tail must restore normal gain.
+                    if(audio.__tailFade&&(!Number.isFinite(audio.duration)||audio.duration-target>CROSSFADE_MS/1000)){
+                        audio.__tailFade=false;
+                        if(audio===S.audio)fade(level(),200);
+                    }
+                }
+            }catch{}
         }
         S.apply = function (st) {
             st = st || {};
@@ -798,6 +888,10 @@
                 if(S.audio!==currentAudio&&savedAudio!==currentAudio)return;
                 var clock=currentAudio.__musicClock;
                 syncClock(currentAudio,clock,!clock.overlay,true);
+                currentAudio.ondurationchange?.();
+            };
+            currentAudio.ondurationchange=function(){
+                if(S.audio===currentAudio&&!normalState?.overlay)S.receipt11?.('duration',currentAudio.__musicClock,currentAudio.duration);
             };
             /* Браузер не пускает звук без нажатия и ОТКАЗЫВАЕТ МОЛЧА: play()
                возвращает отклонённое обещание, а на экране ничего. Ловим и
@@ -806,36 +900,43 @@
             /* Файла нет — браузер молчит и просто не играет. Ловим и
                говорим наружу: «музыка не работает» без причины хуже всего.
                Так ловится и опечатка в имени, и отсутствующая папка. */
-            var retried=false, startupTimer;
+            var retried=false,startupTimer,terminal11=false;
+            function cancelWatch(){clearTimeout(startupTimer);startupTimer=null;}
+            currentAudio.__cancelWatch11=cancelWatch;
             function waitForTrack(){
-                clearTimeout(startupTimer);
-                if(S.audio!==currentAudio||currentAudio.readyState>=2||S.blocked)return;
+                if(startupTimer||terminal11||S.audio!==currentAudio||S.blocked||S.ended)return;
+                const then=currentAudio.currentTime;
                 startupTimer=setTimeout(function(){
-                    if(S.audio===currentAudio&&currentAudio.readyState<2&&!S.blocked)currentAudio.onerror?.();
+                    startupTimer=null;
+                    if(S.audio!==currentAudio||S.blocked||S.ended||normalState?.overlay||!normalState?.playing)return;
+                    if(Math.abs(currentAudio.currentTime-then)>.05)return;
+                    currentAudio.onerror?.();
                 },10000);
             }
             if(currentAudio.addEventListener){
-                currentAudio.addEventListener('loadstart',waitForTrack);
-                for(const event of ['loadeddata','playing','pause'])currentAudio.addEventListener(event,()=>clearTimeout(startupTimer));
+                for(const event of ['loadstart','waiting','stalled'])currentAudio.addEventListener(event,waitForTrack);
+                for(const event of ['playing','ended'])currentAudio.addEventListener(event,cancelWatch);
             }
             currentAudio.onerror = function () {
-                clearTimeout(startupTimer);
-                if(S.audio!==currentAudio)return;
+                cancelWatch();
+                if(S.audio!==currentAudio||terminal11||S.blocked||S.ended)return;
                 const code=Number(currentAudio.error?.code)||0;
-                if(code===1)return; // A replaced/aborted load is not a missing track.
+                if(code===1)return;
                 if(!retried){
-                    retried=true;
-                    const url=String(st.track),backup=url.replace('https://drdrum666.github.io/grivensburg-project/','https://raw.githubusercontent.com/drdrum666/grivensburg-project/main/');
-                    if(backup!==url){
-                        currentAudio.src=backup;currentAudio.load?.();tryPlay(currentAudio);return;
-                    }
+                    retried=true;currentAudio.__tailFade=false;
+                    try{
+                        currentAudio.load?.();
+                        waitForTrack();tryPlay(currentAudio);fade(level(),200);return;
+                    }catch{}
                 }
+                terminal11=true;
+                if(!normalState?.overlay)S.receipt11?.('error',currentAudio.__musicClock);
                 const reason=code===2?'сетевая ошибка':code===3?'ошибка декодирования':code===4?'источник недоступен или формат не поддерживается':'ошибка загрузки';
                 S.lastError=reason+': '+String(st.track).split('/').slice(-2).join('/');
                 if(opts.onError)opts.onError(S.lastError);
             };
             currentAudio.oncanplay=function(){if(S.audio===currentAudio){S.lastError='';if(opts.onRecovered)opts.onRecovered();}};
-            tryPlay(S.audio);
+            waitForTrack();tryPlay(S.audio);
             fade(level(), CROSSFADE_MS);
             /* Avoid a hard cut at the end of a finite ambient track.
                GM announces the next track after end; fade the last 850 ms. */
@@ -847,21 +948,28 @@
                     currentAudio.__tailFade=true;fadeAudio(currentAudio,0,CROSSFADE_MS);
                 }
             };
-            S.audio.onended = function () { S.ended = true; if (opts.onEnded) opts.onEnded(); };
+            S.audio.onended = function () {
+                if(S.audio!==currentAudio||normalState?.overlay||S.ended||terminal11)return;
+                if(Number.isFinite(currentAudio.duration)&&currentAudio.duration-currentAudio.currentTime>1&&!currentAudio.ended)return;
+                cancelWatch();S.ended=true;
+                S.receipt11?.('ended',currentAudio.__musicClock,currentAudio.duration);
+                if(opts.onEnded)opts.onEnded();
+            };
         };
         /* Нормальная дорожка сохраняет сам Audio и его позицию. При смене
            мелодий рифа она не возобновляется даже на короткий момент. */
         var expiryTimer=null;
         var applyNormal=S.apply,normalState=null,savedAudio=null,savedTrack='',overlayWant='',overlayPlaying=false,overlayVersion=0,candidate=null;
-        function dispose(a){if(a){clearInterval(a.__fade);a.__fade=null;try{a.pause();}catch(e){}}}
+        function dispose(a){if(a){a.__cancelWatch11?.();clearInterval(a.__fade);a.__fade=null;try{a.pause();}catch(e){}}}
         function restoreNormal(){
             if(candidate){dispose(candidate);candidate=null;}
             if(overlayPlaying){var oldOverlay=S.audio;S.audio=null;retire(oldOverlay,CROSSFADE_MS);}
             overlayPlaying=false;
             if(savedAudio){
                 S.audio=savedAudio;S.track=savedTrack;S.ended=false;savedAudio=null;
-                if(normalState&&normalState.track===S.track&&normalState.playing){
-                    syncClock(S.audio,normalState);S.audio.volume=0;
+                if(normalState&&normalState.track===S.track&&normalState.playing&&!S.audio.error&&!S.lastError){
+                    S.audio.__commandId=normalState.commandId;S.audio.__musicClock=normalState;
+                    syncClock(S.audio,normalState,true,true);S.audio.volume=0;
                     tryPlay(S.audio);fade(level(),CROSSFADE_MS);return;
                 }
                 dispose(S.audio);S.audio=null;
@@ -882,19 +990,32 @@
             if(st&&Object.prototype.hasOwnProperty.call(st,'overlay'))S.setOverlay(st.overlay?.track||'',st.overlay?st.overlay.id+':'+st.overlay.idx:'',st.overlay||null);
         };
         S.setOverlay=function(url,key,clock){
-            url=String(url||'');var wanted=url+'|'+(key||'');if(wanted===overlayWant){if(overlayPlaying&&S.audio){syncClock(S.audio,clock,normalState?.playing);S.audio.loop=!(clock&&clock.finishing);S.audio.onended=function(){if(clock?.finishing&&!clock.performance&&opts.onEnded)opts.onEnded();};}return;}
+            url=String(url||'');var wanted=url+'|'+(key||'');
+            if(wanted===overlayWant){
+                if(overlayPlaying&&S.audio){syncClock(S.audio,clock,normalState?.playing);S.audio.loop=!(clock&&clock.finishing);}
+                return;
+            }
             overlayWant=wanted;var version=++overlayVersion;
             if(candidate){dispose(candidate);candidate=null;}
             if(!url){if(overlayPlaying)restoreNormal();return;}
             var a=candidate=opts.createMusic?opts.createMusic(url):new A(url);a.loop=!(clock&&clock.finishing);a.volume=0;
-            a.onended=function(){if(S.audio===a&&clock?.finishing&&!clock.performance&&opts.onEnded)opts.onEnded();};
+            const timeout11=setTimeout(()=>{if(candidate===a)a.onerror?.()},10000);
+            a.__cancelWatch11=()=>clearTimeout(timeout11);
+            a.onended=function(){
+                if(S.audio!==a||!normalState?.overlay?.finishing||normalState.overlay.performance)return;
+                S.receipt11?.('ended',normalState,a.duration);
+                if(opts.onEnded)opts.onEnded();
+            };
             a.onerror=function(){
-                if(version!==overlayVersion)return;
+                if(version!==overlayVersion||candidate!==a&&S.audio!==a)return;
+                a.__cancelWatch11?.();S.receipt11?.('error',normalState);
                 if(overlayPlaying)restoreNormal();else{dispose(a);candidate=null;}
                 if(opts.onError)opts.onError('не найдена мелодия рифа: '+url.split('/').pop());
             };
             a.oncanplay=function(){
                 if(version!==overlayVersion||candidate!==a)return;
+                a.__cancelWatch11?.();clock=normalState?.overlay||clock;
+                S.receipt11?.('duration',normalState,a.duration);
                 var old=S.audio;
                 if(!overlayPlaying){savedAudio=old;savedTrack=S.track;}
                 candidate=null;S.audio=a;S.track=url;S.ended=false;overlayPlaying=true;

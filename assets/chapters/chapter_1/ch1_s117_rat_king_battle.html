@@ -7,8 +7,8 @@
 <!--
 Легенды Старого Гривенсбурга. Царский Пацюк в бою. Глава 1.
 Самостоятельный боевой вариант к эпизоду 17. ID фона ch1_s117_rat_king_battle для sc2_king.
-Момент входа — начало боя с Пацюком после вступления на троне, до сцены победы.
-Фон только для активного боя. Перед боем используется ch1_s017_growl, после победы ch1_s018_rat_king_defeated.
+Момент входа — выбор сложности после сцены на троне. Рык на отметке 3900 мс передаётся в Streamer один раз.
+HF46.11. После вступления на троне и до команды ведущего. Активный бой идёт на поле, после победы включается ch1_s018_rat_king_defeated.
 Протокол GB Scene 1, v:1. Отдельное открытие запускает бесшумный просмотр.
 Стример посылает sync, cue = start, время elapsedMs. Учитываются пауза, переподключение и dispose.
 Звук, персонажи партии, смена сцены, реплики и боевой интерфейс находятся в ведении игры.
@@ -1572,8 +1572,14 @@ return {render,period,width,height,pixels,remove};
 }
 
 function canPaint(){return alive&&ready&&state&&!waiting&&!document.hidden}
+let roarEntry11=null;
 function paint(){
  if(!canPaint())return false;
+ // The host owns the sound. Only the first mouth opening of the briefing is audible.
+ if(embedded&&running&&state?.entry&&state.entry!==roarEntry11&&now()>=3900){
+  roarEntry11=state.entry;
+  if(now()<4400&&!motion.matches)send('gb-king-roar',{entry:state.entry,elapsedMs:Math.round(now())});
+ }
  try{if(ctx)draw(motion.matches?0:now()/1000,state);return true}catch(e){fail(e);return false}
 }
 function tick(t){

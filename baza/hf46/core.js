@@ -43,7 +43,7 @@ function cfg(room,opts){
  const b=room.battle,w=room.world,field=scenarios[b.scenarioId];
  const ids=opts.ids||Object.keys(room.players||{});
  const players=Object.fromEntries(ids.filter(k=>room.players?.[k]?.hp>0).map(k=>[k,room.players[k]]));
- return {field,players,id:opts.id,layoutSeed:opts.layoutSeed,classic:opts.classic??room.settings?.classic===true,enemies:room.enemies,items:opts.items||room.config?.items,seed:opts.seed,
+ return {field,players,club10:true,id:opts.id,layoutSeed:opts.layoutSeed,classic:opts.classic??room.settings?.classic===true,enemies:room.enemies,items:opts.items||room.config?.items,seed:opts.seed,
    title:opts.title,d:({easy:0,normal:1,hard:2})[b.difficulty]??1,mode:room.settings?.diceMode==='d10'?'2d10':'d20',
    isDark:!!b.isDark,allow:room.settings?.allow!==false,number:w.battleNo??0,day:w.day||1,round:b.round||1,stage:b.scenarioId==='sc4_alpha'?1:0,previous:opts.previous}
 }
@@ -86,8 +86,15 @@ function queue(room,s,t,stamp){
  });
  b.queueScope={battleNo:t.no,restoreId:room.world?.restoreId||''};
 }
-function positions(s,id){
+function emptyCells11(s,id){
  return A.cells.filter(p=>A.X(p)<4&&A.Y(p)<(s.rows||7)&&A.floor(s,p)&&!A.at(s,p).some(a=>a.id!==id))
+}
+// A free tile may seal the last path around a tree. Use the same test for highlighting
+// and submitting. Do not mutate the displayed snapshot or draw another layout.
+function positions(s,id){
+ const cells=emptyCells11(s,id),v=s.glade,actor=s.u[id];
+ if(!actor||!v||v.continuation||v.location==='sewer'||v.location==='manor')return cells;
+ return cells.filter(p=>D.validateDeploy({...s,u:{...s.u,[id]:{...actor,p}}}).ok)
 }
 function require46(cond,msg){if(!cond)throw new Error(msg)}
 
@@ -96,7 +103,7 @@ function start(room,t,s,at,cmd,ctx){
  const validation=D.validateDeploy(s);
  require46(validation.ok,validation.reason);
  const next=D.begin({...cfg(room,{id:t.id,items:ctx.items,ids,seed:t.seed,classic:s.cfg.classic,previous:t.previous?JSON.parse(t.previous):null}),
-  glade:s.glade,legacyLayout:!s.glade,initial46:s.initial46,positions:Object.fromEntries(ids.map(k=>[k,s.u[k].p]))});
+  club10:!!s.cfg.club10,glade:s.glade,legacyLayout:!s.glade,initial46:s.initial46,positions:Object.fromEntries(ids.map(k=>[k,s.u[k].p]))});
  require46(ids.every(k=>next.u[k]?.hp>0),'Состав отряда изменился');
  if(t.previous)D.sync(next,room.players,room.enemies);
  t.phase='ready';t.awaitStart=true;t.snap=j(next);t.start=t.snap;t.previous=null;t.ready=null;t.due=at+500;
@@ -169,10 +176,15 @@ function resume(room,t,s,at){
  const rows=values(fx.events),name=s.u[p.actor]?.name||'',dst=typeof p.target==='string'&&s.u[p.target]?.name;
  const label=D.actions(s).find(q=>q.id===p.action)?.name||p.action;
  const title=(rows.some(x=>x.type==='intercept')||fx.guards?.length?'Перехват · ':'')+name+' · '+label+(dst?' → '+dst:'');
- const line=verbose=>[title,impactLog46(rows,math,verbose)].filter(Boolean).join(' · ');
+ const impacts=fx.morale?rows.filter(e=>e.type!=='flee'):rows;
+ const line=verbose=>[title,impactLog46(impacts,math,verbose)].filter(Boolean).join(' · ');
  const steps=fx.trail?.path||[],route=steps.length>1?' · '+(fx.blink?'Скачок ':'Маршрут ')+steps.map(k=>D.Arena.name(k)).join(' → '):'';
  const guards=values(fx.guards).map(x=>(s.u[x.id]?.name||'')+' · '+(x.glance?'удар из тени':'выход из контакта')+' '+(steps[x.step]!=null?D.Arena.name(steps[x.step]):'')).join(', ');
  note(room,p.id,line(false),at,line(true)+route+(guards?' · '+guards:''));
+ for(const [idx,c] of (fx.morale||[]).entries()){
+   const gm='Раунд '+c.round+' · проверка побега · '+c.roll+'/100 (1–'+c.threshold+' — побег) · '+c.txt;
+   note(room,p.id+'-morale-'+idx,c.txt,at+1,gm)
+ }
  for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt)note(room,p.id+'-eff'+idx,e.txt,at);
 
  next.log=values(next.log).slice(-25);
@@ -182,7 +194,8 @@ function resume(room,t,s,at){
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
  t.announcement=null;t.preview=null;t.windup=null;t.event={id:p.id,before:t.snap,fx:j(fx),math:j(math),dice:j(values(p.dice)),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
- t.due=at+(p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+900;t.watch=at+23000;t.watching=null;
+ const escape11=fx.morale?.some(c=>c.fled);
+ t.due=at+(escape11?10100:p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+(escape11?3550:900);t.watch=at+23000;t.watching=null;
  queue(room,next,t,p.id)
 }
 function reconcile(room,ctx){
@@ -211,7 +224,7 @@ function moveSeat(t,s,cmd,who){
   require46(a&&!a.bad&&a.hp>0,'Выберите своего героя');
   t.seatRev??={};t.ready??={};
   if(cmd.kind==='place'){
-    require46(positions(s,who).includes(cmd.cell),'Клетка занята');
+    require46(emptyCells11(s,who).includes(cmd.cell),'Клетка занята');
     a.p=cmd.cell;
     const validation=D.validateDeploy(s);
     require46(validation.ok,validation.reason);
@@ -377,7 +390,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.10 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.11 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }

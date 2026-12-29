@@ -33,7 +33,7 @@ main:focus-visible{box-shadow:inset 0 0 0 1px #ffe0aa55}
 </head>
 <body>
 <main id="world" tabindex="0" aria-label="Царский Пацюк на троне. Коснитесь короля, чтобы он зарычал. Коснитесь воды, грибов или луча света. Пробел приостанавливает и продолжает движение. F включает полноэкранный режим. R запускает рык, M переключает звук рыка.">
-<img id="back" alt="Крысиный король в ржавой короне восседает над зелёным каналом подземного зала. Сквозь решётку падает луч света." draggable="false" decoding="async">
+<img id="back" alt="Крысиный король в ржавой короне восседает над зелёным каналом подземного зала. Сквозь решётку падает луч света." draggable="false" decoding="sync">
 <canvas id="tide" aria-hidden="true"></canvas>
 <canvas id="rat" aria-hidden="true"></canvas>
 <canvas id="air" aria-hidden="true"></canvas>
@@ -1433,14 +1433,24 @@ function sceneTime(){return clock+(running?max(0,performance.now()-epoch):0)}
 function stats(){
  return {entry:state?.entry,entries,elapsedMs:round(sceneTime()),paused:!running,partySize:state?.party?.length||0};
 }
+let composited17=false;
 function notifyPainted(){
  if(!alive||!state||waiting||document.hidden||!started||!prevSize)return;
  const rev=revision;cancelAnimationFrame(ack);
- ack=requestAnimationFrame(()=>{ack=0;if(alive&&!waiting&&!document.hidden&&rev===revision)send('gb-scene-painted',stats())});
+ function frame17(){
+  ack=0;
+  if(!alive||!started||waiting||document.hidden||rev!==revision||!back.complete||!back.naturalWidth)return;
+  // First animation frame applies the image and canvases. Acknowledge on
+  // the following frame, when the background has had a chance to paint.
+  if(!composited17){composited17=true;ack=requestAnimationFrame(frame17);return}
+  send('gb-scene-painted',stats())
+ }
+ ack=requestAnimationFrame(frame17);
 }
 // The jaw follows scene time, but only a forward crossing sends sound.
 // A late join, seek, duplicate sync and replay of the same visit never retrigger it.
 function seekRoar(){
+ if(state?.cue==='throne'){roarAt=-30;roarPower=0;return}
  roarAt=t>=again?again:-30;
  roarPower=.94;
  if(roarSent||t<again||!running||paused||waiting||document.hidden)return;

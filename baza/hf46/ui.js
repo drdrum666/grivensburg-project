@@ -27,7 +27,11 @@ function effectsFor(a,s){
  if(f.infectedWound?.left)give('infected_wound','Гнойная рана',true,'Риск болезни. Помогут Исцеляющий луч или Царский подхил',f.infectedWound.left);
  if(f.deepWound?.left)give('deep_wound','Глубокая рана',true,'Кровотечение. Лечится зельем здоровья или исцелением',f.deepWound.left);
  if(C?.sicknessActive(f,{day:s.day}))give('sickness','Болезнь',true,'Снижен максимум здоровья. Помогут храм или Царский подхил');
- if(D.coveredBy(s,a.id).length)give('cover','Укрытие',false,'−1 к физическому выстрелу по вам через укрытие');
+ const covers=D.coveredBy(s,a.id);
+ if(covers.length){
+  const chair=covers.some(v=>s.ob[v.cell]==='chair');
+  give('cover',chair?'За креслом':'Укрытие',false,chair?'−1 к атаке стрелка, если стрела летит через кресло':'−1 к физическому выстрелу по вам через укрытие')
+ }
  if(a.used)give('intercepted','Перехват',false,'Попытка перехвата уже использована до конца раунда',1,'round');
  if(a.lock)give('trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
  if(a.king||a.royal)give('king','Власть короля',false,'+1 к броску атаки, пока жив король');
@@ -35,7 +39,7 @@ function effectsFor(a,s){
  if(a.frozen)give('frostbite','Приморозка',true,'Пропускает свой следующий ход',1);
  if(a.burn)give('burn','Горение',true,(a.burnDamage?'−'+a.burnDamage+' HP':'Урон')+' в конце своего хода',a.burn);
  if(a.guard)give('shield','Глухая оборона',false,'Защита усилена. Попадание расходует заряд, атака воина снимает стойку',a.guard,'charge');
- if(a.stun)give('disorientation','Дезориентация',true,'Пропускает свой следующий ход. Урон снимает эффект',1);
+ if(a.stun&&(!a.bad||a.clubStun)&&s.cfg?.club10)give('stun','Оглушение',true,'Пропуск следующего хода. Нельзя бросать защиту. Урон не снимает оглушение.',1);else if(a.stun)give('disorientation','Дезориентация',true,'Пропускает свой следующий ход. Урон снимает эффект',1);
  if(a.mark)give('presence','Присутствие',true,'В конце хода цели и при попадании союзника снимается одна метка. Повторный скрытый удар раскрывает разбойника',a.mark,'stack');
  if(a.hidden)give('stealth','Скрытность',false,'Враг не может выбрать героя целью, пока тот скрыт');
  if(a.forced)give('taunt','Агр',true,'Цель вынуждена атаковать провокатора до первой атаки по нему');

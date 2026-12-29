@@ -36,12 +36,12 @@
  function appUrl(file,params={}){
   if(!['streamer.html','client.html'].includes(file))throw Error('Unknown game panel');
   const u=new URL(file,appBase);
-  if(file==='streamer.html')u.searchParams.set('roost','4');
+  if(file==='streamer.html')u.searchParams.set('roost','6');
   if(file==='streamer.html')u.searchParams.set('story','45');
   u.searchParams.set('build',document.querySelector('meta[name=grivensburg-build]')?.content||'current');
   for(const[k,v]of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));
   if(w.GBLocale)u.searchParams.set('lang',w.GBLocale.language);
-  if(dev||fromArchive)u.searchParams.set('apps','local');if(!dev)u.searchParams.set('assets','online');
+  if(dev||fromArchive)u.searchParams.set('apps','local');u.searchParams.set('assets','offline');
   return u.href;
  }
  // Chrome exposes the actual embedding origin. A file or Android attachment
