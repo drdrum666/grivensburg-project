@@ -1052,15 +1052,117 @@ function barrier(c,b,r){
  for(const d of [-1,1])line(c,[[-6,d*6],[6,-d*6]],'#ffc3a1',4);
  c.restore()
 }
-function parts(c,v,s,time,action){
+
+// Shared movement overlay, using the approved "Искры" prints at 45% transparency.
+// Geometry comes exclusively from the already resolved points of the route.
+const travelMarks=(()=>{
+ const jobs=new WeakMap(),waiting=new WeakSet(),TAU=2*Math.PI;
+ const clamp=t=>Math.min(1,Math.max(0,t)),mix=(a,b,v)=>a+(b-a)*v;
+ const ease=u=>{u=clamp(u);return u*u*(3-2*u)};
+ let art;
+ function shapes(){
+  const paw=new Path2D('M-12 12Q-13 8-7 5C-2 0 0 -4 4 2Q6 5 12 9C16 19 6 17 2 16Q-13 20-12 12Z');
+for(let [x,y,d] of [[-13,-4,-.42],[-5,-12,-.22],[5,-12,.19],[13,-4,.42]]){paw.moveTo(x+3.4*Math.cos(d),y+3.4*Math.sin(d));paw.ellipse(x,y,3.4,6.5,d,0,TAU);paw.closePath()}
+const outline=new Path2D('M-6.6 3.6 C-7.6 1.4-9.1-4.2-9.5-8.8 C-10.2-17-7.1-23.6-.6-24 C6.8-24.5 10-19.4 9.8-11 C9.7-4.5 4.7-1.2 5.2 3.5 Q-.4 5.2-6.6 3.6 Z M-6.8 9.5 Q-.7 10 5.6 9.2 L6.2 16 C6.6 23.8-6.8 24.8-7.6 17.6Z');
+const pointed=new Path2D('M1 -25 Q2-25 4-22 Q12-10 7-3 Q4 0 2 4 C0 6 -6 6 -8 1 Q-12-8 -2-22 Q0-25 1-25Z M-4.8 17Q-4.8 14-1 14Q2 14 2 17L2 20Q2 22-1.2 22Q-4.8 22-4.8 20Z');
+  return {paw,boot:outline,heel:pointed}
+ }
+ function kind(a){
+  if(a.bad&&/rat|wolf|beast/i.test(a.t))return 'paw';
+  return a.gender==='female'||/_female_/.test(a.seatKey)||/F\d+$/.test(a.variant)?'heel':'boot'
+ }
+ function make(path,guards,type,key){
+  const animal=type==='paw',stamps=[];
+  const lengths=path.map((b,i)=>i===0?0:Math.hypot(b[0]-path[i-1][0],b[1]-path[i-1][1]));
+  const total=lengths.reduce((sum,l)=>sum+l,0);
+  function locate(d){
+   for(let j=1;j<path.length;j++){
+    if(!lengths[j])continue;
+    if(d<=lengths[j]||j===path.length-1)return path[j].map((to,k)=>mix(path[j-1][k],to,clamp(d/lengths[j])));
+    d-=lengths[j]
+   }return path.at(-1)
+  }
+  const n=Math.max(1,Math.round((total-50)/(animal?47:57)));
+  for(let i=0;i<n&&total>1;i++){
+   const p=n===1?total*.5:mix(80,total-45,i/(n-1));
+   const [cx,cy]=locate(p),[x0,y0]=locate(p-30),[x1,y1]=locate(p+30);
+   const ang=Math.atan2(y1-y0,x1-x0),side=i%2===0?1:-1;
+   const x=cx-Math.sin(ang)*12.5*side,y=cy+Math.cos(ang)*12.5*side;
+   if(guards.some(q=>path[q.step]&&Math.hypot(x-path[q.step][0],y-path[q.step][1])<36))continue;
+   stamps.push({x,y,ang:ang+Math.PI/2+side*.105,side})
+  }
+  const count=stamps.length,step=Math.min(78,810/Math.max(1,count-1)),lag=Math.min(92,890/Math.max(1,count-1));
+  const fadeT=(count-1)*step+135+90;
+  for(const [i,s] of stamps.entries()){s.born=i*step;s.fade=fadeT+i*lag}
+  return {key,stamps,type,start:performance.now(),end:count?fadeT+(count-1)*lag+425:0,active:count>0}
+ }
+ function stamp(ctx,sole,dim,elapsed,scale){
+  const gold=ctx.createLinearGradient(0,-24,0,22);
+  gold.addColorStop(0,'#fff7c6');gold.addColorStop(.24,'#ffdf71');gold.addColorStop(.78,'#f8b336');gold.addColorStop(1,'#ffc84c');
+  const outer=ctx.globalAlpha;
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.shadowColor='rgba(247,166,28,'+(.85*(1-dim))+')';
+  ctx.lineWidth=1.5;ctx.fillStyle=gold;
+  ctx.shadowBlur=9*scale*(1-dim);ctx.strokeStyle='#fff1a6';ctx.stroke(sole);
+  ctx.globalAlpha=outer*.56;ctx.fill(sole);
+  ctx.shadowBlur=0;ctx.save();ctx.clip(sole);
+  for(let j=0;j<28;j++){
+   const x=Math.cos(15.71*j+j*j)*10,y=-23+46*((.637*j)%1);
+   ctx.globalAlpha=outer*(.7+.3*Math.sin(5.71*j));ctx.fillStyle='#fff2a2';ctx.fillRect(x-1,y-1,1.9,1.9)
+  }
+  ctx.restore();
+  let f=clamp(elapsed/460);
+  if(f<1)for(let j=0;j<7;j++){
+   const x=Math.sin(5.34*j+.2)*(11+f*14),y=Math.cos(37.31*j)*(22+f*12);
+   ctx.globalAlpha=outer*(1-f);ctx.fillStyle=j%2?'#ffbe36':'#fff9c1';ctx.beginPath();ctx.arc(x,y,1.85*(1-f)+.55,0,TAU);ctx.fill()
+  }
+ }
+ function clear(canvas){jobs.delete(canvas)}
+ function active(canvas){return !!jobs.get(canvas)?.active}
+ function paint(c,path,s,actor,target,guards=[],progress){
+  const a=s.u[actor],canvas=c.canvas;
+  if(!a||path.length<2){clear(canvas);return false}
+  art=art||shapes();
+  const type=kind(a),key=JSON.stringify([actor,target,type,s.round,path,guards.map(g=>g.step)]);
+  let job=jobs.get(canvas);
+  if(!job||job.key!==key){job=make(path,guards,type,key);jobs.set(canvas,job)}
+  // While a unit is already in motion the last print must not lag behind the mover.
+  const dt=progress==null?performance.now()-job.start:Math.max(job.last||0,clamp(progress)*job.end);
+  job.last=dt;job.active=dt<job.end;
+  const scale=canvas.width/1600,zoom=innerWidth<=600?1.13:1;
+  for(const p of job.stamps){
+   if(dt<=p.born)continue;
+   const appear=ease((dt-p.born)/135),dim=ease((dt-p.fade)/425);
+   const r=(type==='paw'?.91:1)*zoom*(.96+(p.y-505)*.00019)*(1+.14*(1-appear));
+   c.save();c.translate(p.x,p.y);c.rotate(p.ang);c.scale(p.side*r,r);
+   c.globalAlpha*=appear*(1-.45*dim);
+   stamp(c,art[type],dim,dt-p.born,scale);
+   c.restore()
+  }
+  return job.active
+ }
+ // A tactical canvas otherwise repaints only on input or room updates.
+ function again(c){
+  const canvas=c.canvas;
+  if(waiting.has(canvas)||!canvas.isConnected)return;
+  waiting.add(canvas);
+  requestAnimationFrame(()=>{
+   waiting.delete(canvas);
+   const m=latest.get(canvas);
+   if(!m||m.anim||!canvas.isConnected||!active(canvas)||!canvas.getClientRects().length)return;
+   draw(c,{...m,time:performance.now()/1000})
+  })
+ }
+ return Object.freeze({paint,clear,active,again})
+})();
+function parts(c,v,s,time,action,target){
  const r=v?.trail;
  if(v?.originShot?.blocked)barrier(c,v.originShot,r);
  else if(v?.shot?.blocked)barrier(c,v.shot,r);
  if(r?.path?.length>1){
   const path=r.path.map(p=>plan&&s.u[s.hero]?.wide?locate(s.u[s.hero],p):point(p)),color=action==='shadow'?'#d6bffa':gold;
   const end=path[path.length-1],pre=path[path.length-2];
-  line(c,path,'#100c12c9',9);line(c,path,color,4.5,[14,10],-time*23);
-  for(let i=1;i<path.length-1;i++)dot(c,...path[i],5,'#473826',color,2);
+  if(travelMarks.paint(c,path,s,s.hero,target,v.guards))travelMarks.again(c);
   halo(c,...end,36,'#ffb638ad');dot(c,...end,20,'#3b2d1e',color,3);diamond(c,...end,9,color);
   tip(c,pre,end,color,13,20);
   for(const y of r.yield||[]){
@@ -1261,7 +1363,7 @@ function animate(c,m){
  const first=activeEvents.find(e=>e.actor===a.id)||activeEvents[0]||{},victim=s.u[first.target]||s.u[fx.target],
   jump=fx.action==='jump'&&victim;
  if(path.length>1){
-  const p=path.map(n=>locate(a,n));line(c,p,'#171217ae',8);line(c,p,'#f6c47ac9',3.6,[8,10]);
+  if(!fx.blink&&!a.hidden)travelMarks.paint(c,path.map(n=>locate(a,n)),s,fx.actor,fx.target,fx.guards,move);
   if(!impact)for(const b of fx.guards||[])if(A.valid(b.pt)&&s.u[b.id])line(c,[point(s.u[b.id].p),point(b.pt)],'#ff8173',3,[6,9]);
  }
  const positions={};
@@ -1357,6 +1459,7 @@ function draw(c,m){
  if(!pending)prepare();
  const s=m.anim?.before||m.s;
  latest.set(c.canvas,m);fit43(s);
+ if(!((m.anim?m.anim.fx:m.plan)?.trail?.path?.length>1))travelMarks.clear(c.canvas);
  if(m.effectPins)m.effectPins.length=0;
  if(plan&&!glade.ready(s)){
   c.clearRect(0,0,1600,900);
@@ -1375,7 +1478,7 @@ function draw(c,m){
  if(m.anim?.fx.action==='rain')rainTop43(c,m);
  else if(m.anim)animate(c,{...m,plan:null});
  else{
-  marks(c,m);parts(c,m.plan,s,m.time||0,m.action);
+  marks(c,m);parts(c,m.plan,s,m.time||0,m.action,m.target);
   for(const a of A.alive(s))avatar(c,a,locate(a),s,m);
  }
  if(plan){
@@ -1387,7 +1490,7 @@ function draw(c,m){
  }
  c.restore()
 }
-g.Tactical=Object.freeze({draw,pick,prepare});
+g.Tactical=Object.freeze({draw,pick,prepare,travelMarks});
 })(realm);
 
 

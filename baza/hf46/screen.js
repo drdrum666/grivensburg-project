@@ -9392,7 +9392,8 @@ window.floor44=(()=>{
   if(!p&&walk){walk=null;park(m.s)}
   if(p?.fx.action==='stride')travel(p);
   const now=performance.now();
-  if(redraw||p&&!p.native)dirty=true;
+  if(!m.trails||!((p?p.fx:m.plan)?.trail?.path?.length>1))window.gbTravelMarks46.clear(c.canvas);
+  if(redraw||p&&!p.native||!p&&window.gbTravelMarks46.active(c.canvas))dirty=true;
   if(gbEyesShot||gbExtras.length)dirty=true;
   rate=tempo;
   visualTime+=delta*rate;
@@ -10406,6 +10407,9 @@ function floor(c,m,U,slot){
    if(!unit.bad)c.globalAlpha=.64+.35*Math.cos(m.time*11);
    c.shadowBlur=16;c.shadowColor=color;ring(c,r.x,r.y,color,r.rx,r.ry,5);c.restore()
  }
+ if(m.trails&&anim?.fx.action==='stride'&&!anim.fx.blink&&!anim.before.u[anim.fx.actor]?.hidden&&anim.fx.trail?.path?.length>1){
+  window.gbTravelMarks46.paint(c,nodes(anim.before,anim.fx.trail),anim.before,anim.fx.actor,anim.goal,anim.fx.guards,anim.t)
+ }
  footprints(c,m);
  c.restore()
 }
@@ -10435,7 +10439,10 @@ function top(c,m,U,slot){
  }
  if(v.trail?.path?.length>1){
    const points=nodes(s,v.trail);
-   route(c,points,gold,[13,10],3.4,true);{const r=footprint(s,v.to);ring(c,r.x,r.y,gold,r.rx,r.ry,2.2)}
+   window.gbTravelMarks46.paint(c,points,s,s.hero,target,v.guards);
+   const last=points.at(-1),pre=points.at(-2);
+   arrow(c,...last,Math.atan2(last[1]-pre[1],last[0]-pre[0]),gold,19);
+   {const r=footprint(s,v.to);ring(c,r.x,r.y,gold,r.rx,r.ry,2.2)}
    for(let a of v.trail.yield||[])route(c,[pair(s,a.origin),pair(s,a.side)],mint,[5,8],2,true);
    const offsets={};
    for(const [i,h] of v.guards.entries()){
@@ -11045,6 +11052,7 @@ function pieces(before,res,description){
     if(!started){
      const table=Object.fromEntries(Object.entries(media).map(([k,path])=>[k,new URL(path,root).href]));
      if(offline)Object.assign(table,w.GB46Offline);
+     view.gbTravelMarks46=w.GB46Map.travelMarks;
      view.effectsFor46=w.GB46UI.effectsFor;
      view.gbFieldSound46=ms=>{if(alive)w.gbFieldSound46?.(ms)};
      view.HF45Media=table;

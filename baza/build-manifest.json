@@ -1,5 +1,5 @@
 {
-  "build": "FIX33.1-R16.4-A1-HF46.14-TEST",
+  "build": "FIX33.1-R16.4-A1-HF46.15-TEST",
   "files": {
     "action-director.js": {
       "bytes": 92372,
@@ -59,7 +59,7 @@
     },
     "combat-rules.js": {
       "bytes": 375952,
-      "sha256": "649c7479d71e0ab9301a75cb0c352c412eded71587ddca6ea8fb4e73e66424c7"
+      "sha256": "c31b22e92ef3012e3277f1e5ee5981e348b8f8f457336126a56b18c5a49d3436"
     },
     "creatures.json": {
       "bytes": 2819,
@@ -163,7 +163,7 @@
     },
     "hf46/core.js": {
       "bytes": 31103,
-      "sha256": "cae3ac334a3cb5baf4da51f5c6f51698d8225976a6f2cf9bd31e427c0e75389f"
+      "sha256": "695b76c621d130af4e9126eb33f0c60c16df59163ae1e897ed530594ca4b8d70"
     },
     "hf46/duel46.js": {
       "bytes": 136269,
@@ -182,16 +182,16 @@
       "sha256": "d757871e51cb4cb3b84e8f0dc73f61ae926c969662367f690b8c64976f859c85"
     },
     "hf46/map.js": {
-      "bytes": 606340,
-      "sha256": "15bbc7f460835646a5b403a5645c7d8c20dcd7cc0ceb541761387388b3b30d76"
+      "bytes": 611649,
+      "sha256": "44616935ce640b34ed2bd8b1a2d58adad5b2be055346eec69851ec943394f2c5"
     },
     "hf46/net.js": {
       "bytes": 675104,
       "sha256": "1ee2278a51caa14b0f2de1d6bd40a331f0de50989a2ae7e7a1f73a1b74eb59e3"
     },
     "hf46/screen.js": {
-      "bytes": 1165587,
-      "sha256": "462505c4ef4ca3cea29f4c4941e4131d6d9e016c8d9de711eedec3a84d8a66fe"
+      "bytes": 1166184,
+      "sha256": "c2007c8027e73c6a30929fa28087c7f79e7eac846d325ab6378089a881b1ae89"
     },
     "hf46/skin.css": {
       "bytes": 11183,
@@ -239,7 +239,7 @@
     },
     "simulation-model.js": {
       "bytes": 714625,
-      "sha256": "33451a49ac0fccebc1e132d11c3bc83d1d0385d2d5e50f44825ec2b401b7ac6f"
+      "sha256": "2a83aa98969de6ac4039720181b521ba59d26330486264f33a50568e714b8986"
     },
     "stream-layout.js": {
       "bytes": 4329,
@@ -284,23 +284,23 @@
   },
   "tableSha256": "979236d33a93e92a01329f9be1cf4f9357c39b97af8d2fecb1d7143ed35ac5c0",
   "sources": {
-    "client.html": "e75fac466782eae98ce25deca8b402010af3a9fa66cf5edd89797103eb50c439",
-    "server.html": "1440de4625de7604afc499369b57f1a2cdd2f3f80bcfcf683125cfa2618ce279",
-    "streamer.html": "3c4dbc9084026b9fa14abf1466acf05418f0a981227617ed4d02b045ab610411"
+    "client.html": "b2c4cb0ebb72faa80cd71680a0bd5082f11cfb19aca6043e61c9360313acc043",
+    "server.html": "1f79c6a13b47b303bdbedfd5cc13fadf2113e916e1e516b4f7ddff01457d69e4",
+    "streamer.html": "ebf297d9b87766daa56335c07f5d77a9e71d8c1924b4dfab1074be85714176ed"
   },
-  "signature": "4c83102de5b4c2c7a476d3a5d8ea43721480db851093149f39f657896b8c6da2",
+  "signature": "fac751a798ae456db13f85e67db9691fe106ceb7114f394b6979a586a919b883",
   "pages": {
     "client.html": {
-      "bytes": 13446516,
-      "sha256": "198453947529042b1bf34fc9296d01c46673caac1ec542f6bba1701e85c282c9"
+      "bytes": 5498765,
+      "sha256": "978a904f404c1641e174b7a8ca8a274a1c856c109468c1f9685fd80d71fa4349"
     },
     "server.html": {
-      "bytes": 14859039,
-      "sha256": "87c906d7112596c4c9b19d35e0f705f684b2c1177878e367dfbbd5fbbea0d63a"
+      "bytes": 6908123,
+      "sha256": "231907fd67e254f7e95e1d14182785992d3821b1b52b8346ed7d2bc4186b180a"
     },
     "streamer.html": {
-      "bytes": 15239154,
-      "sha256": "1d6d15dfe09eb4d4122fd98aa852a1b511000f9e4a06030c910c2c26bd25c69a"
+      "bytes": 7285583,
+      "sha256": "8f814dca123fa73fda287b4d025961187dd2c0129554efdb5e8ae06e2daf13d1"
     }
   },
   "embedded": {
@@ -343,7 +343,6 @@
       "hf46/skin.css",
       "hf46/ui.js",
       "hf46/net.js",
-      "hf46/glade-art.js",
       "hf46/glade-view.js",
       "hf46/wolf-glade-rules.js"
     ],
@@ -395,7 +394,6 @@
       "hf46/skin.css",
       "hf46/ui.js",
       "hf46/net.js",
-      "hf46/glade-art.js",
       "hf46/glade-view.js",
       "hf46/wolf-glade-rules.js"
     ],
@@ -447,10 +445,20 @@
       "hf46/skin.css",
       "hf46/ui.js",
       "hf46/net.js",
-      "hf46/glade-art.js",
       "hf46/glade-view.js",
       "hf46/wolf-glade-rules.js",
       "hf46/atlas.js"
+    ]
+  },
+  "external": {
+    "client.html": [
+      "hf46/glade-art.js"
+    ],
+    "server.html": [
+      "hf46/glade-art.js"
+    ],
+    "streamer.html": [
+      "hf46/glade-art.js"
     ]
   }
 }
