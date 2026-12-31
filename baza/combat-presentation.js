@@ -72,14 +72,15 @@ const defenseMarks={
 };
 function defenseMark(code,en=false){
  const kind=code==='miss'?'miss':code==='block'?'block':
-  ['half','parry','dodge'].includes(code)?'partial':['fail','none'].includes(code)?'full':null;
+  ['weak','half','parry','dodge'].includes(code)?'partial':['fumble','fail','none'].includes(code)?'full':null;
  if(!kind)return null;
  const [color,ru,english,etch]=defenseMarks[kind];
  const svg='<svg aria-hidden="true" viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="display:block;color:'+color+';width:100%;height:auto;filter:drop-shadow(0 2px 2px #0007)">'+
    '<circle cx="56" cy="56" r="50" fill="#120d0b" fill-opacity=".5" stroke-width="1.1" opacity=".75"/><circle cx="56" cy="56" r="46" stroke-dasharray="1 5" opacity=".4"/>'+
    '<path d="M56 1l5 5-5 5-5-5zM56 101l5 5-5 5-5-5zM1 56l5-5 5 5-5 5zM101 56l5-5 5 5-5 5z" fill="currentColor"/>'+
    '<g transform="translate(16 16) scale(.8)" stroke-width="3.4">'+etch+'</g></svg>';
- return {kind,color,title:en?english:ru,svg};
+ const title=code==='weak'?(en?'Weak defense':'Слабая защита'):code==='fumble'?(en?'Defense fumble':'Провал защиты'):en?english:ru;
+ return {kind,color,title,svg};
 }
 // HF45. Presentation only. Use the committed roll and the labels of its actual modifiers.
 function rollInfo45(parts,raw,total){

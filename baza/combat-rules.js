@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.16-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.17-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -811,6 +811,12 @@ function layerEffects(acc, ctx) {
 var LAYERS = [layerBase, layerRole, layerClass, layerEffects];
 
 /* --- Итог --------------------------------------------------------------- */
+// Прямой урон. Исправляем только погрешность вблизи точной половины.
+// Для последующих множителей всегда сохраняем дробное damageExact.
+function roundDirectDamage(value) {
+    var n=Math.max(0,num(value)), half=Math.floor(n)+0.5;
+    return Math.abs(n-half)<=Number.EPSILON*Math.max(1,n)*4 ? Math.ceil(half) : Math.round(n);
+}
 function finalize(acc) {
     var outcome, mult;
     /* Флаг `no_crit` ставит тот, кто по правилу крит запрещает — сейчас это
@@ -826,7 +832,7 @@ function finalize(acc) {
     else if (acc.total >= T.graze)      { outcome = 'graze'; mult = MULT.graze; }
     else                                { outcome = 'miss';  mult = MULT.miss; }
 
-    var exact=Math.max(0,(acc.baseDamage + acc.damageBonus) * mult * (acc.flags.indexOf('unarmed_half')>=0?.5:1)), dmg=ceilGame(exact);
+    var exact=Math.max(0,(acc.baseDamage + acc.damageBonus) * mult * (acc.flags.indexOf('unarmed_half')>=0?.5:1)), dmg=roundDirectDamage(exact);
     return {
         raw: acc.raw,
         total: acc.total,
@@ -844,7 +850,7 @@ function finalize(acc) {
 function exactDamage(result) { return num(result.damageExact == null ? result.damage : result.damageExact); }
 function scaleDamage(result, mult) {
     result.damageExact=Math.max(0,exactDamage(result)*num(mult));
-    result.damage=ceilGame(result.damageExact);
+    result.damage=roundDirectDamage(result.damageExact);
     return result;
 }
 function applyEmpowerResult(result,plan){
@@ -876,18 +882,44 @@ function defenseKind(who) {
     if(p.human===true && !p.cls && isMeleeEnemy(p) && !Object.prototype.hasOwnProperty.call(p,'mainhand') && !p.slots)return 'parry';
     return 'dodge';
 }
+var DEFENSE_TAKEN = {none:100, fumble:100, weak:90, half:50, block:0, parry:15, dodge:30};
+function defenseLabel(outcome,rescuedBy) {
+    var labels={
+        none:'Без броска защиты', fumble:'Провал защиты · 100% урона', weak:'Слабая защита · 90% урона',
+        half:'Частичная защита · 50% урона', block:'Полный блок', parry:'Парирование · 15% урона',
+        dodge:'Уклонился · 30% урона', fail:'Полный урон'
+    };
+    if (outcome==='weak' && rescuedBy)
+        return 'Провал → Слабая защита · '+(rescuedBy==='shield'?'Щит':'Божья защита')+' · 90% урона';
+    return labels[outcome] || '';
+}
+function defenseAllowed(target,world,allowAnimalDefense) {
+    return (target.human!==false || allowAnimalDefense===true) && !target.pinned && target.stun!==true && canDefend(target,world);
+}
 function resolveDefense(p) {
-    var dmg=Math.max(0,exactDamage(p));
-    if(p.canDefend===false || !canDefend(p.defender || p.who || {},p.world || {}))return {outcome:'none',label:'Защита невозможна',cutPercent:0,reduced:0,damageTaken:ceilGame(dmg)};
-    var roll=num(p.roll)+num(p.defMod), cut=0, outcome='fail',label='Полный урон';
-    if(roll>=19) {
-        outcome=p.defenseKind || defenseKind(p.defender || p.who);
-        if(outcome==='block'){cut=1;label='Полный блок';}
-        else if(outcome==='parry'){cut=.85;label='Парирование · 15% урона';}
-        else{outcome='dodge';cut=.70;label='Уклонился · 30% урона';}
-    } else if(roll>=14){cut=.5;outcome='half';label='Половина урона';}
-    var taken=Math.max(0,ceilGame(dmg*(1-cut)));
-    return {outcome:outcome,label:label,cutPercent:Math.round(cut*100),reduced:ceilGame(dmg)-taken,damageTaken:taken};
+    var def=p.defender || p.who || {}, world=p.world || {};
+    // Урон атаки фиксируется до защиты. damageExact нужен только атакующим приёмам.
+    var attackHP=p.hit===false?0:roundDirectDamage(p.damage==null?p.damageExact:p.damage);
+    var outcome='none', rescuedBy=null;
+    if (p.hit!==false && p.roll!=null && p.roll!=='' && p.canDefend!==false
+            && defenseAllowed(def,world,p.allowAnimalDefense)) {
+        var roll=num(p.roll)+num(p.defMod);
+        if (roll>=19) {
+            var kind=p.defenseKind || defenseKind(def);
+            outcome=kind==='block'||kind==='parry'?kind:'dodge';
+        } else if (roll>=14) outcome='half';
+        else if (roll>2) outcome='weak';
+        else {
+            if (def.cls==='warrior' && defenseKind(def)==='block') rescuedBy='shield';
+            else if (def.cls && activePrayer(def,world,'god_protection')) rescuedBy='god_protection';
+            outcome=rescuedBy?'weak':'fumble';
+        }
+    }
+    var percentTaken=DEFENSE_TAKEN[outcome];
+    var taken=Math.floor((attackHP*percentTaken+50)/100);
+    return {outcome:outcome,label:defenseLabel(outcome,rescuedBy),rescuedBy:rescuedBy,
+        attackHP:attackHP,percentTaken:percentTaken,cutPercent:100-percentTaken,
+        reduced:attackHP-taken,damageTaken:taken};
 }
 
 
@@ -3021,7 +3053,7 @@ function applyPowerStrike(damage, mult) {
        «×0». Урон — целый, его через num можно. */
     var k = Number(mult);
     if (!isFinite(k) || k <= 0) k = 1;
-    return Math.max(0, ceilGame(num(damage) * k));
+    return roundDirectDamage(num(damage) * k);
 }
 /* Множитель для ОДНОЙ цели: одноручным 135%, двуручным 170%.
    Размашистый удар считает planPowerStrike — у него свой множитель. */
@@ -3040,22 +3072,23 @@ function powerStrikeMult(twoHanded) {
 function resolveSweep(p) {
     var rng = p.rng || Math.random;
     var mode = p.mode || 'd20';
-    var dmg = Math.max(0, exactDamage(p));
+    var dmg = roundDirectDamage(p.damage==null?p.damageExact:p.damage);
     return (p.targets || []).map(function (tg) {
         /* rollDice возвращает ОБЪЕКТ {total, dice} — в порог идёт total,
            а сами кубики показываем на карточке. */
-        var cast = tg.canDefend===false || !canDefend(tg.defender || tg,p.world || {}) ? {total:null,dice:[]} : rollDice(mode, rng);
+        var target = tg.defender || tg;
+        var cast = p.hit===false || p.canDefend===false || tg.canDefend===false || !defenseAllowed(target,p.world || {},p.allowAnimalDefense) ? {total:null,dice:[]} : rollDice(mode, rng);
         var roll = cast.total;
         var def = resolveDefense({
             roll: roll, defMod: num(tg.defMod), damage: dmg,
-            difficulty: p.difficulty, canDefend: tg.canDefend,defender:tg.defender || tg
+            world:p.world, hit:p.hit, canDefend:roll!=null, defender:target, allowAnimalDefense:p.allowAnimalDefense
         });
         var was = enemyHP(tg);
         var left = hpAfterDamage(was, def.damageTaken);
         return {
             id: tg.id, name: tg.name,
             roll: roll, dice: cast.dice, outcome: def.outcome, label: def.label,
-            damage: def.damageTaken, reduced: def.reduced,
+            damage: was-left, reduced: def.reduced, defense:def,
             hpWas: was, left: left, dead: left <= 0
         };
     });
@@ -4164,10 +4197,10 @@ function resolveEnemyAttack(p) {
     else if (roll >= T.graze) { outcome = 'graze'; mult = MULT.graze; }
     else { outcome = 'miss'; mult = MULT.miss; }
     return { roll: roll, outcome: outcome, mult: mult, hit: outcome !== 'miss',
-             damage: Math.max(0, ceilGame(atk * mult)), damageExact:Math.max(0,atk*mult),
-             halfDamage: Math.max(0, ceilGame(atk * MULT.graze)),
+             damage: roundDirectDamage(atk * mult), damageExact:Math.max(0,atk*mult),
+             halfDamage: roundDirectDamage(atk * MULT.graze),
              /* R14: потенциальный ПОЛНЫЙ урон для чуда, не реальный урон при промахе. */
-             fullDamage: Math.max(0, ceilGame(atk * MULT.hit)) };
+             fullDamage: roundDirectDamage(atk * MULT.hit) };
 }
 
 /* Порядок хода: больше инициативы — раньше. Равные — как пришли. */
@@ -5446,7 +5479,7 @@ function planImpenetrable(p,options){
  var o=options || {},h=passiveHands(p),d=o.defense || {};
  if(h.cls!=='warrior' || heroLevel(h)<2 || defenseKind(h)!=='block' || !o.hit || o.periodic || !o.eventId || incomingDamageType(o)!=='physical')return null;
  var check=passiveCheck(p,'impenetrable',o.eventId,o.roll);if(!check)return null;
- var defense=check.receipt.proc?Object.assign({},d,{outcome:'block',label:'Непробиваемый — полный блок',cutPercent:100,reduced:num(d.reduced)+num(d.damageTaken),damageTaken:0,passiveBlock:true,blockedBeforePassive:d.outcome==='block'}):d;
+ var defense=check.receipt.proc?Object.assign({},d,{outcome:'block',label:'Непробиваемый — полный блок',rescuedBy:null,percentTaken:0,cutPercent:100,reduced:num(d.reduced)+num(d.damageTaken),damageTaken:0,passiveBlock:true,blockedBeforePassive:d.outcome==='block'}):d;
  return {facts:check.facts,receipt:check.receipt,defense:defense,applied:check.receipt.proc};
 }
 function rivenActive(p,world){var f=p?.rivenWound;return !!f && num(f.left)>0 && num(f.battleNo)===num(world?.battleNo);}
@@ -5541,6 +5574,7 @@ global.CombatRules = {
     contactFacts:contactFacts, cappedEnemyFacts:cappedEnemyFacts, normalizeMeleeContacts:normalizeMeleeContacts,
     priestContactFacts:priestContactFacts,contactPlayerPositions:contactPlayerPositions,
     computeStats: computeStats, computeVitals: computeVitals, steadfastDefense: steadfastDefense, computeCombatValues: computeCombatValues,
+    roundDirectDamage:roundDirectDamage, defenseLabel:defenseLabel,
     resolveRoll: resolveRoll, exactDamage:exactDamage, scaleDamage:scaleDamage, resourceCost:resourceCost, resolveDefense: resolveDefense, defenseKind:defenseKind,
     deriveEnemyEffects: deriveEnemyEffects, derivePlayerEffects: derivePlayerEffects,
     isEffectActive: isEffectActive, canDefend: canDefend, rogueHidden: rogueHidden, presencePriorityTarget: presencePriorityTarget, releaseHeroContacts: releaseHeroContacts, isTargetable: isTargetable,

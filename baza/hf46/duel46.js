@@ -1727,24 +1727,29 @@ function resolve(s,act,which,v,roll,options){
   const defender=can?roll(c,b,'defense',type,{attackRoll:raw,attackTotal:result.total??result.roll,crit:result.outcome==='crit',indexInAction:events.length}):null;
   const mod=(c.bad?C.enemyRollModifier(def,world).def:C.defenseModifier(def,world))+modifier(c)+(c.hasPrayer?0:c.armor||0);
   const damage=C.applyPowerStrike(C.exactDamage(result),opts.mult||1);
-  const defended=C.resolveDefense({defender:def,world,roll:defender,canDefend:can,damage,defMod:mod});
+  const defended=C.resolveDefense({defender:def,world,roll:defender,canDefend:can,damage,defMod:mod,hit:result.hit});
   const hpAfter=Math.max(0,c.hp-defended.damageTaken);
   const h={hpAfter,damage:c.hp-hpAfter,total:result.total??result.roll,hit:result.hit,critical:result.outcome==='crit',
    defRaw:defender,defTotal:can?defender+mod:null,defense:defended.outcome,cover:!!opts.shot?.cover};
   const shield=s.cfg.passives&&c.t==='warrior'&&h.hit&&!c.pinned&&
    C.planImpenetrable(world.players[c.id],{hit:true,eventId,roll:rng(s),damageType:spell?'magic':'physical',defense:{outcome:h.defense,damageTaken:h.damage}});
   if(shield?.applied){h.hpAfter=c.hp;h.damage=0;h.defense='block'}
-  if(!can&&attackCalc)attackCalc.damage=h.damage;
+  const outcomeInfo={attackHP:defended.attackHP,percentTaken:shield?.applied?0:defended.percentTaken,
+    rescuedBy:shield?.applied?null:defended.rescuedBy,passiveBlock:!!shield?.applied,hpAfter:h.hpAfter};
+  if(!can&&attackCalc)Object.assign(attackCalc,outcomeInfo,{damage:h.damage});
   if(can)calc(c,b,'defense',type,defender,h.defTotal,h.defense,h.damage>0,null,
-   ()=>({damage:h.damage,parts:[...(c.bad?[{label:'Защита',value:C.enemyRollModifier(def,world).def}]:C.defenseParts(def,world)),
+   ()=>({...outcomeInfo,damage:h.damage,parts:[...(c.bad?[{label:'Защита',value:C.enemyRollModifier(def,world).def}]:C.defenseParts(def,world)),
     {label:'Броня',value:c.hasPrayer?0:c.armor}]}));
   changeHP(c,h.hpAfter);
   if(!unopposed&&c.guard&&h.hit){
    if(c.guard===1)closeGuard(c);
    else c.guard--
   }
-  const txt=(glance?'Удар из тени · ':unopposed?'Перехват · ':'')+b.name+' → '+c.name+' '+(h.damage?(h.critical?'крит ':'')+'−'+h.damage+' HP':h.hit?'блок':'мимо')+(unopposed&&h.hit?', без броска защиты.':'.');
-  const strikeEvent=event(type,b,c,txt,{p:opts.cell??c.p,amount:-h.damage,roll:raw,total:h.total,hit:h.hit,def:h.defRaw===null?null:defender,defTotal:h.defTotal,defense:h.defense,crit:h.critical,cover:!!h.cover,penalty:opts.shot?.penalty||0});
+  const loss=!h.hit?'мимо':(h.critical?'крит ':'')+(h.damage?'−'+h.damage:'0')+' HP';
+  const reason=shield?.applied?'Непробиваемый · полный блок':C.defenseLabel(h.defense,outcomeInfo.rescuedBy);
+  const txt=(glance?'Удар из тени · ':unopposed?'Перехват · ':'')+b.name+' → '+c.name+' '+loss+
+   (h.hit?' · '+reason:'')+(h.hit&&!h.damage?'. Осталось '+c.hp+' HP.':'.');
+  const strikeEvent=event(type,b,c,txt,{...outcomeInfo,p:opts.cell??c.p,amount:-h.damage,roll:raw,total:h.total,hit:h.hit,def:h.defRaw===null?null:defender,defTotal:h.defTotal,defense:h.defense,crit:h.critical,cover:!!h.cover,penalty:opts.shot?.penalty||0});
   if(h.critical&&b.t==='warrior'&&!b.bad&&c.bad&&(type!=='spin'||!spinCritPaid)){
    const before=b.resource;boost(b,1);
    if(type==='spin')spinCritPaid=true;

@@ -98,13 +98,18 @@ function install(api){
   const songInfo=math.find(m=>m.songResult)?.songResult;
   const names=[old.u[title.actor]?.name,old.u[title.target]?.name].filter((v,i,arr)=>v&&arr.indexOf(v)===i).join(' → ');
   line(host,songInfo?names+' · '+songInfo.name:names,'font-size:17px;font-weight:bold;color:#ffd58d');
-  for(const [i,d] of dice.entries()){
-   const x=math.findLast(m=>m.actor===d.actor&&m.raw===d.total&&m.kind===d.kind),n=x?.total??d.total;
+  // Two arrows may give the same defender the same raw roll twice.
+  // Consume matching calculations in tape order without touching room state.
+  const pending=math.slice();
+  for(const d of dice){
+   const ix=pending.findIndex(m=>m.actor===d.actor&&m.raw===d.total&&m.kind===d.kind);
+   const x=ix<0?null:pending.splice(ix,1)[0],n=x?.total??d.total;
+   const outcome=x?.passiveBlock?'Непробиваемый · Полный блок':d.kind==='defense'&&x?C.defenseLabel(x.outcome,x.rescuedBy):verdict[x?.outcome];
    const sum=Object.values(d.faces||[d.total]).join(' + ')+(n===d.total?'':(n>d.total?' + ':' − ')+Math.abs(n-d.total))+' = '+n;
    if(x?.songResult){
     line(host,'Бросок '+sum+' · '+x.songResult.grade,'font-weight:bold');
     line(host,x.songResult.detail,'color:#edc486')
-   }else line(host,[old.u[d.actor]?.name,d.kind==='defense'?'защита':'бросок',sum,verdict[x?.outcome]].filter(Boolean).join(' · '))
+   }else line(host,[old.u[d.actor]?.name,d.kind==='defense'?'защита':'бросок',sum,outcome].filter(Boolean).join(' · '))
   }
   for(const e of attacks.slice(0,6))if(e.amount!=null&&e.type!=='song')line(host,[(old.u[e.target]?.name||''),e.amount?(e.amount>0?'+':'')+e.amount+' HP':'0 урона',e.hpAfter!=null?'осталось '+e.hpAfter+' HP':''].filter(Boolean).join(' · '),'color:#edc486');
   }

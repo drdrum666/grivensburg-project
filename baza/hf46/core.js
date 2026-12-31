@@ -29,7 +29,8 @@ function impactLog46(rows,math,verbose){
    }
    append('attack',x.actor,x.target,x.roll,x.total);
    append('defense',x.target,x.actor,x.def,x.defTotal);
-   if(verbose&&x.hpAfter!=null&&x.amount<0){
+   if(verbose&&x.hit&&x.attackHP!=null)values.push('до защиты '+x.attackHP+' HP');
+   if(verbose&&x.hpAfter!=null&&(x.amount<0||x.hit&&x.attackHP!=null)){
      txt=txt.replace(/ Осталось [\d.]+ HP\.$/,'');
      values.push('HP '+(x.hpAfter-x.amount)+' → '+x.hpAfter)
    }
@@ -406,7 +407,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.16 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.17 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }

@@ -36,7 +36,7 @@ function makeRollCaption(S){
  word((R.seal?'ЗАЩИТА':'ВЫПАЛО')+(R.pair?' '+R.pair:''),-d,24,155,milk);
  word(R.hd?'ИТОГ':'С БОНУСАМИ',d,24,155,milk);
  font(900,64);word(String(R.raw),-d,72,140,warm,5);word(String(R.total),d,72,140,red,5);
- const route=R.target, left=-297, right=297;
+ const route=R.target||(R.seal&&R.impact), left=-297, right=297;
  if(R.hd&&R.songResult){
    const song=R.songResult;
    font(800,27);word(R.name,left,26,275,warm,4);
@@ -63,11 +63,14 @@ function makeRollCaption(S){
    const details=R.note||(R.gain?'Бонус '+(R.gain>0?'+':'')+R.gain:'Без бонусов');
    const split=details.length>29&&chips.length>1;
    const lines=split?[chips.slice(0,Math.ceil(chips.length/2)),chips.slice(Math.ceil(chips.length/2))].map(row=>row.map(t=>t.text).join(' · ')):[details];
-   const rows=[summary+(delta?' · −'+Math.abs(delta)+' HP':''),...lines,...(R.threshold?[R.threshold]:[])];
-   const step=rows.length===2?35:rows.length===3?31:25;
+   const titles=R.seal&&summary.length>30?summary.replace(' · ','|').split('|'):[summary];
+   if(!R.impact&&delta)titles[0]+=' · −'+Math.abs(delta)+' HP';
+   const info=[...titles,...(!R.seal&&R.impact?[R.impact]:[])];
+   const rows=[...info,...lines,...(R.threshold?[R.threshold]:[])];
+   const step=Math.min(rows.length===2?35:rows.length===3?31:25,108/rows.length);
    rows.forEach((text,i)=>{
-    const bonus=i>0&&i<=lines.length;
-    font(i===0?800:700,i===0?26:22);
+    const bonus=i>=info.length&&i<info.length+lines.length;
+    font(i===0?800:700,Math.min(i===0?26:22,step));
     word(text,right,58+(i-(rows.length-1)/2)*step,260,i===0?milk:!bonus?warm:R.gain>0?good:R.gain<0?red:milk,3.5)
    });
    return canvas
@@ -11331,7 +11334,7 @@ function create(api,{root,wrap,stage,strip,notice}){
   const unit=snap.u[r.actor],victim=snap.u[c.target??r.target],who=r.who||unit?.name||'';
   const targetName=(c.target??r.target)===r.actor?'':victim?.name||'';
   const songInfo=c.songResult;
-  const verdict=songInfo?songInfo.grade:!r.calc?'Бросок':def?({half:'Половина урона',parry:'Парирование',dodge:'Уклонение',block:'Полный блок',fail:'Полный урон'}[c.outcome]||'Защита'):
+  const verdict=songInfo?songInfo.grade:!r.calc?'Бросок':c.passiveBlock?'Непробиваемый · Полный блок':def?g.CombatRules.defenseLabel(c.outcome,c.rescuedBy):
    ({crit:'Крит!',graze:'Касание',hit:'Попадание',miss:'Промах',heal:'Лечение',empty:'Нет цели',clean:'Чисто',sloppy:'Фальшь'}[c.outcome]|| (c.hit?'Успех':'Неудача'));
   const gain=total-raw,pair=faces.length>1?faces.join(' + '):'';
   const tags=g.CombatPresentation?.rollInfo45(c.parts,raw,total).tags||[];
@@ -11350,7 +11353,8 @@ function create(api,{root,wrap,stage,strip,notice}){
   let seed=0;for(const ch of r.id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
   // full_block.png is captioned «Парирование». Neither a complete block
   // nor an evasion that still takes damage has a matching caption in the pack.
-  const seal=def&&['block','dodge'].includes(c.outcome);
+  // The old hit illustration says «полный урон» and is false for weak defense.
+  const seal=c.passiveBlock||def&&['block','dodge','weak'].includes(c.outcome);
   const song=!def&&['song','inspiring','march'].includes(c.type);
   const heal=!def&&c.type==='heal';
   const remote=!!g.GITHUB_URL,portrait=song||heal;
@@ -11360,15 +11364,16 @@ function create(api,{root,wrap,stage,strip,notice}){
       (c.type==='spin'&&!def&&outcome==='hit')?
       (g.GITHUB_URL||'')+'assets/cards_def_attack/warrior/card_warrior_razmah.png':
       g.resolveCard?.({cls,isRogue:cls==='rogue',outcome,rng:()=>((seed*1664525+1013904223)>>>0)/4294967296})||'';
-  const ev={who,targetName,raw,total,riff,outcome:verdict,illustrated46:!!art,card:art,portrait,remote,damage:c.damage,pair,
-    defenseOutcome:def?c.outcome:miss?'miss':null,tags:threshold?[...tags,{text:threshold,kind:'crit'}]:tags};
+  const ev={who,targetName,raw,total,riff,outcome:verdict,illustrated46:!!art,card:art,portrait,remote,damage:c.damage,hpAfter:c.hpAfter,pair,
+    defenseOutcome:c.passiveBlock?'block':def?c.outcome:miss?'miss':null,tags:threshold?[...tags,{text:threshold,kind:'crit'}]:tags};
   if(songInfo){
    ev.who=who+' · '+songInfo.name;
    ev.outcome=songInfo.grade+' · '+songInfo.detail
   }
   if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
-  shown={ev,final,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:ev.who,def?'':targetName,pair,raw,note,total,threshold,ev.outcome].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
-   result:{songResult:songInfo,name:def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,delta:-(c.damage||0),hd:true}};
+  const impact=c.damage!=null&&c.hpAfter!=null?(c.damage?'−'+c.damage:'0')+' HP · осталось '+c.hpAfter+' HP':'';
+  shown={ev,final,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:ev.who,def?'':targetName,pair,raw,note,total,threshold,ev.outcome,impact].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
+   result:{songResult:songInfo,name:def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,impact,delta:-(c.damage||0),hd:true}};
   deadline=performance.now()+7000;
   present()
  }
