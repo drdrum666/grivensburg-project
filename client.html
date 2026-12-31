@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.13-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.14-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5119,8 +5119,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.13-TEST">
-<meta name="grivensburg-data-signature" content="4d76127c6db1c6e8365bd43bf86edae3cdbfa43f20e918cbd2259d9b1cd0fcb3">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.14-TEST">
+<meta name="grivensburg-data-signature" content="4c83102de5b4c2c7a476d3a5d8ea43721480db851093149f39f657896b8c6da2">
 <script id="grivensburg-startup-preload">
 (function(){
   const base=window.GITHUB_URL||'';
@@ -6806,7 +6806,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.13-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.14-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -24751,7 +24751,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.13 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.14 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -36060,7 +36060,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.13. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.14. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={

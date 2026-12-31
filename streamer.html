@@ -3,7 +3,7 @@
 <head><script>window.gbEnemyPortrait9=url=>String(url||'').replace(/assets\/enemy\/(fat_rat|rat_king|wolf|alfa_wolf|bandit|bandit_archer|bandit_boss)\.png/i,'assets/enemies/combat/$1.webp')</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Гривенсбург — Стример · HF46.13 TEST</title>
+    <title>Гривенсбург — Стример · HF46.14 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -849,7 +849,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.13-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.14-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -16505,8 +16505,8 @@ global.GrivensburgVFX={create,activateAudio,version:'1.2.0',approved:'lab-2.9.0 
 .round-preview{padding:14px 24px;border:1px solid #b69659;border-radius:6px;color:#e7ce9c;background:#201a15d9;font:600 28px Georgia,serif}
 
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.13-TEST">
-<meta name="grivensburg-data-signature" content="4d76127c6db1c6e8365bd43bf86edae3cdbfa43f20e918cbd2259d9b1cd0fcb3">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.14-TEST">
+<meta name="grivensburg-data-signature" content="4c83102de5b4c2c7a476d3a5d8ea43721480db851093149f39f657896b8c6da2">
 
 <style id="wolf-phase-announcement-style">
 #wolf-phase-announcement{position:absolute;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:4%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(7,8,10,.64),rgba(7,8,10,.24) 68%,rgba(7,8,10,.06));}
@@ -17148,6 +17148,8 @@ function wolfVictoryStill45(){
 })(window);
 </script>
 <style>#chapter-greeting-caption{position:fixed;inset:auto 6% max(4%,env(safe-area-inset-bottom));margin:0 auto;max-width:65ch;width:fit-content;padding:.65em 1em;background:#18140ff2;color:#f5e1b9;border:1px solid #ac8b54;border-radius:7px;font:clamp(16px,1.65vw,30px)/1.35 Georgia,serif;text-align:center;z-index:19000;pointer-events:none}</style>
+<script src="assets/gifs/dialogs/voice-portrait.js"></script>
+<script src="assets/gifs/dialogs/voice-timings.js"></script>
 <script id="chapter-public-view">
 /* Render only the room's public projection. Old audio commands are a baseline on reconnect. */
 // Reusable Web Audio module. Connect music to musicIn, voice to voiceIn;
@@ -17501,42 +17503,70 @@ const storyMixer = createStoryMixer();
 
 // A recording selects artwork by its stable ID in either language. No GIF is needed for audio to run.
 const npcPortrait=(()=>{
- const pictures={
-   g1_p01_s08_o01:'barman_chto_s',g1_p01_s08_o02:'barman_znachit_ograbili',
-   g1_p02_s11_j01:'julian_murrr_dobro',g1_hub_shop_j01:'julian_murr_kakie',
-   g1_hub_shop_j02:'julian_primeryai_kotenok',g1_hub_shop_j03:'julian_kotyatki',
-   g1_hub_bank_a01:'magamed_zahodite_dorogie',g1_hub_bank_a02:'magamed_oo_znakomyi',
-   g1_hub_bank_a03:'magamed_k_dzhuliusu',g1_hub_bank_a04:'magamed_nu_chto',g1_hub_bank_a05:'magamed_ooo_a'
- };
  const labels={
    julian:[['Джулиус','Кот-купец'],['Julius','Cat merchant']],
    magamed:[['Маг Амед','Банкир'],['Mag Amed','Banker']],
    guard:[['Стражник','Городская стража'],['Guard','City Watch']],
-   barman:[['Трактирщик','Орк'],['Innkeeper','Orc']]
+   barman:[['Трактирщик','Орк'],['Innkeeper','Orc']],
+   bandit:[['Главарь бандитов','Разбойник'],['Bandit leader','Outlaw']],
+   captain_key:[['Капитан Кей','Капитан корабля'],['Captain Key','Ship captain']],
+   rafael:[['Граф Рафаэль','Владелец поместья'],['Count Rafael','Manor owner']]
  };
- function create(file,container){
-  const id=String(file||'').match(/(?:^|\/)(g1_[a-z0-9_]+)_(?:ru|en)\.mp3(?:[?#]|$)/i)?.[1];
-  const key=pictures[id]||(/(?:^|\/)soldier\/(ru|en)\//.test(file)&&id?'guard':'');
-  if(!key)return null;
-  const img=new Image(),heading=document.createElement('div'),role=document.createElement('span');
-  img.className='gb-talk-art';img.alt='';img.decoding='async';img.draggable=false;
+ // Visible bounds in the neutral pose, exclusive of transparent margins.
+ const bounds={bandit:[1,4,431,502],captain_key:[0,0,430,504],guard:[14,19,417,504],
+   julian:[7,15,425,504],magamed:[4,63,357,420],barman:[8,88,425,504],rafael:[4,9,428,504]};
+ const root=new URL('assets/gifs/dialogs/',document.baseURI),sprites=new Map();
+ let local;
+ function localBundle(){
+  if(window.GrivensburgPortraits)return Promise.resolve(window.GrivensburgPortraits);
+  return local??=new Promise((resolve,reject)=>{
+   const s=document.createElement('script');
+   s.src=new URL('portraits-inline.js',root).href;
+   s.onload=()=>{s.remove();resolve(window.GrivensburgPortraits)};
+   s.onerror=()=>{s.remove();local=null;reject(new Error('Не загружены портреты диалогов'))};
+   document.head.append(s);
+  });
+ }
+ async function loadSprite(key){
+  const canvas=document.createElement('canvas');
+  if(root.protocol!=='file:'){
+   const url=new URL('npc/'+window.GrivensburgVoiceImages[key],root);
+   try{return (await VoicePortrait.load(canvas,url.href)).sprite;}
+   catch(err){console.warn('Портрет из локального комплекта',key,err);}
+  }
+  const data=(await localBundle())[key].split(',')[1];
+  return (await VoicePortrait.load(canvas,Uint8Array.from(atob(data),c=>c.charCodeAt(0)))).sprite;
+ }
+ function sprite(key){
+  if(!sprites.has(key))sprites.set(key,loadSprite(key).catch(e=>{sprites.delete(key);throw e}));
+  return sprites.get(key);
+ }
+ // A silent viewer follows the existing room clock without playing a second voice.
+ function create(file,container,echoTime,audio){
+  const id=String(file||'').split(/[?#]/)[0].split('/').pop().toLowerCase();
+  const key=window.GrivensburgVoiceRoles?.[id],timing=window.GrivensburgVoiceTimings?.[id];
+  if(!Object.hasOwn(labels,key)||!timing||!window.VoicePortrait)return null;
+  const clock=audio||Object.assign(new EventTarget(),{src:id,paused:true,ended:false,readyState:4,volume:1,muted:false});
+  if(!audio)Object.defineProperty(clock,'currentTime',{get:()=>Math.max(0,Number(echoTime?.())||0)});
+  const img=document.createElement('canvas'),heading=document.createElement('div'),role=document.createElement('span');
+  img.className='gb-talk-art';img.setAttribute('aria-hidden','true');img.dataset.actor=key;
   heading.className='gb-talk-heading';heading.setAttribute('translate','no');
-  let box=null,reading=false,loaded=false,original='',plain=null,language='';
+  let box=null,reading=false,driver=null,disposed=false,original='',plain=null,language='';
   function hide(){
    if(!box)return;
-   img.remove();heading.remove();box.classList.remove('gb-talk');
+   img.remove();heading.remove();
+   if(!box.querySelector('.gb-talk-art'))box.classList.remove('gb-talk');
    if(plain?.parentNode===box)plain.data=original;
    box=null;plain=null;language='';
   }
   function refresh(){
-   const node=reading&&loaded?container():null;
+   const node=reading&&driver&&!disposed?container():null;
    if(!node||!node.isConnected||node.hidden){hide();return;}
-   const lang=node.lang||node.querySelector('.chapter-words')?.lang||'ru';
+   const lang=node.lang||node.querySelector('.chapter-words')?.lang||(id.endsWith('_en.mp3')?'en':'ru');
    if(node===box&&heading.parentNode===node&&img.parentNode===node&&lang===language)return;
    hide();box=node;language=lang;
-   const [speaker,job]=labels[key.split('_')[0]][lang==='en'?1:0];
+   const [speaker,job]=labels[key][lang==='en'?1:0];
    heading.replaceChildren(speaker,role);role.textContent=job;
-   // Venue and bank captions already start with the speaker's name.
    if(!node.classList.contains('chapter-subtitles')&&node.firstChild?.nodeType===3){
     plain=node.firstChild;original=plain.data;
     const sep=node.classList.contains('gb-bank-words')?' · ':' — ',pos=original.indexOf(sep);
@@ -17544,19 +17574,38 @@ const npcPortrait=(()=>{
    }
    box.prepend(img,heading);box.classList.add('gb-talk');
   }
-  img.onload=()=>{loaded=true;refresh()};
-  img.src=window.assetUrl('assets/gifs/dialogs/npc/'+key+'.gif');
-  return {refresh,play(){reading=true;refresh()},pause(){reading=false;hide()},
-    dispose(){reading=false;loaded=false;img.onload=null;hide();img.removeAttribute('src')}};
+  const report=e=>{if(!disposed)console.warn('Портрет',id,e)};
+  sprite(key).then(art=>{
+   if(disposed)return;
+   driver=new VoicePortrait(img,art);
+   const [l,t,r,b]=bounds[key],w=img.width,h=img.height,s=.965*h/(b-t);
+   img.style.transform='translate('+((w-l-r)*50*s/w)+'%,'+((h-b)*100*s/h)+'%) scale('+s+')';
+   const track=VoicePortrait.unpackTiming(timing);
+   driver.follow(clock,{getTimeline:()=>track,onError:report});
+   refresh();
+  }).catch(report);
+  function play(){
+   if(disposed)return;
+   reading=true;
+   if(!audio&&clock.paused){clock.paused=false;clock.dispatchEvent(new Event('playing'))}
+   refresh();
+  }
+  function pause(){
+   reading=false;
+   if(!audio&&!clock.paused){clock.paused=true;clock.dispatchEvent(new Event('pause'))}
+   hide();
+  }
+  return {refresh,play,pause,dispose(){disposed=true;pause();driver?.destroy();driver=null}};
  }
  function bind(audio,file,container){
-  const face=create(file,container);if(!face)return null;
-  const play=()=>{if(!audio.paused&&!audio.ended)face.play()};
+  const face=create(file,container,null,audio);if(!face)return null;
+  const play=()=>{if(!audio.paused&&!audio.ended&&!audio.seeking)face.play()};
   const events=['pause','waiting','ended','emptied','error'];
-  audio.addEventListener('playing',play);
+  audio.addEventListener('playing',play);audio.addEventListener('seeked',play);
   for(const name of events)audio.addEventListener(name,face.pause);
+  if(audio.readyState>=3)play();
   return {refresh:face.refresh,dispose(){
-   audio.removeEventListener('playing',play);
+   audio.removeEventListener('playing',play);audio.removeEventListener('seeked',play);
    for(const name of events)audio.removeEventListener(name,face.pause);
    face.dispose();
   }};
@@ -17785,7 +17834,7 @@ window.GrivensburgStoryViewer=function(api){
         if(cmd.command==='play'){
             stopEcho();
             if(cmd.target===id||api.standalone&&ready||window.CombatRules.songNow()-cmd.at>40000)return;
-            const face=npcPortrait.create(cmd.recording?.file||cmd.src,talkBox);
+            const face=npcPortrait.create(cmd.recording?.file||cmd.src,talkBox,echoTime);
             echo={cmd,face,speaking:false};
         }else if(echo&&cmd.clip===echo.cmd.clip){
             if(cmd.command==='stop'){estateEchoPause(echo.cmd,false);stopEcho();}
@@ -19256,10 +19305,10 @@ window.GrivensburgGuide = function (groups, onDisable) {
 #chapter-greeting-caption.gb-talk,.gb-bank-words.gb-talk{inset:auto 0 max(3%,env(safe-area-inset-bottom));white-space:normal}
 .gb-talk:before{content:"";position:absolute;inset:4px;border:1px solid #ebbd7035;border-radius:calc(var(--talk-u)*.85);pointer-events:none}
 .gb-talk:after{content:"";position:absolute;left:4%;right:4%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#ffdb9530 12%,#fff1bb 32%,#d7a85d88 49%,transparent)}
-.gb-talk-art{position:absolute;bottom:1px;left:calc(var(--talk-u) * 1.35);width:var(--talk-face);height:auto;
+.gb-talk-art{position:absolute;bottom:1px;left:calc(var(--talk-u) * 2);width:var(--talk-face);height:auto;aspect-ratio:6/7;transform-origin:50% 100%;display:block;
  filter:drop-shadow(0 -2px 1px #17090470) drop-shadow(5px 0 10px #11090474);mask-image:linear-gradient(black 96%,#000a 100%)}
 #chapterScreen .chapter-subtitles.gb-talk strong{display:none}
-.gb-talk-heading{display:flex;align-items:center;gap:.55em;white-space:nowrap;font-size:1.05em;color:#f4cb83;font-weight:700;line-height:1.2;margin:0 0 .45em}
+.gb-talk-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.24em .55em;white-space:normal;font-size:1.05em;color:#f4cb83;font-weight:700;line-height:1.2;margin:0 0 .45em}
 .gb-talk-heading span{font-size:.68em;font-weight:400;font-style:italic;color:#e1c7a1}
 .gb-talk-heading span:before{display:inline-block;content:"";width:.34em;height:.34em;transform:rotate(45deg);background:#edbd77;box-shadow:0 0 9px #ee9a49a8;margin:0 .85em .13em 0}
 .gb-talk-heading:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e4b975a8,#e4b97524)}
@@ -19270,11 +19319,11 @@ window.GrivensburgGuide = function (groups, onDisable) {
 @container (max-aspect-ratio:4/5){
  #chapterScreen .chapter-subtitles.gb-talk,#chapterScreen .chapter-subtitles.gb-talk[data-length=long]{
   --talk-face:min(46cqi,29cqb);font-size:4.3cqi;padding:1em;border-radius:14px}
- #chapterScreen .gb-talk-art{bottom:100%}
+ #chapterScreen .gb-talk-art{bottom:100%;left:5%}
 }
 @media(max-aspect-ratio:4/5){
  #chapter-greeting-caption.gb-talk,.gb-bank-words.gb-talk{--talk-face:min(46vw,29vh);font-size:4.3vw;padding:1em;border-radius:14px}
- #chapter-greeting-caption .gb-talk-art,.gb-bank-words .gb-talk-art{bottom:100%}
+ #chapter-greeting-caption .gb-talk-art,.gb-bank-words .gb-talk-art{bottom:100%;left:5%}
 }
 </style>
 <style>
@@ -20294,7 +20343,7 @@ color:#ffe3ae;font:700 clamp(15px,1.1vw,20px) Georgia,serif;padding:11px 20px;cu
         
         <div class="stream-header">
             <div class="stream-room-badge" id="streamRoomBadge" onclick="exitStreamRoom()" title="Выйти / сменить комнату">Комната: <span id="streamRoomName">...</span> ✖</div>
-            <div class="header-version">STREAM HF46.13 TEST</div>
+            <div class="header-version">STREAM HF46.14 TEST</div>
             <div class="header-title-container">
                 <h1 class="header-title">🏰 Старый Гривенсбург <span id="scenario-tag" class="scenario-tag">...</span></h1>
             </div>
@@ -29369,7 +29418,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.13 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.14 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -47615,7 +47664,7 @@ window.addEventListener('resize',updateViewerSample);
 function musicPlaybackVolume(){return Math.max(0,Math.min(1,(S.music?.volume??.6)*(viewerRole==='broadcast'?1:screenPrefs().volume/100)))}
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.13. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.14. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',window.GB46Core.onBardRoll('streamer',(actor,spell,cue)=>{

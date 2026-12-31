@@ -7,7 +7,7 @@
 <style>
 #gb46-hero-dialog::backdrop{background:transparent}
 </style>
-<title>Гривенсбург — Ведущий · HF46.13 TEST</title>
+<title>Гривенсбург — Ведущий · HF46.14 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -5539,7 +5539,7 @@ window.shopsDB = {
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.13-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.14-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -12908,8 +12908,8 @@ g.CombatPresentation={rollInfo45,defLine45,describe,key,pairInContact,animalKind
 .gm-roll-actions{display:flex;flex-wrap:wrap;gap:10px}.gm-roll-actions button{flex:1;min-height:42px;justify-content:center}.gm-roll-error{min-height:1.4em;color:#edaaa0;font-size:14px}
 </style>
 <meta name="grivensburg-gm-hotfix" content="HF45-P2-RAF">
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.13-TEST">
-<meta name="grivensburg-data-signature" content="4d76127c6db1c6e8365bd43bf86edae3cdbfa43f20e918cbd2259d9b1cd0fcb3">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.14-TEST">
+<meta name="grivensburg-data-signature" content="4c83102de5b4c2c7a476d3a5d8ea43721480db851093149f39f657896b8c6da2">
 <style>/* The list gets the space left after the queue; artwork cannot push controls off-screen. */
 #gm-screen[data-view=pc] #battleZone .queue-strip{box-sizing:border-box;height:clamp(52px,calc(var(--gm-vh,1vh)*9),112px);min-height:0;padding:3px 8px;margin:0 0 4px;overflow-y:hidden}
 #gm-screen[data-view=pc] #battleZone .queue-card{box-sizing:border-box;height:100%;width:auto;aspect-ratio:5/7}
@@ -18492,7 +18492,7 @@ body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{
                 <button id="musNowTop" class="now" type="button" title="Открыть плеер" onclick="gbR16OpenPlayer()">Тишина</button>
             </div>
         </div>
-        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.13 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
+        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.14 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
             <button id="pc-tactics" type="button" data-gm-tactics aria-pressed="false" onclick="toggleRoomTactics()">Тактика</button>
             <button id="pc-action" type="button" data-gm-action aria-pressed="false" onclick="toggleRoomAction()">Экшн</button><div class="gb-format" role="group" aria-label="Результат броска"><button type="button" data-roll-format="card" onclick="window.GB46Room?.rollFormat('card')" aria-pressed="false">Карточка</button><button type="button" data-roll-format="line" onclick="window.GB46Room?.rollFormat('line')" aria-pressed="false">Таблица</button><button type="button" data-roll-format="combo" onclick="window.GB46Room?.rollFormat('combo')" aria-pressed="false">Комбо</button><button type="button" data-gm-grid aria-pressed="false" onclick="window.GB46Room?.grid()">Сетка</button></div>
         </div>
@@ -25592,7 +25592,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.13 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.14 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -43339,7 +43339,7 @@ function clearTransient46(battle){
 }
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.13. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.14. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',()=>{syncGmEnemyDefensePrompt()});
@@ -43525,7 +43525,7 @@ window.GB46Net.install({role:'server',onMode:()=>{syncAction45();syncRoomTactics
 </section></div>
 <script id="gb-build-audit-script">
 (function(){'use strict';
- const expected={build:'FIX33.1-R16.4-A1-HF46.13-TEST',signature:'4d76127c6db1c6e8365bd43bf86edae3cdbfa43f20e918cbd2259d9b1cd0fcb3'};
+ const expected={build:'FIX33.1-R16.4-A1-HF46.14-TEST',signature:'4c83102de5b4c2c7a476d3a5d8ea43721480db851093149f39f657896b8c6da2'};
  const statuses={dashboard:'не проверен',bases:'не проверены',client:'не проверен',streamer:'не открыт'};let probeId=0;
  const $=id=>document.getElementById(id),panel=$('gb-build-audit-panel');
  function line(id,label,value){const el=$(id);if(!el)return;el.replaceChildren();el.append(document.createTextNode(label+' '));const b=document.createElement('b');b.className=String(value).startsWith('✓')?'ok':String(value).startsWith('ОШИБКА')?'bad':'muted';b.textContent=String(value);el.append(b);}
