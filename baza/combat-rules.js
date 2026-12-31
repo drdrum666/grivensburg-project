@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.15-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.16-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -226,10 +226,11 @@ function getRole(who, world) {
     if (cls === 'priest' && (who.position === 'front' || who.position === 'back')) return who.position;
     var ids = keysOf(who.mainhand, who.offhand);
     if (cls === 'warrior') return 'front';                       // воин — всегда фронт
-    /* Разбойник — это именно пара кинжалов. Один кинжал не переводит
-       лучника в скрытную роль и не включает связанные с ней правила. */
-    if (cls === 'archer') return hasDualDaggers(who)
-        ? (who.id && world && !rogueHidden(who,world) ? 'front' : 'stealth') : 'back';
+    if (cls === 'archer') {
+        var style = archerStyle(who);
+        if (style === 'rogue') return who.id && world && !rogueHidden(who,world) ? 'front' : 'stealth';
+        return style === 'bow' ? 'back' : 'front';
+    }
     if (hasKeyword(ids, WEAPON_KEYS.frontal)) return 'front';    // щит/меч/топор/булава
     if (hasKeyword(ids, WEAPON_KEYS.stealth)) return 'stealth';  // кинжал/нож у прочих носителей
     return 'back';                                               // лук/посох/жезл/пусто
@@ -241,16 +242,16 @@ function roleIcon(role) {
     return '🏹';
 }
 
-/* Разбойник = лучник с кинжалами. Отдельного класса нет. */
-/* Разбойником делает ВТОРОЙ кинжал, а не первый. С одним кинжалом лучник
-   остаётся лучником: при нём и классовая инициатива, и никакой скрытности.
-   Раньше роль stealth (а с ней Присутствие, невидимость и выбор цели)
-   включалась уже с одного кинжала — это расходилось с правилом стола. */
-function isRogue(who) {
-    return who.cls === 'archer' && hasDualDaggers(Object.assign({},who,who.slots || {}));
+/* Класс и базовая характеристика остаются прежними при смене оружия.
+   Активный набор зависит только от предметов в руках. */
+function archerStyle(who) {
+    if (!who || who.cls !== 'archer') return '';
+    var hands = { mainhand: equippedHand(who,'mainhand'), offhand: equippedHand(who,'offhand') };
+    if (hasDualDaggers(hands)) return 'rogue';
+    return hasKeyword(keysOf(hands.mainhand), WEAPON_KEYS.ranged) ? 'bow' : 'melee';
 }
+function isRogue(who) { return archerStyle(who) === 'rogue'; }
 
-/* Два кинжала в руках — нужно для бонуса шанса крита (раздел 7). */
 function hasDualDaggers(who) {
     var mh = String(who.mainhand || '').toLowerCase();
     var oh = String(who.offhand || '').toLowerCase();
@@ -2670,16 +2671,13 @@ var DOUBLE_SHOT_SHOTS = 2;    /* сколько выстрелов даёт на
 
 /* Откат считается по раунду и номеру боя: 1 → 6 → 11; новый бой сбрасывает. */
 var DOUBLE_SHOT_COOLDOWN = 5, HUNTER_MARK_COOLDOWN = 4, HUNTER_MARK_ROUNDS = 3, HUNTER_MARK_BONUS = 2;
-function isBowArcher(who) {
-    return !!who && who.cls === 'archer' && !isRogue(who)
-        && hasKeyword(keysOf(who.mainhand), WEAPON_KEYS.ranged);
-}
+function isBowArcher(who) { return archerStyle(who) === 'bow'; }
 function canDoubleShot(who, world) { return !whyCantDoubleShot(who, world); }
 
 function whyCantDoubleShot(who, world) {
     if(tacticalTurn(world))return 'Сейчас доступен только дополнительный обычный выстрел';
     if (!who || who.cls !== 'archer') return 'Двойной выстрел есть только у лучника';
-    if (isRogue(who)) return 'С двумя кинжалами вы уже разбойник';
+    if (isRogue(who)) return 'Разбойнику для стрельбы нужен лук';
     if (!isBowArcher(who)) return 'Нужен лук';
     if (heroActionControlled(who,world || {})) return 'Контроль не позволяет выстрелить';
     if (doubleShotPending(who.pendingDoubleShot) || shotsLeft(who)) return 'Сначала завершите подготовленный двойной выстрел';
@@ -2793,7 +2791,7 @@ function canSneakHit(who, world) {
 
 function whyCantSneakHit(who, world) {
     if (!who || who.cls !== 'archer') return 'Это умение разбойника';
-    if (!isRogue(who)) return 'Нужны ДВА кинжала — иначе вы просто лучник';
+    if (!isRogue(who)) return 'Нужны два кинжала или кинжал и охотничий нож';
     if (who.sneakNextHit) return 'Следующий обычный удар уже подготовлен';
     var left = skillCooldownLeft(who, world, 'sneakHit', SNEAK_HIT_COOLDOWN);
     if (left) return 'Без палева: осталось раундов до готовности — ' + left;
@@ -3759,6 +3757,7 @@ function whyCantAdvance(who, world, targetId, via) {
 }
 function isMeleeAttack(who, spell) {
     if(spell)return false;
+    if(who && who.cls==='archer')return !isBowArcher(who);
     var p=who || {}, mh=p.mainhand || (p.slots || {}).mainhand || '';
     return hasKeyword(keysOf(mh),WEAPON_KEYS.frontal.concat(WEAPON_KEYS.stealth))
         || (!mh && canFightUnarmed(p));
@@ -5408,7 +5407,7 @@ var CLASS_PASSIVES={
 function passiveHands(p){return Object.assign({},p || {},(p || {}).slots || {});}
 function isMusicalWeapon(p){return !!bardInstrument(p);}
 function globalItems(){return typeof itemsDB!=='undefined'?itemsDB:typeof window!=='undefined'?window.itemsDB || window.masterItemsDB || {}:{};}
-function passiveClass(p){var h=passiveHands(p);return h.cls==='archer'?(isRogue(h)?'riven_wound':'tactical_superiority'):({warrior:'impenetrable',mage:'mastery_sign',priest:'true_faith',bard:'hell_flex'})[h.cls] || '';}
+function passiveClass(p){var h=passiveHands(p);return h.cls==='archer'?(isRogue(h)?'riven_wound':isBowArcher(h)?'tactical_superiority':''):({warrior:'impenetrable',mage:'mastery_sign',priest:'true_faith',bard:'hell_flex'})[h.cls] || '';}
 function classPassive(p){if(heroLevel(p)<2)return null;var key=passiveClass(p),v=CLASS_PASSIVES[key];if(!v)return null;var h=passiveHands(p);return {id:key,name:v.name,icon:v.icon,kind:'buff',passive:true,duration:'permanent',unlocked:true,tooltip:v.name+' · со 2-го уровня · '+v.text+(key==='impenetrable' && defenseKind(h)!=='block'?' Сейчас не действует: нужен щит.':''),modifiers:{}};}
 function passiveKey(id){return encodeURIComponent(String(id)).replace(/\./g,'%2E');}
 function passiveRoll(id){var str=String(id),h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return (h>>>0)/4294967296;}
@@ -5533,7 +5532,7 @@ global.CombatRules = {
     STAT_FLOOR: STAT_FLOOR,
 
     rollDice: rollDice, diceMin: diceMin, parseRollInput: parseRollInput,
-    getRole: getRole, roleIcon: roleIcon, isRogue: isRogue, hasDualDaggers: hasDualDaggers,
+    getRole: getRole, roleIcon: roleIcon, archerStyle: archerStyle, isRogue: isRogue, hasDualDaggers: hasDualDaggers,
     canEquip: canEquip, handAvailable:handAvailable, equipmentKind:equipmentKind, legalHeroSlots:legalHeroSlots,
     heroEquipmentVitals:heroEquipmentVitals, equipmentVitalsFacts:equipmentVitalsFacts,
     changeEquipmentFacts:changeEquipmentFacts, sameEquipmentSlots:sameEquipmentSlots,

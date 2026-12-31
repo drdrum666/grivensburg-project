@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.15-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.16-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5117,8 +5117,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.15-TEST">
-<meta name="grivensburg-data-signature" content="fac751a798ae456db13f85e67db9691fe106ceb7114f394b6979a586a919b883">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.16-TEST">
+<meta name="grivensburg-data-signature" content="2eb47272f73b7802b1bb3683b693306a114409a17d906b82d7c3e899bcd26bfd">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -6858,7 +6858,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.15-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.16-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -7061,10 +7061,11 @@ function getRole(who, world) {
     if (cls === 'priest' && (who.position === 'front' || who.position === 'back')) return who.position;
     var ids = keysOf(who.mainhand, who.offhand);
     if (cls === 'warrior') return 'front';                       // воин — всегда фронт
-    /* Разбойник — это именно пара кинжалов. Один кинжал не переводит
-       лучника в скрытную роль и не включает связанные с ней правила. */
-    if (cls === 'archer') return hasDualDaggers(who)
-        ? (who.id && world && !rogueHidden(who,world) ? 'front' : 'stealth') : 'back';
+    if (cls === 'archer') {
+        var style = archerStyle(who);
+        if (style === 'rogue') return who.id && world && !rogueHidden(who,world) ? 'front' : 'stealth';
+        return style === 'bow' ? 'back' : 'front';
+    }
     if (hasKeyword(ids, WEAPON_KEYS.frontal)) return 'front';    // щит/меч/топор/булава
     if (hasKeyword(ids, WEAPON_KEYS.stealth)) return 'stealth';  // кинжал/нож у прочих носителей
     return 'back';                                               // лук/посох/жезл/пусто
@@ -7076,16 +7077,16 @@ function roleIcon(role) {
     return '🏹';
 }
 
-/* Разбойник = лучник с кинжалами. Отдельного класса нет. */
-/* Разбойником делает ВТОРОЙ кинжал, а не первый. С одним кинжалом лучник
-   остаётся лучником: при нём и классовая инициатива, и никакой скрытности.
-   Раньше роль stealth (а с ней Присутствие, невидимость и выбор цели)
-   включалась уже с одного кинжала — это расходилось с правилом стола. */
-function isRogue(who) {
-    return who.cls === 'archer' && hasDualDaggers(Object.assign({},who,who.slots || {}));
+/* Класс и базовая характеристика остаются прежними при смене оружия.
+   Активный набор зависит только от предметов в руках. */
+function archerStyle(who) {
+    if (!who || who.cls !== 'archer') return '';
+    var hands = { mainhand: equippedHand(who,'mainhand'), offhand: equippedHand(who,'offhand') };
+    if (hasDualDaggers(hands)) return 'rogue';
+    return hasKeyword(keysOf(hands.mainhand), WEAPON_KEYS.ranged) ? 'bow' : 'melee';
 }
+function isRogue(who) { return archerStyle(who) === 'rogue'; }
 
-/* Два кинжала в руках — нужно для бонуса шанса крита (раздел 7). */
 function hasDualDaggers(who) {
     var mh = String(who.mainhand || '').toLowerCase();
     var oh = String(who.offhand || '').toLowerCase();
@@ -9505,16 +9506,13 @@ var DOUBLE_SHOT_SHOTS = 2;    /* сколько выстрелов даёт на
 
 /* Откат считается по раунду и номеру боя: 1 → 6 → 11; новый бой сбрасывает. */
 var DOUBLE_SHOT_COOLDOWN = 5, HUNTER_MARK_COOLDOWN = 4, HUNTER_MARK_ROUNDS = 3, HUNTER_MARK_BONUS = 2;
-function isBowArcher(who) {
-    return !!who && who.cls === 'archer' && !isRogue(who)
-        && hasKeyword(keysOf(who.mainhand), WEAPON_KEYS.ranged);
-}
+function isBowArcher(who) { return archerStyle(who) === 'bow'; }
 function canDoubleShot(who, world) { return !whyCantDoubleShot(who, world); }
 
 function whyCantDoubleShot(who, world) {
     if(tacticalTurn(world))return 'Сейчас доступен только дополнительный обычный выстрел';
     if (!who || who.cls !== 'archer') return 'Двойной выстрел есть только у лучника';
-    if (isRogue(who)) return 'С двумя кинжалами вы уже разбойник';
+    if (isRogue(who)) return 'Разбойнику для стрельбы нужен лук';
     if (!isBowArcher(who)) return 'Нужен лук';
     if (heroActionControlled(who,world || {})) return 'Контроль не позволяет выстрелить';
     if (doubleShotPending(who.pendingDoubleShot) || shotsLeft(who)) return 'Сначала завершите подготовленный двойной выстрел';
@@ -9628,7 +9626,7 @@ function canSneakHit(who, world) {
 
 function whyCantSneakHit(who, world) {
     if (!who || who.cls !== 'archer') return 'Это умение разбойника';
-    if (!isRogue(who)) return 'Нужны ДВА кинжала — иначе вы просто лучник';
+    if (!isRogue(who)) return 'Нужны два кинжала или кинжал и охотничий нож';
     if (who.sneakNextHit) return 'Следующий обычный удар уже подготовлен';
     var left = skillCooldownLeft(who, world, 'sneakHit', SNEAK_HIT_COOLDOWN);
     if (left) return 'Без палева: осталось раундов до готовности — ' + left;
@@ -10594,6 +10592,7 @@ function whyCantAdvance(who, world, targetId, via) {
 }
 function isMeleeAttack(who, spell) {
     if(spell)return false;
+    if(who && who.cls==='archer')return !isBowArcher(who);
     var p=who || {}, mh=p.mainhand || (p.slots || {}).mainhand || '';
     return hasKeyword(keysOf(mh),WEAPON_KEYS.frontal.concat(WEAPON_KEYS.stealth))
         || (!mh && canFightUnarmed(p));
@@ -12243,7 +12242,7 @@ var CLASS_PASSIVES={
 function passiveHands(p){return Object.assign({},p || {},(p || {}).slots || {});}
 function isMusicalWeapon(p){return !!bardInstrument(p);}
 function globalItems(){return typeof itemsDB!=='undefined'?itemsDB:typeof window!=='undefined'?window.itemsDB || window.masterItemsDB || {}:{};}
-function passiveClass(p){var h=passiveHands(p);return h.cls==='archer'?(isRogue(h)?'riven_wound':'tactical_superiority'):({warrior:'impenetrable',mage:'mastery_sign',priest:'true_faith',bard:'hell_flex'})[h.cls] || '';}
+function passiveClass(p){var h=passiveHands(p);return h.cls==='archer'?(isRogue(h)?'riven_wound':isBowArcher(h)?'tactical_superiority':''):({warrior:'impenetrable',mage:'mastery_sign',priest:'true_faith',bard:'hell_flex'})[h.cls] || '';}
 function classPassive(p){if(heroLevel(p)<2)return null;var key=passiveClass(p),v=CLASS_PASSIVES[key];if(!v)return null;var h=passiveHands(p);return {id:key,name:v.name,icon:v.icon,kind:'buff',passive:true,duration:'permanent',unlocked:true,tooltip:v.name+' · со 2-го уровня · '+v.text+(key==='impenetrable' && defenseKind(h)!=='block'?' Сейчас не действует: нужен щит.':''),modifiers:{}};}
 function passiveKey(id){return encodeURIComponent(String(id)).replace(/\./g,'%2E');}
 function passiveRoll(id){var str=String(id),h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return (h>>>0)/4294967296;}
@@ -12368,7 +12367,7 @@ global.CombatRules = {
     STAT_FLOOR: STAT_FLOOR,
 
     rollDice: rollDice, diceMin: diceMin, parseRollInput: parseRollInput,
-    getRole: getRole, roleIcon: roleIcon, isRogue: isRogue, hasDualDaggers: hasDualDaggers,
+    getRole: getRole, roleIcon: roleIcon, archerStyle: archerStyle, isRogue: isRogue, hasDualDaggers: hasDualDaggers,
     canEquip: canEquip, handAvailable:handAvailable, equipmentKind:equipmentKind, legalHeroSlots:legalHeroSlots,
     heroEquipmentVitals:heroEquipmentVitals, equipmentVitalsFacts:equipmentVitalsFacts,
     changeEquipmentFacts:changeEquipmentFacts, sameEquipmentSlots:sameEquipmentSlots,
@@ -22272,7 +22271,7 @@ function line(s,from,to){
 function shot(s,p,t,actor=s.u?.[s.hero]){
  const [a,b]=A.tiles(t).sort((x,y)=>A.dist(p,x)-A.dist(p,y));
  const near=line(s,p,a),r=near.blocked&&b!=null?line(s,p,b):near;
- if(actor?.t==='archer'||actor?.t==='bowman')return r;
+ if(actor?.t==='archer'&&actor.canBow||actor?.t==='bowman')return r;
  // Spells, marks, staff and song magic still respect opaque walls.
  return {...r,cover:false,coverCell:null,blocker:null,obstruction:false,obstructionCell:null,penalty:0,low:[]}
 }
@@ -22486,8 +22485,8 @@ function rainCells(p){
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)area.push(p+dy*A.W+dx);
  return area
 }
-const bow=t=>t==='archer'||t==='bowman';
-const ranged=a=>!!a.isRanged||['mage','bard','archer'].includes(a.t);
+const bow=a=>a.t==='bowman'||a.t==='archer'&&a.canBow;
+const ranged=a=>a.t==='archer'?!!a.canBow:!!a.isRanged||['mage','bard'].includes(a.t);
 const team=(s,bad)=>A.alive(s).filter(a=>a.bad===bad);
 const boss=a=>['ratKing','chief','direwolf'].includes(a.t);
 const same=(s,p,q)=>G.level(s,p)===G.level(s,q);
@@ -22557,7 +22556,7 @@ function identify(t,p){
 function player(id,p,opts){
  const items=getItems(opts), cls=p.cls==='rogue'?'archer':p.cls;
  if(!C.CLASS_TABLE[cls])throw Error('Неизвестный герой '+id);
- const slots={...p.slots}, t=C.isRogue({cls,slots})?'rogue':cls;
+ const slots={...p.slots}, style=C.archerStyle({cls,slots}), t=style==='rogue'?'rogue':cls;
  const level=C.heroLevel(p),gear={atk:0,def:0,init:0,luck:0,critChance:0,critPower:0};
  let hasLight=false;
  for(const [slot,key] of Object.entries(slots)){
@@ -22597,9 +22596,9 @@ function player(id,p,opts){
  const fullMax=baseMax+(vit.temporaryMaxHP||0);
  return {id,t,type:t,cls,bad:false,facingX:1,name:p.name||A.role[t]||id,...identify(t,p),slots,
   init:combat.init,hp:Math.min(fullMax,Math.max(0,number(p.hp,max))),max:fullMax,maxHP:fullMax,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
-  hidden:t==='rogue'&&concealed!==false,turn:0,used:false,isRanged:priestRay||['archer','mage','bard'].includes(t),twoHanded,
-  meleeKit:t==='warrior'||t==='rogue'||t==='priest'&&!priestRay&&!!hand&&/sword|axe|mace|dagger|knife|spear|hammer|club|weapon/.test(mh.equipmentKind||hand),
-  canRoyal:has('book_heal'),spareHands:inv.filter(k=>k==='torch'||items[k]?.equipmentKind==='shield'),canBow:/bow/.test(hand),canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
+  hidden:t==='rogue'&&concealed!==false,turn:0,used:false,isRanged:priestRay||style==='bow'||['mage','bard'].includes(t),twoHanded,
+  meleeKit:style==='melee'||t==='warrior'||t==='rogue'||t==='priest'&&!priestRay&&!!hand&&/sword|axe|mace|dagger|knife|spear|hammer|club|weapon/.test(mh.equipmentKind||hand),
+  canRoyal:has('book_heal'),spareHands:inv.filter(k=>k==='torch'||items[k]?.equipmentKind==='shield'),canBow:style==='bow',canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
   hasShield:/shield/.test(slots.offhand||'')||items[slots.offhand]?.equipmentKind==='shield',
   pots:inv.filter(k=>k==='potion_hp').length,mpPots:inv.filter(k=>k==='potion_mp').length,trapCount:inv.filter(k=>k==='trap').length,
   secondWindDay:p.secondWindDay,ordinaryMaxHP:baseMax,healthyMaxHP:normalHP,
@@ -22875,7 +22874,7 @@ function placeChair(s,opts){
   if(guests.some(o=>A.X(o.p)===col&&A.Y(o.p)>y&&A.Y(o.p)-y<=(n===7?4:n===5?3:1)))continue;
   const near=guests.slice(0,4).find(o=>o.p===cell-1);
   area.push(cell);
-  if(near)for(let i=0;i<(near.t==='archer'?4:1);i++)area.push(cell)
+  if(near)for(let i=0;i<(near.t==='archer'&&near.canBow?4:1);i++)area.push(cell)
  }
  const list=area.length?area:reserve;
  const pick=q=>q[Math.floor(opts.chairRoll*q.length)];
@@ -22951,8 +22950,12 @@ function begin(opts={}){
   s.traps=arr(prev.traps).filter(p=>A.valid(p)&&A.Y(p)<s.rows&&!s.ob[p]);
   for(const a of team(s,false)){
    const old=prev.u[a.id];if(!old)continue;
+   if(a.t==='rogue'&&old.t==='rogue'){
+    a.hidden=old.hidden??a.hidden;
+    a.sneakNextHit=!!old.sneakNextHit
+   }
    // Continuation consumes one round, not a complete battle reset.
-   for(const key of ['hp','mp','tempHP','tempMP','guard','safeUsed','charged','sneakNextHit','hidden','resource','secondWindDay','turn','armor','song','burn','burnDamage','burnSource','stun','frozen','fury','fear','prayerExpired'])if(old[key]!=null)a[key]=old[key];
+   for(const key of ['hp','mp','tempHP','tempMP','guard','safeUsed','charged','resource','secondWindDay','turn','armor','song','burn','burnDamage','burnSource','stun','frozen','fury','fear','prayerExpired'])if(old[key]!=null)a[key]=old[key];
    for(const key of ['shotCD','markCD','guardCD','sneakCD','hamstringCD','armorUntil','songUntil','furyUntil','fearUntil'])if(old[key]!=null)a[key]=Math.max(0,old[key]-prev.round+s.round);
    // Carry the exact unspent temporary pools. A prayer ending on this
    // transition must remove its cap as well as its remaining grant.
@@ -22994,7 +22997,14 @@ function hydrate(s){
  if(!s)return s;
  for(const k of ['queue','traps','log','props','interceptOrder'])s[k]=arr(s[k]);
  s.high??={};s.ob??={};
- for(const a of values(s.u))if(!a.bad){a.slots??={};a.facts??={}}else a.wide=false;
+ for(const a of values(s.u))if(!a.bad){
+  a.slots??={};a.facts??={};
+  // Older snapshots could mark an unarmed archer as a ranged unit.
+  if(a.t==='archer'){
+   a.canBow=C.archerStyle({cls:'archer',slots:a.slots})==='bow';
+   a.isRanged=a.canBow;a.meleeKit=!a.canBow;a.hidden=false;a.sneakNextHit=false
+  }
+ }else a.wide=false;
  return s
 }
 function sync(s,players,enemies){
@@ -23103,10 +23113,12 @@ function reconcile(input,players,enemies,items){
   }
   if(!equip&&!inventory)continue;
   if(equip){
+   const wasRogue=old.t==='rogue';
    Object.assign(old,select(next,'t type cls gear combat total facts healthyMaxHP ordinaryMaxHP ordinaryMaxMP tempHP tempMP hasLight baseStats hasPrayer hasWisdom slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
    old.hp=Math.min(old.hp,old.maxHP);
    old.mp=Math.min(old.mp,old.maxMP);
-   if(old.t!=='rogue')old.hidden=false;
+   if(old.t!=='rogue'){old.hidden=false;old.sneakNextHit=false}
+   else if(!wasRogue)old.hidden=next.hidden;
    if(old.guard&&!old.hasShield){old.guard=0;old.guardCD=s.round+4}
    
   }
@@ -23183,7 +23195,7 @@ function tape(s,action,rolls){
 // For status badges use the actual lines from live opposing bow users.
 function coveredBy(s,id){
  const t=s.u[id];if(!t?.hp||t.hidden||t.pinned)return [];
- return team(s,!t.bad).filter(b=>bow(b.t)).flatMap(b=>{
+ return team(s,!t.bad).filter(b=>bow(b)).flatMap(b=>{
   const v=G.shot(s,b.p,t,b);
   return v.cover&&!v.blocked?[{id:b.id,cell:v.coverCell}]:[]
  })
@@ -23262,7 +23274,7 @@ function actions(s,skipStairs=false){
  const self=(id,desc,options)=>add(id,desc,{kind:'self',...options});
  const pass=desc=>{self('pass',desc);return list};
  if(s.queue[0]?.bonusAttack){
-  if(!blocked(a))add('attack','Бесплатный обычный выстрел из текущей позиции.',{name:'Дополнительный выстрел'});
+  if(!blocked(a)&&a.canBow)add('attack','Бесплатный обычный выстрел из текущей позиции.',{name:'Дополнительный выстрел'});
   return pass('Отказаться от дополнительного выстрела.')
  }
  if(blocked(a)&&!clubReply(s,a))return pass(a.pinned?'Героя прижал лютоволк.':a.frozen?'Действовать мешает лёд.':(!a.bad||a.clubStun)&&s.cfg.club10?'Оглушение от дубины. Пропуск хода.':'Головокружение.');
@@ -23281,7 +23293,7 @@ function actions(s,skipStairs=false){
  const low=a.resource<C.POWER_STRIKE_COST?'Нужно 5 ярости':'';
  if(a.t==='priest'&&a.isRanged)add('staff','Дальний удар настоящим оружием по линии видимости.');
  else if(a.hidden)add('shadow','Туман проходит сквозь бойцов. Повторное попадание по отмеченной цели раскроет Шейда.');
- else add('attack',ranged(a)?'Прямая траектория. За преградой потребуется сменить позицию.':'Подойти на расстояние удара и остаться у цели.',{name:bow(a.t)?'Выстрел':a.t==='mage'?'Разряд посоха':a.t==='bard'?'Удар по струнам':['wolf','rat','direwolf'].includes(a.t)?'Укус':'Обычная атака'});
+ else add('attack',ranged(a)?'Прямая траектория. За преградой потребуется сменить позицию.':'Подойти на расстояние удара и остаться у цели.',{name:bow(a)?'Выстрел':a.t==='mage'?'Разряд посоха':a.t==='bard'?'Удар по струнам':['wolf','rat','direwolf'].includes(a.t)?'Укус':'Обычная атака'});
  if(a.t==='warrior'){
   add('power','Усиленный удар за 5 ярости.',{disabled:low});
   const near=foe.filter(t=>A.distance(a,t)===1&&same(s,a.p,t.p));
@@ -23347,7 +23359,7 @@ function actions(s,skipStairs=false){
  if(!a.bad&&a.pots&&(a.hp<a.max||C.deepWoundActive(a.facts,{battleNo:s.number})))self('potion','Восстановить до 10 HP и снять Глубокую рану.',{extra:true});
  if(!a.bad&&s.extra&&!a.guard&&a.sneakCD!==s.round+5&&a.waitRound!==s.round&&s.waited46?.[a.id]!==s.round&&s.queue.some((q,i)=>i>0&&!q.bonusAttack))self('wait','Перенести ход в конец очереди один раз за раунд.');
  if(!a.forced){
-  if(['archer','mage','priest'].includes(a.t)&&(safeLeap(a)||A.linked(s,a))){
+  if((a.t==='archer'&&a.canBow||a.t==='mage'||a.t==='priest')&&(safeLeap(a)||A.linked(s,a))){
    const trails=retreat(s,a);
    add('retreat',safeLeap(a)?'Прыжок до трёх клеток в любую сторону без перехвата. Один раз за бой.':'На одну клетку назад или в сторону. Возможен перехват.',{name:safeLeap(a)?'Тактический отход':names.retreat,kind:'cell',targets:trails.map(t=>t.p),trails})
   }
@@ -23685,7 +23697,7 @@ function resolve(s,act,which,v,roll,options){
   if(b.t==='direwolf')b.ballDropped=true;
   if(c.t==='direwolf')c.ballDropped=true;
   const howl=b.t==='wolf'&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0;
-  const mark=b.t==='archer'&&c.hunted?C.HUNTER_MARK_BONUS:0;
+  const mark=b.t==='archer'&&b.canBow&&c.hunted?C.HUNTER_MARK_BONUS:0;
   const attack=raw+modifier(b)+howl-(opts.shot?.penalty||0)+mark;
   const world=toWorld(s);
   const eventId=[s.stage,s.round,s.count,events.length,b.id,c.id].join('-');
@@ -24057,7 +24069,7 @@ function resolve(s,act,which,v,roll,options){
   }
   if(action==='hamstring')a.hamstringCD=s.round+C.HAMSTRING_COOLDOWN;
   const spell=spells[action],shot=v.shot;
-  const type=spell?(spell.freezes?'ice':'fire'):bow(a.t)?'arrow':shot?'magic':'melee';
+  const type=spell?(spell.freezes?'ice':'fire'):bow(a)?'arrow':shot?'magic':'melee';
   let mult=1;
   if(action==='power'){a.resource-=C.POWER_STRIKE_COST;mult=a.twoHanded?C.POWER_TWO_SINGLE:C.POWER_ONE_HAND}
   if(action==='double')a.shotCD=s.round+C.DOUBLE_SHOT_COOLDOWN;
@@ -24154,7 +24166,7 @@ function resolve(s,act,which,v,roll,options){
    event('status',u[a.burnSource]||a,a,'Горение · −'+loss+' HP.',{amount:-loss});
    defeat(u[a.burnSource]||a,a)
   }
-  if(!skippedForClub&&s.cfg.passives&&a.t==='archer'&&a.hp&&team(s,true).length){
+  if(!skippedForClub&&s.cfg.passives&&a.t==='archer'&&a.canBow&&a.hp&&team(s,true).length){
    const q=C.planTacticalEnd({...a,cls:'archer',slots:a.slots},{battleNo:s.number,round:s.round,queue:s.queue},a.id,s.count,rng(s));
    if(q){
     a.tactical=q.facts.tactical;
@@ -24796,7 +24808,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.15 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.16 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -28549,7 +28561,11 @@ function showLevelAward(){
     }
     let award;
     try{award=JSON.parse(levelAwardState);}catch{recordLevelStage('seen');clearLevelAward();return;}
-    const passive=CR.CLASS_PASSIVES[award?.passive];
+    const passive=award?.cls==='archer'&&award.passive===null ? {
+        name:walletText('Зависит от оружия','Depends on weapon'),
+        text:walletText('С луком действует «Тактическое превосходство», с двумя кинжалами или кинжалом и охотничьим ножом — «Рваная рана». Без этого оружия обе способности неактивны.',
+                        'A bow activates Tactical Superiority. Two daggers or a dagger with a hunting knife activate Riven Wound. Neither ability works without the matching gear.')
+    } : CR.CLASS_PASSIVES[award?.passive];
     if(!passive || !CR.CLASS_TABLE[award.cls]){recordLevelStage('seen');clearLevelAward();return;}
     levelAwardObserver?.disconnect();levelAwardObserver=null;
     const before=CR.computeStats({cls:award.cls,level:1}).base;
@@ -28561,7 +28577,8 @@ function showLevelAward(){
         row.append(label,gain);stats.append(row);
     }
     $('level-ability-name').textContent=passive.name;$('level-ability-description').textContent=passive.text;
-    const image=$('level-ability-icon');image.hidden=false;image.src=assetUrl(passive.icon);
+    const image=$('level-ability-icon');image.hidden=!passive.icon;
+    if(passive.icon)image.src=assetUrl(passive.icon);else image.removeAttribute('src');
     levelAward.showModal();
 }
 function observeLevelAward(d,level){
@@ -28576,7 +28593,7 @@ function observeLevelAward(d,level){
     if(levelAwardState==='first'){
         const hero={...d,cls:d.cls||S.hero.cls,slots:d.slots||S.slots,level,xp:S.prog.xp};
         const passive=CR.classPassive(hero);
-        if(passive)recordLevelStage(JSON.stringify({cls:hero.cls,passive:passive.id}));
+        if(passive||CR.archerStyle(hero)==='melee')recordLevelStage(JSON.stringify({cls:hero.cls,passive:passive?.id||null}));
     }else if(!levelAwardState)recordLevelStage('seen');
     if(levelAwardState.startsWith('{'))queueMicrotask(showLevelAward);
 }
@@ -29687,7 +29704,7 @@ function derive() {
     const cls = CR.CLASS_TABLE[S.hero.cls] ? S.hero.cls : 'warrior';
     const level = levelFromXP(S.prog.xp);
     const { gear, list, hasLight } = collectGear();
-    const who = { cls, id:S.net.playerId, position:S.facts.position, mainhand: S.slots.mainhand, offhand: S.slots.offhand };
+    const who = { cls, id:S.net.playerId, position:S.facts.position, slots:S.slots, mainhand: S.slots.mainhand, offhand: S.slots.offhand };
 
     const role = CR.getRole(who,S.world);
     const rogue = CR.isRogue(who);
@@ -29704,7 +29721,7 @@ function derive() {
     stats.total=CR.prayerStats(baseTotal,{...S.hero,...S.facts},S.world);
     const combat = CR.computeCombatValues({
         cls, level, total: stats.total, gear,
-        isRogue: rogue, dualDaggers: CR.hasDualDaggers(who),
+        slots:S.slots, isRogue: rogue, dualDaggers: CR.hasDualDaggers(who),
         isDark: S.world.isDark, hasLight
     });
 
@@ -30118,7 +30135,7 @@ function renderTrickBook() {
 
 function rogueSkillWho(D = derive()) {
     return { ...S.facts, pendingDoubleShot:S.ui.pendingDoubleShot, id: S.net.playerId, cls: D.cls, hp: S.vit.hp,
-        mainhand: S.slots.mainhand, offhand: S.slots.offhand };
+        slots:S.slots, mainhand: S.slots.mainhand, offhand: S.slots.offhand };
 }
 /* Описания читают те же числа и проверки, что обработчики применения. */
 function skillHint(el) {
@@ -30168,8 +30185,8 @@ function skillHint(el) {
     if(act==='meditate')return result('Медитация',`Возвращает ${CR.MEDITATE_SHARE*100}% максимальной маны, не выше максимума. Главное действие, завершает ход. Раз в игровой день.`,CR.whyCantMeditate(who,world) || main);
     if(act==='double-shot')return result('Двойной выстрел',`${CR.DOUBLE_SHOT_SHOTS} выстрела за одно главное действие. Одна цель — общий бросок и одинаковый исход обеих стрел. Две цели — отдельные броски; Фортуну можно потратить на любую одну стрелу. Принятие без переброса сохраняет заряд. Перезарядка: ${CR.DOUBLE_SHOT_COOLDOWN} раундов.`,main || CR.whyCantDoubleShot(who,world));
     if(act==='hunter-mark')return result('Метка охотника',`Всем лучникам отряда +${CR.HUNTER_MARK_BONUS} к броску атаки из лука по отмеченной цели, включая обе стрелы. Дополнительное действие; срок ${CR.HUNTER_MARK_ROUNDS} раунда, перезарядка ${CR.HUNTER_MARK_COOLDOWN} раундов. Новая цель заменяет старую метку.`,turn || CR.whyCantHunterMark(who,world));
-    if(act==='sneak-hit')return result('Без палева',`Подготавливает следующий обычный удар: он не меняет Присутствие и не раскрывает разбойника через него. Подготовка не тратит действие; нужны два кинжала. Перезарядка ${CR.SNEAK_HIT_COOLDOWN} раундов.`,main || CR.whyCantSneakHit(who,world));
-    if(act==='hamstring')return result('Подрезать сухожилие',`Обычная атака из скрытности с двумя кинжалами. Попадание с уроном обездвиживает врага до конца его ближайшего хода; урон не снимает обездвиживание. «Непредсказуемость» обходит Повышенную готовность. Главное действие, перезарядка ${CR.HAMSTRING_COOLDOWN} раунда.`,main || CR.whyCantHamstring(who,world));
+    if(act==='sneak-hit')return result('Без палева',`Подготавливает следующий обычный удар: он не меняет Присутствие и не раскрывает разбойника через него. Подготовка не тратит действие; нужны два кинжала или кинжал и охотничий нож. Перезарядка ${CR.SNEAK_HIT_COOLDOWN} раундов.`,main || CR.whyCantSneakHit(who,world));
+    if(act==='hamstring')return result('Подрезать сухожилие',`Обычная атака из скрытности с двумя кинжалами или кинжалом и охотничьим ножом. Попадание с уроном обездвиживает врага до конца его ближайшего хода; урон не снимает обездвиживание. «Непредсказуемость» обходит Повышенную готовность. Главное действие, перезарядка ${CR.HAMSTRING_COOLDOWN} раунда.`,main || CR.whyCantHamstring(who,world));
     if(act==='retreat') {
         const safe=CR.safeRetreatAvailable(who,world);
         return result(safe?'Отойти без штрафа':'Отступление',safe?'Освобождает от всех удерживающих ближних врагов без перехватов. Дополнительное действие. Безопасный отход лучника доступен один раз за бой.':(who.cls==='priest'?'Дополнительное или главное действие на выбор. ':'Дополнительное действие. ')+'Удерживающие ближние враги с доступной реакцией бьют по очереди до первого попадания. Даже полный блок без урона срывает отход: прежние цели и контакты сохраняются, остаток хода тратится. Если все промахнулись — вы уходите.',pending || CR.whyCantRetreat(who,world,who.cls==='priest'&&extraActionFree()?'extra':undefined));
@@ -30248,6 +30265,14 @@ function renderSheet46(){
   el.classList.toggle('spent',!on);el.dataset.effectTip=lightLabel43(key,on);el.setAttribute('aria-label',el.dataset.effectTip)
  }
 }
+document.addEventListener('gb46:deploy',()=>{
+ const shop=$('shop-modal');
+ if(!shop?.classList.contains('open'))return;
+ // Закрываем только оставшуюся от города лавку. Не отменяем бросок и другие окна.
+ shop.classList.remove('open');
+ S.ui.shopOpen=false;
+ scheduleGmEmbeddedInputDone();
+});
 document.addEventListener('gb46:refresh',()=>{
  if(!S.net.ready)return;
  // The GM window owns its hero's dice prompt, even while the client frame is visible.
@@ -30259,7 +30284,7 @@ function renderSkillButton(D) {
     const native=sheet46();
     if(native){
       const circles=$('skill-circles');
-      circles.classList.toggle('archer-skills',['archer','rogue'].includes(native.a.t));circles.classList.toggle('priest-skills',native.a.t==='priest');
+      circles.classList.toggle('archer-skills',native.a.t==='rogue'||native.a.t==='archer'&&!!native.a.canBow);circles.classList.toggle('priest-skills',native.a.t==='priest');
       const skills=native.actions.filter(a=>a.act.startsWith('hf46-'));
       GrivensburgPanels.controls(circles,skills.map(a=>`<button class="${a.book?'book':'circ'}${a.disabled?' off':''}" data-act="${esc(a.act)}" aria-label="${esc(a.label)}" title="${esc(a.label+' · '+(a.reason||a.description))}" ${a.image?'style="background-image:url('+assetUrl(a.image)+')"':''} aria-disabled="${!!a.disabled}">${a.image?'':a.glyph}</button>`).join(''));
       return
@@ -30267,12 +30292,11 @@ function renderSkillButton(D) {
     const box = $('skill-circles');
     if (!box) return;
     const запас = [{ html: '<button class="circ" data-act="skill" title="Навыки"></button>' }];
+    const who = rogueSkillWho(D), style = CR.archerStyle(who);
     const список = (SKILLS_OF[D.cls] || запас).filter(s => {
-        /* Разбойник — тот же лучник с двумя кинжалами, отдельного класса
-           нет. Кружок показываем тот, что соответствует рукам. */
-        if (s.retreat) return CR.hasRetreatSkill(rogueSkillWho(D));
-        if (s.сЛуком)     return !D.isRogue;
-        if (s.сКинжалами) return !!D.isRogue;
+        if (s.retreat) return CR.hasRetreatSkill(who);
+        if (s.сЛуком)     return style === 'bow';
+        if (s.сКинжалами) return style === 'rogue';
         return true;
     });
     /* Второе дыхание гаснет, когда ярости не хватает: игрок должен видеть
@@ -30331,7 +30355,7 @@ function renderSkillButton(D) {
         }
         return s.lowerRow ? `<div class="skill-lower-row">${h}</div>` : h;
     }).join('').replace(/<\/div><div class="skill-lower-row">/g, '');
-    box.classList.toggle('archer-skills', D.cls === 'archer' && !D.isRogue);
+    box.classList.toggle('archer-skills', style === 'bow');
     box.classList.toggle('priest-skills', D.cls === 'priest');
     if (D.cls === 'priest') skillsHTML = '<div class="skill-main-row">' + skillsHTML + '</div>'
         + '<button class="btn ghost" data-act="faith-mana" style="font-size:.7rem;padding:5px">Вера → мана</button>';
@@ -32069,7 +32093,7 @@ const TIPS = {
     atk: () => 'Прибавляется к броску атаки автоматически: предметы + факел в темноте. Самому прибавлять ничего не нужно.',
     def: () => 'Прибавляется к броску защиты. Итог 1–13: полный урон; 14–18: половина; 19+: щит блокирует полностью, ближнее оружие оставляет 15% урона, без него — уклонение с 30% урона. Шкала одинакова на всех сложностях. Стойкость: +1 на 15, 25, 35… силы воина или интеллекта жреца; защита предметов добавляется отдельно.',
     luck: () => 'Прибавляется к броску атаки и заклинания. К защите, песне и инициативе не идёт.',
-    init: () => 'Кто ходит раньше в бою. Первая пятёрка ловкости даёт 0; 10 — +1, 15 — +2. Бонусы предметов добавляются отдельно. Лучник получает ещё +1, с двумя кинжалами — нет.',
+    init: () => 'Кто ходит раньше в бою. Первая пятёрка ловкости даёт 0; 10 — +1, 15 — +2. Бонусы предметов добавляются отдельно. Лучник получает ещё +1, кроме режима разбойника (два кинжала или кинжал и охотничий нож).',
     critc: () => 'Шанс крита СНИЖАЕТ порог крита: 19 → 18 → 17. Поэтому показывается со знаком минус.',
     critp: () => 'Сила крита добавляется к множителю ×1.5. При +1 крит бьёт на ×2.5.',
     role: () => 'Фронт 🛡️ — доступен ближним врагам. Тыл 🏹 — закрыт, пока во фронте есть место; но враг, по которому тыл бьёт, может сорваться на него (Месть, Злость). Скрытный 🗡️ — не попадает в пул целей, пока ни у кого не в таргете. Жрец выбирает позицию самостоятельно; у остальных роль определяется оружием.',
@@ -34514,12 +34538,8 @@ const ACTIONS = {
                       Раз в день</span>
                     ${why ? `<div class="why">${why}</div>` : ''}</button></div>`;
         } else if (D.cls === 'archer') {
-            /* Один класс — два навыка, и какой доступен, решает ОРУЖИЕ:
-               два кинжала делают из лучника разбойника. Поэтому обе кнопки
-               рисуются всегда, а движок сам говорит, почему одна закрыта.
-               Прятать закрытую нельзя: игрок должен видеть, что он теряет,
-               меняя лук на кинжалы. */
-            const who = rogueSkillWho(D);
+            const who = rogueSkillWho(D), style = CR.archerStyle(who);
+            if (style !== 'bow' && style !== 'rogue') return;
             const canD = CR.canDoubleShot(who, S.world);
             const whyD = canD ? '' : CR.whyCantDoubleShot(who, S.world);
             const canS = CR.canSneakHit(who, S.world);
@@ -34527,6 +34547,7 @@ const ACTIONS = {
             const canH = isMyTurn() && CR.canHamstring(who, S.world);
             const canM = isMyTurn() && CR.canHunterMark(who, S.world);
             box.innerHTML = `<div class="list">
+                ${style === 'bow' ? `
                 <button data-act="double-shot" class="${canD ? '' : 'locked'}">
                     🏹 Двойной выстрел<br>
                     <span style="color:var(--dim);font-size:.7rem">
@@ -34536,23 +34557,24 @@ const ACTIONS = {
                 <button data-act="hunter-mark" class="${canM ? '' : 'locked'}">
                     🎯 Метка охотника<br><span style="color:var(--dim);font-size:.7rem">
                     Лучникам отряда +2 к броску атаки из лука по цели. Дополнительное действие.
-                    Длительность: 3 раунда. Перезарядка: 4 раунда.</span></button>
+                    Длительность: 3 раунда. Перезарядка: 4 раунда.</span></button>` : `
                 <button data-act="sneak-hit" class="${canS ? '' : 'locked'}">
                     🗡️ Без палева<br>
                     <span style="color:var(--dim);font-size:.7rem">
                       Удар не раскрывает вас и не трогает Присутствие.
-                      Перезарядка ${CR.SNEAK_HIT_COOLDOWN} раундов, нужны два кинжала</span>
+                      Перезарядка ${CR.SNEAK_HIT_COOLDOWN} раундов, нужны два кинжала или кинжал и охотничий нож</span>
                     ${whyS ? `<div class="why">${whyS}</div>` : ''}</button>
                 <button data-act="hamstring" class="skill-lamp ${canH ? 'lit' : 'off locked'}" ${canH ? '' : 'disabled'}>
                     ✂ Подрезать сухожилие<br>
                     <span style="color:var(--dim);font-size:.7rem">
-                      Только из невидимости, два кинжала. Основное действие.
+                      Из невидимости, с двумя кинжалами или кинжалом и охотничьим ножом. Основное действие.
                       Перезарядка ${CR.HAMSTRING_COOLDOWN} раунда. Попадание с уроном обездвиживает
                       до конца ближайшего ещё не совершённого хода врага.<br>
                       Непредсказуемость: обездвиживание применяется даже тогда, когда враг находится
                       под положительным эффектом «Повышенная готовность».</span>
                     ${canH ? '' : `<div class="why">${CR.whyCantHamstring(who, S.world) || turnMessage()}</div>`}
-                </button></div>`;
+                </button>`}
+            </div>`;
         } else {
             const hint = { warrior: 'Второе дыхание: раз в день встать с 25% HP за 5 ярости',
                            priest:  'Воскрешение: раз в день поднять павшего — с 25, 50, 75 или 100% HP за столько же Веры',
@@ -35559,7 +35581,7 @@ function syncClassOptions() {
 function updateClassHint() {
     const hints = {
         warrior: 'Сила. Вместо маны — Ярость: каждый бой начинается с 3, копится, когда по воину проходит урон.',
-        archer:  'Ловкость. С кинжалами становится разбойником: скрытность, Присутствие, бонус к криту.',
+        archer:  walletText('Ловкость. С луком — лучник, с двумя кинжалами или кинжалом и охотничьим ножом — разбойник. Иначе только ближний бой без классовых умений.', 'Agility. A bow unlocks archer skills. Two daggers or a dagger and a hunting knife unlock rogue skills. Otherwise, melee only, without class abilities.'),
         mage:    'Интеллект, мана ×2. Заклинания копят Аркану — ею их и усиливают.',
         priest:  'Интеллект, мана ×2. Сила растёт вместе с интеллектом — крепче мага. Исцеляющий луч доступен с начала игры. Лечение Веры не даёт.',
         bard:    'Харизма. Вместо маны — Настроение. Бьёт «силой музыки» с дистанции, специализируется на бафах и дебафах.'
@@ -36299,7 +36321,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.15. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.16. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={

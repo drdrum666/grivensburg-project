@@ -281,7 +281,7 @@ function line(s,from,to){
 function shot(s,p,t,actor=s.u?.[s.hero]){
  const [a,b]=A.tiles(t).sort((x,y)=>A.dist(p,x)-A.dist(p,y));
  const near=line(s,p,a),r=near.blocked&&b!=null?line(s,p,b):near;
- if(actor?.t==='archer'||actor?.t==='bowman')return r;
+ if(actor?.t==='archer'&&actor.canBow||actor?.t==='bowman')return r;
  // Spells, marks, staff and song magic still respect opaque walls.
  return {...r,cover:false,coverCell:null,blocker:null,obstruction:false,obstructionCell:null,penalty:0,low:[]}
 }
@@ -495,8 +495,8 @@ function rainCells(p){
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)area.push(p+dy*A.W+dx);
  return area
 }
-const bow=t=>t==='archer'||t==='bowman';
-const ranged=a=>!!a.isRanged||['mage','bard','archer'].includes(a.t);
+const bow=a=>a.t==='bowman'||a.t==='archer'&&a.canBow;
+const ranged=a=>a.t==='archer'?!!a.canBow:!!a.isRanged||['mage','bard'].includes(a.t);
 const team=(s,bad)=>A.alive(s).filter(a=>a.bad===bad);
 const boss=a=>['ratKing','chief','direwolf'].includes(a.t);
 const same=(s,p,q)=>G.level(s,p)===G.level(s,q);
@@ -566,7 +566,7 @@ function identify(t,p){
 function player(id,p,opts){
  const items=getItems(opts), cls=p.cls==='rogue'?'archer':p.cls;
  if(!C.CLASS_TABLE[cls])throw Error('Неизвестный герой '+id);
- const slots={...p.slots}, t=C.isRogue({cls,slots})?'rogue':cls;
+ const slots={...p.slots}, style=C.archerStyle({cls,slots}), t=style==='rogue'?'rogue':cls;
  const level=C.heroLevel(p),gear={atk:0,def:0,init:0,luck:0,critChance:0,critPower:0};
  let hasLight=false;
  for(const [slot,key] of Object.entries(slots)){
@@ -606,9 +606,9 @@ function player(id,p,opts){
  const fullMax=baseMax+(vit.temporaryMaxHP||0);
  return {id,t,type:t,cls,bad:false,facingX:1,name:p.name||A.role[t]||id,...identify(t,p),slots,
   init:combat.init,hp:Math.min(fullMax,Math.max(0,number(p.hp,max))),max:fullMax,maxHP:fullMax,mp:Math.max(0,number(p.mp,maxMP)),maxMP,resource,maxResource,level,combat,total,gear,
-  hidden:t==='rogue'&&concealed!==false,turn:0,used:false,isRanged:priestRay||['archer','mage','bard'].includes(t),twoHanded,
-  meleeKit:t==='warrior'||t==='rogue'||t==='priest'&&!priestRay&&!!hand&&/sword|axe|mace|dagger|knife|spear|hammer|club|weapon/.test(mh.equipmentKind||hand),
-  canRoyal:has('book_heal'),spareHands:inv.filter(k=>k==='torch'||items[k]?.equipmentKind==='shield'),canBow:/bow/.test(hand),canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
+  hidden:t==='rogue'&&concealed!==false,turn:0,used:false,isRanged:priestRay||style==='bow'||['mage','bard'].includes(t),twoHanded,
+  meleeKit:style==='melee'||t==='warrior'||t==='rogue'||t==='priest'&&!priestRay&&!!hand&&/sword|axe|mace|dagger|knife|spear|hammer|club|weapon/.test(mh.equipmentKind||hand),
+  canRoyal:has('book_heal'),spareHands:inv.filter(k=>k==='torch'||items[k]?.equipmentKind==='shield'),canBow:style==='bow',canFire:has('scroll_fire'),canRain:has('spell_fire_rain')||has('scroll_fire_rain'),canAggro:has('scroll_aggro'),
   hasShield:/shield/.test(slots.offhand||'')||items[slots.offhand]?.equipmentKind==='shield',
   pots:inv.filter(k=>k==='potion_hp').length,mpPots:inv.filter(k=>k==='potion_mp').length,trapCount:inv.filter(k=>k==='trap').length,
   secondWindDay:p.secondWindDay,ordinaryMaxHP:baseMax,healthyMaxHP:normalHP,
@@ -884,7 +884,7 @@ function placeChair(s,opts){
   if(guests.some(o=>A.X(o.p)===col&&A.Y(o.p)>y&&A.Y(o.p)-y<=(n===7?4:n===5?3:1)))continue;
   const near=guests.slice(0,4).find(o=>o.p===cell-1);
   area.push(cell);
-  if(near)for(let i=0;i<(near.t==='archer'?4:1);i++)area.push(cell)
+  if(near)for(let i=0;i<(near.t==='archer'&&near.canBow?4:1);i++)area.push(cell)
  }
  const list=area.length?area:reserve;
  const pick=q=>q[Math.floor(opts.chairRoll*q.length)];
@@ -960,8 +960,12 @@ function begin(opts={}){
   s.traps=arr(prev.traps).filter(p=>A.valid(p)&&A.Y(p)<s.rows&&!s.ob[p]);
   for(const a of team(s,false)){
    const old=prev.u[a.id];if(!old)continue;
+   if(a.t==='rogue'&&old.t==='rogue'){
+    a.hidden=old.hidden??a.hidden;
+    a.sneakNextHit=!!old.sneakNextHit
+   }
    // Continuation consumes one round, not a complete battle reset.
-   for(const key of ['hp','mp','tempHP','tempMP','guard','safeUsed','charged','sneakNextHit','hidden','resource','secondWindDay','turn','armor','song','burn','burnDamage','burnSource','stun','frozen','fury','fear','prayerExpired'])if(old[key]!=null)a[key]=old[key];
+   for(const key of ['hp','mp','tempHP','tempMP','guard','safeUsed','charged','resource','secondWindDay','turn','armor','song','burn','burnDamage','burnSource','stun','frozen','fury','fear','prayerExpired'])if(old[key]!=null)a[key]=old[key];
    for(const key of ['shotCD','markCD','guardCD','sneakCD','hamstringCD','armorUntil','songUntil','furyUntil','fearUntil'])if(old[key]!=null)a[key]=Math.max(0,old[key]-prev.round+s.round);
    // Carry the exact unspent temporary pools. A prayer ending on this
    // transition must remove its cap as well as its remaining grant.
@@ -1003,7 +1007,14 @@ function hydrate(s){
  if(!s)return s;
  for(const k of ['queue','traps','log','props','interceptOrder'])s[k]=arr(s[k]);
  s.high??={};s.ob??={};
- for(const a of values(s.u))if(!a.bad){a.slots??={};a.facts??={}}else a.wide=false;
+ for(const a of values(s.u))if(!a.bad){
+  a.slots??={};a.facts??={};
+  // Older snapshots could mark an unarmed archer as a ranged unit.
+  if(a.t==='archer'){
+   a.canBow=C.archerStyle({cls:'archer',slots:a.slots})==='bow';
+   a.isRanged=a.canBow;a.meleeKit=!a.canBow;a.hidden=false;a.sneakNextHit=false
+  }
+ }else a.wide=false;
  return s
 }
 function sync(s,players,enemies){
@@ -1112,10 +1123,12 @@ function reconcile(input,players,enemies,items){
   }
   if(!equip&&!inventory)continue;
   if(equip){
+   const wasRogue=old.t==='rogue';
    Object.assign(old,select(next,'t type cls gear combat total facts healthyMaxHP ordinaryMaxHP ordinaryMaxMP tempHP tempMP hasLight baseStats hasPrayer hasWisdom slots name max maxHP maxMP maxResource meleeKit twoHanded hasShield isRanged variant seatKey canBow init'));
    old.hp=Math.min(old.hp,old.maxHP);
    old.mp=Math.min(old.mp,old.maxMP);
-   if(old.t!=='rogue')old.hidden=false;
+   if(old.t!=='rogue'){old.hidden=false;old.sneakNextHit=false}
+   else if(!wasRogue)old.hidden=next.hidden;
    if(old.guard&&!old.hasShield){old.guard=0;old.guardCD=s.round+4}
    
   }
@@ -1192,7 +1205,7 @@ function tape(s,action,rolls){
 // For status badges use the actual lines from live opposing bow users.
 function coveredBy(s,id){
  const t=s.u[id];if(!t?.hp||t.hidden||t.pinned)return [];
- return team(s,!t.bad).filter(b=>bow(b.t)).flatMap(b=>{
+ return team(s,!t.bad).filter(b=>bow(b)).flatMap(b=>{
   const v=G.shot(s,b.p,t,b);
   return v.cover&&!v.blocked?[{id:b.id,cell:v.coverCell}]:[]
  })
@@ -1271,7 +1284,7 @@ function actions(s,skipStairs=false){
  const self=(id,desc,options)=>add(id,desc,{kind:'self',...options});
  const pass=desc=>{self('pass',desc);return list};
  if(s.queue[0]?.bonusAttack){
-  if(!blocked(a))add('attack','Бесплатный обычный выстрел из текущей позиции.',{name:'Дополнительный выстрел'});
+  if(!blocked(a)&&a.canBow)add('attack','Бесплатный обычный выстрел из текущей позиции.',{name:'Дополнительный выстрел'});
   return pass('Отказаться от дополнительного выстрела.')
  }
  if(blocked(a)&&!clubReply(s,a))return pass(a.pinned?'Героя прижал лютоволк.':a.frozen?'Действовать мешает лёд.':(!a.bad||a.clubStun)&&s.cfg.club10?'Оглушение от дубины. Пропуск хода.':'Головокружение.');
@@ -1290,7 +1303,7 @@ function actions(s,skipStairs=false){
  const low=a.resource<C.POWER_STRIKE_COST?'Нужно 5 ярости':'';
  if(a.t==='priest'&&a.isRanged)add('staff','Дальний удар настоящим оружием по линии видимости.');
  else if(a.hidden)add('shadow','Туман проходит сквозь бойцов. Повторное попадание по отмеченной цели раскроет Шейда.');
- else add('attack',ranged(a)?'Прямая траектория. За преградой потребуется сменить позицию.':'Подойти на расстояние удара и остаться у цели.',{name:bow(a.t)?'Выстрел':a.t==='mage'?'Разряд посоха':a.t==='bard'?'Удар по струнам':['wolf','rat','direwolf'].includes(a.t)?'Укус':'Обычная атака'});
+ else add('attack',ranged(a)?'Прямая траектория. За преградой потребуется сменить позицию.':'Подойти на расстояние удара и остаться у цели.',{name:bow(a)?'Выстрел':a.t==='mage'?'Разряд посоха':a.t==='bard'?'Удар по струнам':['wolf','rat','direwolf'].includes(a.t)?'Укус':'Обычная атака'});
  if(a.t==='warrior'){
   add('power','Усиленный удар за 5 ярости.',{disabled:low});
   const near=foe.filter(t=>A.distance(a,t)===1&&same(s,a.p,t.p));
@@ -1356,7 +1369,7 @@ function actions(s,skipStairs=false){
  if(!a.bad&&a.pots&&(a.hp<a.max||C.deepWoundActive(a.facts,{battleNo:s.number})))self('potion','Восстановить до 10 HP и снять Глубокую рану.',{extra:true});
  if(!a.bad&&s.extra&&!a.guard&&a.sneakCD!==s.round+5&&a.waitRound!==s.round&&s.waited46?.[a.id]!==s.round&&s.queue.some((q,i)=>i>0&&!q.bonusAttack))self('wait','Перенести ход в конец очереди один раз за раунд.');
  if(!a.forced){
-  if(['archer','mage','priest'].includes(a.t)&&(safeLeap(a)||A.linked(s,a))){
+  if((a.t==='archer'&&a.canBow||a.t==='mage'||a.t==='priest')&&(safeLeap(a)||A.linked(s,a))){
    const trails=retreat(s,a);
    add('retreat',safeLeap(a)?'Прыжок до трёх клеток в любую сторону без перехвата. Один раз за бой.':'На одну клетку назад или в сторону. Возможен перехват.',{name:safeLeap(a)?'Тактический отход':names.retreat,kind:'cell',targets:trails.map(t=>t.p),trails})
   }
@@ -1694,7 +1707,7 @@ function resolve(s,act,which,v,roll,options){
   if(b.t==='direwolf')b.ballDropped=true;
   if(c.t==='direwolf')c.ballDropped=true;
   const howl=b.t==='wolf'&&dire(s)?.hp&&dire(s).howled&&!dire(s).stun?1:0;
-  const mark=b.t==='archer'&&c.hunted?C.HUNTER_MARK_BONUS:0;
+  const mark=b.t==='archer'&&b.canBow&&c.hunted?C.HUNTER_MARK_BONUS:0;
   const attack=raw+modifier(b)+howl-(opts.shot?.penalty||0)+mark;
   const world=toWorld(s);
   const eventId=[s.stage,s.round,s.count,events.length,b.id,c.id].join('-');
@@ -2066,7 +2079,7 @@ function resolve(s,act,which,v,roll,options){
   }
   if(action==='hamstring')a.hamstringCD=s.round+C.HAMSTRING_COOLDOWN;
   const spell=spells[action],shot=v.shot;
-  const type=spell?(spell.freezes?'ice':'fire'):bow(a.t)?'arrow':shot?'magic':'melee';
+  const type=spell?(spell.freezes?'ice':'fire'):bow(a)?'arrow':shot?'magic':'melee';
   let mult=1;
   if(action==='power'){a.resource-=C.POWER_STRIKE_COST;mult=a.twoHanded?C.POWER_TWO_SINGLE:C.POWER_ONE_HAND}
   if(action==='double')a.shotCD=s.round+C.DOUBLE_SHOT_COOLDOWN;
@@ -2163,7 +2176,7 @@ function resolve(s,act,which,v,roll,options){
    event('status',u[a.burnSource]||a,a,'Горение · −'+loss+' HP.',{amount:-loss});
    defeat(u[a.burnSource]||a,a)
   }
-  if(!skippedForClub&&s.cfg.passives&&a.t==='archer'&&a.hp&&team(s,true).length){
+  if(!skippedForClub&&s.cfg.passives&&a.t==='archer'&&a.canBow&&a.hp&&team(s,true).length){
    const q=C.planTacticalEnd({...a,cls:'archer',slots:a.slots},{battleNo:s.number,round:s.round,queue:s.queue},a.id,s.count,rng(s));
    if(q){
     a.tactical=q.facts.tactical;
