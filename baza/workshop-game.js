@@ -54,7 +54,7 @@ function decode(raw){
      if(r.ai){g.Workshop.checkCreature({...c,profile:r.ai.profile||c.profile,tactic:r.ai.tactic||c.tactic,params:{...c.params,...r.ai.params},skills:['attack',...(r.ai.skills||[]),...(r.ai.passives||[])]},false);}
      count+=r.count;
     }
-    if(count<1||count>cap)throw Error('Нарушен лимит врагов '+key);table[key]=clone(rows);
+    if(count<1||(count>cap&&!g.GrivensburgSessionBalance.preset4(key,rows)))throw Error('Нарушен лимит врагов '+key);table[key]=clone(rows);
    }
   }
   if(Object.keys(table).length!==240)throw Error('Нужны 240 профилей с учётом обоих кубиков');

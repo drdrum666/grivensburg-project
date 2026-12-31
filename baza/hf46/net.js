@@ -95,12 +95,18 @@ function install(api){
   if(showRoll){
   const attacks=all.filter(e=>e.roll!=null||e.amount!==0&&e.amount!=null);
   const title=attacks[0]||{actor:fx.actor,target:fx.target};
-  line(host,[old.u[title.actor]?.name,old.u[title.target]?.name].filter((v,i,arr)=>v&&arr.indexOf(v)===i).join(' → '),'font-size:17px;font-weight:bold;color:#ffd58d');
+  const songInfo=math.find(m=>m.songResult)?.songResult;
+  const names=[old.u[title.actor]?.name,old.u[title.target]?.name].filter((v,i,arr)=>v&&arr.indexOf(v)===i).join(' → ');
+  line(host,songInfo?names+' · '+songInfo.name:names,'font-size:17px;font-weight:bold;color:#ffd58d');
   for(const [i,d] of dice.entries()){
    const x=math.findLast(m=>m.actor===d.actor&&m.raw===d.total&&m.kind===d.kind),n=x?.total??d.total;
-   line(host,[old.u[d.actor]?.name,d.kind==='defense'?'защита':'бросок',Object.values(d.faces||[d.total]).join(' + ')+(n===d.total?'':(n>d.total?' + ':' − ')+Math.abs(n-d.total))+' = '+n,verdict[x?.outcome]].filter(Boolean).join(' · '))
+   const sum=Object.values(d.faces||[d.total]).join(' + ')+(n===d.total?'':(n>d.total?' + ':' − ')+Math.abs(n-d.total))+' = '+n;
+   if(x?.songResult){
+    line(host,'Бросок '+sum+' · '+x.songResult.grade,'font-weight:bold');
+    line(host,x.songResult.detail,'color:#edc486')
+   }else line(host,[old.u[d.actor]?.name,d.kind==='defense'?'защита':'бросок',sum,verdict[x?.outcome]].filter(Boolean).join(' · '))
   }
-  for(const e of attacks.slice(0,6))if(e.amount!=null)line(host,[(old.u[e.target]?.name||''),e.amount?(e.amount>0?'+':'')+e.amount+' HP':'0 урона',e.hpAfter!=null?'осталось '+e.hpAfter+' HP':''].filter(Boolean).join(' · '),'color:#edc486');
+  for(const e of attacks.slice(0,6))if(e.amount!=null&&e.type!=='song')line(host,[(old.u[e.target]?.name||''),e.amount?(e.amount>0?'+':'')+e.amount+' HP':'0 урона',e.hpAfter!=null?'осталось '+e.hpAfter+' HP':''].filter(Boolean).join(' · '),'color:#edc486');
   }
   const fled=all.filter(e=>e.type==='flee');
   for(const e of fled)line(host,e.txt,'font-weight:bold;color:#ffda96');

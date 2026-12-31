@@ -118,7 +118,7 @@ function stageDice(room,t,s,need,at){
  const pair=t.mode==='2d10';
  room.battle.diceRoll={rollId:id,actionId:t.id+'-'+t.serial,phase:'rolling',source:a.bad?'gm':'client',kind:def?'DEF':'ATK',who:a.name,role:a.bad?'gm':'player',playerId:a.id,die:t.mode,count:pair?2:1,startedAt:at,updatedAt:at};
 }
-function action(room,t,s,cmd,at){
+function action(room,t,s,cmd,at,drink){
  const a=cmd.action,target=cmd.target;
  const v=D.plan(s,a,target);
  require46(v?.ok,v?.reason||'Действие недоступно');
@@ -133,13 +133,13 @@ function action(room,t,s,cmd,at){
  }
  if(a==='double'&&cmd.secondTarget!=null)require46(v.secondTargets?.includes(cmd.secondTarget),'Вторая цель недоступна из позиции выстрела');
  if(a==='revive')require46(D.actions(s).find(x=>x.id==='revive')?.levels.includes(cmd.level)&&room.players?.[target]?.hp===0,'Проверьте цель, Веру и уровень воскрешения');
- t.last=null;t.announcement=null;t.preview=null;t.serial++;t.pending={...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
+ t.last=null;t.announcement=null;t.preview=null;t.serial++;t.pending={...(drink?{drink}:{}),...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
  return resume(room,t,s,at);
 }
 function resume(room,t,s,at){
  const p=t.pending,rolls=values(p.rolls);
  const math=[];
- const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
+ const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
  require46(r,'Расчёт действия устарел');
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
    t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
@@ -158,6 +158,12 @@ function resume(room,t,s,at){
    (s.mainSpent===p.actor ? !next.mainSpent&&after.extraRound===s.round : !next.extra&&next.hero===p.actor),'Клетка для капкана недоступна')
  }
  const changed={};
+ if(p.action==='drink'){
+   const inv=values(actor?.inv),ix=inv.indexOf(p.drink.key),facts=next.u[p.actor].facts;
+   require46(ix>=0,'Напиток больше недоступен.');
+   inv.splice(ix,1);actor.inv=inv;actor.drunk=facts.drunk;actor.hangoverAfterBattle=facts.hangoverAfterBattle??null;
+   changed[p.actor]=true
+ }
  for(const h of values(next.u).filter(x=>!x.bad)){
    const player=room.players?.[h.id],before=s.u[h.id];
    require46(player,'Участник покинул комнату');
@@ -174,7 +180,7 @@ function resume(room,t,s,at){
  }
  for(const id of Object.keys(changed)){const a=room.players[id];a.itemRevision=p.id;a.battleVitalsId=p.id}
  const rows=values(fx.events),name=s.u[p.actor]?.name||'',dst=typeof p.target==='string'&&s.u[p.target]?.name;
- const label=D.actions(s).find(q=>q.id===p.action)?.name||p.action;
+ const label=p.action==='drink'?'Выпить':D.actions(s).find(q=>q.id===p.action)?.name||p.action;
  const title=(rows.some(x=>x.type==='intercept')||fx.guards?.length?'Перехват · ':'')+name+' · '+label+(dst?' → '+dst:'');
  const impacts=fx.morale?rows.filter(e=>e.type!=='flee'):rows;
  const line=verbose=>[title,impactLog46(impacts,math,verbose)].filter(Boolean).join(' · ');
@@ -188,7 +194,7 @@ function resume(room,t,s,at){
  for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt)note(room,p.id+'-eff'+idx,e.txt,at);
 
  next.log=values(next.log).slice(-25);
- t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
+ t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.drink?{drink:p.drink}:{}),...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
    ...(p.level!=null?{level:p.level}:{}),...(p.secondTarget!=null?{secondTarget:p.secondTarget}:{}),
    ...(p.fortune?{fortune:p.fortune}:{}),...(p.kept?{kept:p.kept}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
    ...(t.corrected?{resumeFrom:s}:{})});
@@ -381,16 +387,26 @@ function apply(room,cmd,ctx={}){
     note(room,cmd.id,next.event,at);return room
    }
    require46(cmd.kind==='act','Неизвестная команда');
-   const opt=D.actions(s).find(o=>o.id===cmd.action);
-   require46(opt&&!opt.disabled&&(opt.kind==='self'?cmd.target==='self':opt.targets.includes(cmd.target)),opt?.disabled||'Цель недоступна');
-   action(room,t,s,cmd,at)
+   if(cmd.action==='drink'){
+    const player=room.players?.[who],key=cmd.key,it=typeof key==='string'&&ctx.items?.[key];
+    require46(!a.bad&&player?.hp>0&&cmd.target==='self'&&it?.type==='consumable'&&it.effect==='booze'&&values(player.inv).includes(key),'Напиток больше недоступен.');
+    require46(C.drunkStep(player)<C.DRUNK_MAX,'Больше не лезет — вы пьяны на 100%');
+    require46(C.drunkStep(player)===C.drunkStep(a.facts)&&player.hangoverAfterBattle==a.facts.hangoverAfterBattle,'Состояние героя изменилось. Повторите выбор.');
+    require46(cmd.useMain===!s.extra,'Подтвердите расход основного действия.');
+    // Rebuild the payload from the host catalogue and the current turn only.
+    action(room,t,s,cmd,at,{key,effect:it.effect,name:it.name,mood:it.mood||0,drunkSteps:it.drunkSteps||1,useMain:!s.extra})
+   }else{
+    const opt=D.actions(s).find(o=>o.id===cmd.action);
+    require46(opt&&!opt.disabled&&(opt.kind==='self'?cmd.target==='self':opt.targets.includes(cmd.target)),opt?.disabled||'Цель недоступна');
+    action(room,t,s,cmd,at)
+   }
   }
  }
  t.rev++;t.updated=at;
  return room
 }
 function record(t){
- return {build:'HF46.11 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.13 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }

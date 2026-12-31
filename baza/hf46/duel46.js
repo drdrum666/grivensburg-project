@@ -1099,6 +1099,10 @@ function reconcile(input,players,enemies,items){
   if(old.t==='bard'&&JSON.stringify(C.learnedBardSongs(old.facts))!==JSON.stringify(C.learnedBardSongs(p))){
    old.facts.learnedSongs=C.learnedBardSongs(p);changed=true
   }
+  // A GM may change intoxication from the dashboard between turns.
+  if(C.drunkStep(old.facts)!==C.drunkStep(p)||old.facts.hangoverAfterBattle!=p.hangoverAfterBattle){
+   old.facts.drunk=C.drunkStep(p);old.facts.hangoverAfterBattle=p.hangoverAfterBattle??null;changed=true
+  }
   const equip=!sameSlots(old.slots,p.slots), inventory=['pots','mpPots','trapCount','canFire','canAggro','canRain','canRoyal'].some(k=>old[k]!==next[k])||JSON.stringify(old.spareHands)!==JSON.stringify(next.spareHands);
   // Refresh the displayed stats without rerolling or reordering the current round.
   if(old.init!==next.init||old.level!==next.level){old.init=next.init;old.level=next.level;changed=true}
@@ -1236,6 +1240,14 @@ function leapAnchor(s,a,t){
 }
 function leapTargets(s,a){
  return targets(s,a).filter(t=>leapAnchor(s,a,t)!=null)
+}
+// Bag only. Never offer a bottle to AI or list it among class skills.
+function drinkOption(s){
+ const a=s.u[s.hero];
+ const disabled=!a||a.bad||a.hp<=0||s.phaseOver||s.reply||s.queue[0]?.bonusAttack||blocked(a)
+  ?'Сейчас нельзя выпить.':C.drunkStep(a.facts)>=C.DRUNK_MAX
+  ?'Больше не лезет — вы пьяны на 100%':!s.extra&&s.mainSpent?'Действия на этот ход закончились.':'';
+ return {id:'drink',kind:'self',name:'Выпить',targets:['self'],extra:!!s.extra,disabled}
 }
 function actions(s,skipStairs=false){
  if(s.phaseOver)return [];
@@ -1420,7 +1432,7 @@ function buildPlan(s,act,target){
  if(!r)return fail('Нет свободного подхода к цели');
  travel(r,a.hidden,t.id);return ok()
 }
-function plan(s,action,target){return buildPlan(s,actions(s).find(f=>f.id===action),target)}
+function plan(s,action,target){return buildPlan(s,action==='drink'?drinkOption(s):actions(s).find(f=>f.id===action),target)}
 function clean(s){
  for(const a of Object.values(s.u)){
   if(!a.bad)a.fear=!(a.inspiringUntil>=s.round)&&!!(dire(s)?.hp&&dire(s).howled&&!dire(s).stun);
@@ -1889,6 +1901,21 @@ function resolve(s,act,which,v,roll,options){
    fx.retreat=a.p;
    event('trap',a,a,'Капкан установлен.',{from:v.from,p:which,retreat:a.p,consumed:'trap'});return
   }
+  if(action==='drink'){
+   const it=options.drink,f=a.facts;
+   const cleared=C.drinkClearsHangover(f,{battleNo:s.number},it);
+   if(cleared)Object.assign(f,C.clearHangover());
+   f.drunk=Math.min(C.DRUNK_MAX,C.drunkStep(f)+Math.max(1,number(it.drunkSteps)));
+   // Match the peace rules. A drinking bard receives the full amount,
+   // otherwise the living bards share the normal ally bonus independently.
+   for(const b of players())if(b.t==='bard'&&(a.t!=='bard'||a.id===b.id)){
+    const prev=b.resource;
+    b.resource=C.moodAfterDrink(prev,b.maxResource,it,b.id===a.id);
+    if(b.resource!==prev)status(b,b.name+' · Настроение +'+(b.resource-prev)+' ('+b.resource+'/'+b.maxResource+')')
+   }
+   status(a,a.name+' · '+it.name+' · Опьянение '+C.drunkPercent(f)+'%'+(cleared?' · Бадун прошёл':''));
+   return
+  }
   if(action==='potionmp'){a.mpPots--;const n=Math.min(10,a.maxMP-a.mp);changeMP46(a,a.mp+n);status(a,'Зелье · +'+n+' MP.',{mana:n});return}
   if(action==='potion'){
    a.pots--;const amount=Math.min(10,a.max-a.hp);changeHP(a,a.hp+amount);
@@ -1966,7 +1993,9 @@ function resolve(s,act,which,v,roll,options){
    const key=({song:'groovy_riff',march:'funeral_march',inspiring:'inspiring_riff'})[action],def=C.SONGS[key];
    const roll=die(),bonus=a.combat.atk||0,total=roll+bonus,threshold=a.combat.critThreshold??19;
    const outcome=C.songOutcome(total,threshold),crit=outcome==='virtuoso';
-   let hit=false,detail;
+   // Publish what the reducer actually awarded. The audience never recalculates the song.
+   const songResult={name:def.name,grade:C.SONG_LABEL[outcome],effect:'Без эффекта'};
+   let hit=false;
    if(action==='inspiring'){
     const world=toWorld(s),id='riff-'+s.number+'-'+s.stage+'-'+s.round+'-'+s.revision;
     const plan=C.planInspiring(bard46(a),world,total,threshold,id,null,act.extra?'extra':'main');
@@ -1979,7 +2008,11 @@ function resolve(s,act,which,v,roll,options){
     }
     hit=!!plan.chance;
     a.facts.inspiringSong=hit?{...plan.facts.inspiringSong,controlStamps:C.heroControlStamps(a.facts,world)}:null;
-    detail=hit?'защита от контроля '+plan.chance+'% на '+C.INSPIRING_ROUNDS+' раунда.':'мимо нот.'
+    if(hit){
+     songResult.effect='Защита от контроля '+plan.chance+'%';
+     songResult.duration=C.INSPIRING_ROUNDS+' раунда';
+     songResult.relief='Текущий контроль −'+plan.relief+' ход'+(plan.relief===1?'':'а')
+    }
    }else{
     const size=C.songEffectSize(def.atk,outcome,a.combat.critPower);
     const plan=C.planSong(key,s.round,size,s.number);
@@ -1988,10 +2021,14 @@ function resolve(s,act,which,v,roll,options){
      const t=u[id];t.song=size;t.songUntil=plan.facts.song.until;t.facts.song=plan.facts.song
     }
     hit=!!size&&!!v.victims.length;
-    detail=!size?'мимо нот.':!hit?'звери не понимают насмешек.':(size>0?'+':'')+size+' к атаке и защите на два раунда.'
+    if(hit){
+     songResult.effect=(size>0?'+':'')+size+' к атаке и защите';
+     songResult.duration=(action==='march'?'Враги-люди':'Отряд')+' · '+C.SONG_ROUNDS+' раунда'
+    }else if(size)songResult.effect='Звери не понимают насмешек'
    }
-   calc(a,a,'attack','song',roll,total,crit?'crit':outcome,hit,threshold,()=>({parts:[{label:'Атака',value:bonus}]}));
-   event('song',a,a,def.name+' · '+detail,{song:key,roll,total,crit,hit});return
+   songResult.detail=[songResult.effect,songResult.duration,songResult.relief].filter(Boolean).join(' · ');
+   calc(a,a,'attack','song',roll,total,crit?'crit':outcome,hit,threshold,()=>({parts:[{label:'Атака',value:bonus}],songResult}));
+   event('song',a,a,songResult.grade+' · '+songResult.detail,{song:key,roll,total,crit,hit});return
   }
   if(action==='howl'||action==='roar'){
    if(action==='howl'){a.howled=true;a.ballDropped=true}
@@ -2324,7 +2361,8 @@ function step(input,action,target,options={}){
   return result
  }
  const s=hydrate(plain(input));
- const act=actions(s,action!=='climb'&&action!=='descend').find(o=>o.id===action);
+ if(action==='drink'&&(!options.drink||options.drink.effect!=='booze'||options.drink.useMain!==!s.extra))return null;
+ const act=action==='drink'?drinkOption(s):actions(s,action!=='climb'&&action!=='descend').find(o=>o.id===action);
  const v=buildPlan(s,act,target);
  if(!v.ok||v.blocked&&options.confirmMove!==true)return null;
  if(action==='revive'&&!act.levels.includes(options.level))return null;
