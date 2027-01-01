@@ -320,7 +320,8 @@ function install(api){
  }
  function exportLog(){
   if(!live)return;
-  const t=live,record=B.record(t);
+  const t=live,record=B.record(t),loot=api.loot?.();
+  if(loot&&loot.battleNo===t.no)record.loot=loot;
   const link=document.createElement('a');link.download='Grivensburg_Battle_'+t.id+'.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  }
  // Commands from the desktop controls use the very same actor and pending roll as the panel.

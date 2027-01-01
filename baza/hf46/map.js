@@ -1224,7 +1224,7 @@ function chevron(c,angle,r,accent){
 }
 // Keep the compact tactical flags. Hit regions use the same transform
 // as the token, including the reduced scale on a seven-row glade.
-const effectGlyph={intercepted:'↯',trap:'×',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'×',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+const effectGlyph={intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
 function flags46(c,a,s,pins){
  const rows=window.GB46UI.effectsFor(a,s);
  if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
@@ -1412,6 +1412,7 @@ function animate(c,m){
   const z=(progress-.47)/.53,numbers=new Map();
   for(const e of events){
    const id=e.target;
+   if(e.shownHP46)continue;
    if(e.type==='intercept'&&!e.amount&&path.length>1&&fx.guards?.some(r=>r.id===e.actor&&r.step<path.length-1))continue;
    if(!id||!s.u[id]||!e.amount&&!['intercept','melee','arrow','ice','fire','magic','heal','spin','jump'].includes(e.type))continue;
    const prev=numbers.get(id)||{amt:0,crit:false,miss:false};

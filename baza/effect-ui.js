@@ -19,7 +19,7 @@
     // Enemy marks, control and several timers exist only in the confirmed HF46 snapshot.
     let lastSnap46=null, battle46=null;
     const managed46=new Set(['presence','stealth','song','inspiring_riff','fortune','god_protection','god_wisdom',
-        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','disorientation','taunt','intercepted']);
+        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','hamstring','disorientation','taunt','intercepted']);
     function cardEffects(id,base,world,enemy=false) {
         const room=root.GB46Room, t=room?.current;
         if(!room?.active() || !t?.snap || !world?.battleOpen || t.no!==Number(world.battleNo) ||
@@ -29,13 +29,13 @@
         if(!a || a.bad!==enemy)return base;
         const active=root.GB46UI.effectsFor(a,battle46);
         const liveIds=new Set(active.map(e=>e.id));
-        const key=e=>e.id==='hamstring'?'trap':e.id==='spookPresence'?'presence':e.id;
+        const key=e=>e.id==='spookPresence'?'presence':e.id;
         const keep=e=>!managed46.has(key(e))&&!liveIds.has(key(e));
         const out={buffs:base.buffs.filter(keep),debuffs:base.debuffs.filter(keep)};
         const old=[...base.buffs,...base.debuffs];
         const C=root.CombatRules,icons=C.EFFECT_ICONS;
         const art={
-            trap:a.hamstring?icons.hamstring:'assets/icons/trap_icon.png',
+            trap:'assets/icons/trap_icon.png',hamstring:icons.hamstring,
             song:C.SONGS[a.song<0?'funeral_march':'groovy_riff'].icon,
             fortune:'assets/interface/lady_luck_store.webp',inspiring_riff:C.SONGS.inspiring_riff.icon,
             intercepted:icons.intercept,taunt:'assets/gear/spells/aggro.webp',wolf_grip:icons.deep_wound,

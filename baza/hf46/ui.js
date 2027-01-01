@@ -33,7 +33,7 @@ function effectsFor(a,s){
   give('cover',chair?'За креслом':'Укрытие',false,chair?'−1 к атаке стрелка, если стрела летит через кресло':'−1 к физическому выстрелу по вам через укрытие')
  }
  if(a.used)give('intercepted','Перехват',false,'Попытка перехвата уже использована до конца раунда',1,'round');
- if(a.lock)give('trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
+ if(a.lock)give(a.hamstring?'hamstring':'trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
  if(a.king||a.royal)give('king','Власть короля',false,'+1 к броску атаки, пока жив король');
  if(a.hunted&&left(a.markUntil))give('hunterMark','Метка охотника',true,'+'+(C?.HUNTER_MARK_BONUS??2)+' к броску атаки лучника по цели',left(a.markUntil),'round');
  if(a.frozen)give('frostbite','Приморозка',true,'Пропускает свой следующий ход',1);
@@ -173,7 +173,7 @@ function create(api){
   if(collapsed){mini.textContent=deploy?'Расстановка · '+ready+' / '+heroes.length:need&&owner?'Бросить кубики':'⚔ Действия';return}
   const dock=!stream&&!test&&!deploy&&!mapOpen&&act?.kind!=='cell';
   wrap.className=(dock?'command ':'')+(deploy?'deploy ':'')+(stream?'stream ':'')+(cinema?'cinematic':'');
-  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):t.need.type==='heal'?'Исцеляющий луч':['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
+  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):['heal','royal'].includes(t.need.type)?D.names[t.need.type]:['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
   header.innerHTML='<div class="heading"><span class="tag">'+(deploy?escape(s.title):'Раунд '+s.round+'　 /　'+escape(t.mode))+'</span><h1>'+escape(phaseTitle)+'</h1></div><div class="meter">'+(deploy?'Готовы '+ready+' из '+heroes.length:!end?name(a):'')+'</div>'+(stream?'':test?btn('reset','Новый бой','small'):btn('hide',gm?'Пульт':'К герою','quiet'));
   if(!stream&&!deploy&&!test)header.querySelector('[data-k=hide]').textContent='Отмена';
   stage.hidden=deploy||stageFailed||!stream&&!test||test&&!moving;
@@ -210,13 +210,13 @@ function create(api){
   if(end){side.innerHTML='<h2>'+escape(phaseTitle)+'</h2>'+btn(test?'reset':'hide',test?'Ещё бой':'К пульту','main');return}
   let html=identity(a);
   if(need){
-   html+='<div class="hint">'+(t.need.kind==='defense'?'Защита от удара':'Атака')+' · '+name(s.u[t.need.target])+'</div>';
+   html+='<div class="hint">'+(t.need.kind==='defense'?'Защита от удара':['heal','royal'].includes(t.need.type)?'Лечение':'Атака')+' · '+name(s.u[t.need.target])+'</div>';
    if(owner){
     html+='<label for="roll">Грани '+escape(t.mode)+'</label><input type="text" id="roll" autocomplete="off" placeholder="'+(t.mode==='d20'?'1–20':'Две грани, например 8 9')+'" maxlength="6">'+btn('input','Принять бросок','quiet')+btn('roll','Бросить '+t.mode,'main')
    }else html+='<p>Ждём бросок игрока.</p>';
   }else if(t.phase==='cast'){
    const faces=Object.values(t.last.faces);
-   html+='<div class="solo"><span class="tag">'+escape(t.last.who)+' · '+(t.last.kind==='defense'?'защита':'атака')+'</span><strong class="rollface">'+(faces.length>1?faces.join(' + ')+' = ':'')+t.last.total+'</strong></div>'
+   html+='<div class="solo"><span class="tag">'+escape(t.last.who)+' · '+(t.last.kind==='defense'?'защита':['heal','royal'].includes(t.last.type)?'лечение':'атака')+'</span><strong class="rollface">'+(faces.length>1?faces.join(' + ')+' = ':'')+t.last.total+'</strong></div>'
   }else if(moving){html+='<div class="hint">Действие выполняется</div>'}
   else if(controls){
    html+='<div class="line between"><small>'+(s.reply?'Ответ перехватчику':s.queue[0]?.bonusAttack?'Бонусный выстрел':s.extra?'Основное + дополнительное':'Основное действие')+'</small>'+(a.bad?btn('ai','Ход врага','small'):'')+'</div>';

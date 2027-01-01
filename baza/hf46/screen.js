@@ -1472,7 +1472,7 @@ function sounds(S){
  if(id==='shout')put(a+h-2,'roar',.83);
  else if(id==='guard'||id==='brace')put(a+h,'block',.67);
  else if(id==='dance'){put(a+4,'chord',.76)}
- else if(r==='bard'){put(a+5,'lute');put(a+h-2,'chord');if(list(id,'riff anthem'))put(a+h+17,'lute',.74)}
+ else if(r==='bard'){if(!list(id,'riff anthem taunt')){put(a+5,'lute');put(a+h-2,'chord')}}
  else if(r==='priest'||id==='meditate')put(a+h-20,'ward');
  else if(list(id,magicBall)){put(a+S.meta.release-2,'fire',.54)}
  else if(shadow||id==='silence')put(a+Math.max(0,h-27-(S.charge?.extra||0)),'smoke');
@@ -9237,7 +9237,7 @@ function buildEvent(part,getBoard,snap,camera,id){
    jump:leap?'wolfLeap':'wolfMaul',roar:'shout',howl:'howl',
    shadow:'shadow',block:'guard',charge:'cry',aggro:'cry',power:'strike',spin:'sweep',
    ice:'ice',spark:'fire',fire:'fireball',potionmp:'mana',meditate:'manaCloud',faithMana:'manaCloud',wisdom:'prayerWisdom',revive:'revive',march:'bardTaunt',inspiring:'bardInspire',fortune:'bardFortune',empower50:'manaCloud',empower:'manaCloud',prayer:'prayerStrength',
-   heal:'heal',potion:'potion',double:'double',mark:'mark',song:'bardRiff'
+   heal:'heal',royal:'royalHeal',potion:'potion',double:'double',mark:'mark',song:'bardRiff'
  })[k];
  if(!effect)return null;
  const ability=({power:'power_strike',mark:'hunter_mark',prayer:'god_strength',wisdom:'god_wisdom',revive:'resurrection',charge:'mass_aggro',
@@ -9257,10 +9257,10 @@ function buildEvent(part,getBoard,snap,camera,id){
    'Тактическое превосходство':'tactical_superiority','Рваная рана':'riven_wound',
    'Истинная вера':'true_faith','Второе дыхание':'second','Череполом':'stun'
  })[proc?.passive]||false;
- const healing=k==='revive'||k==='heal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
+ const healing=k==='revive'||k==='heal'||k==='royal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
  for(const e of items){
    const v=getBoard(e.target),u=before.u[e.target];if(!v||!u)return null;
-   const hpBefore=prev.get(e.target)??u.hp,change=e.amount||0;
+   const hpBefore=prev.get(e.target)??u.hp,change=e.shownHP46?0:e.amount||0;
    let hpAfter=Math.max(0,hpBefore+change);
    if(!hpAfter&&passive==='second'&&proc.target===e.target)hpAfter=after.u[e.target].hp;
    prev.set(e.target,hpAfter);
@@ -9307,6 +9307,13 @@ window.floor44=(()=>{
  // anchors for attacks. When exactly aligned, use opposite profiles in depth.
  function face42(a,b){
   if(!a||!b||a===b)return;
+  // Feet are offset by perspective. On the same column the shield must not
+  // turn away from an existing frontal threat merely because a lane is lower.
+  if(a.type==='warrior'&&a.guard&&b.bad&&a.cell46!=null&&b.cell46!=null){
+   const side=Math.sign(b.cell46%11-a.cell46%11);
+   if(side)a.dir=side;
+   return
+  }
   const dx=b.x-a.x,dy=b.y-a.y;
   if(Math.abs(dx)>(state?.cfg?.encircle&&Math.abs(dy)>30?21:.25))a.dir=Math.sign(dx);
   else if(Math.abs(dy)>.25)a.dir=-Math.sign(dy)
@@ -9317,7 +9324,7 @@ window.floor44=(()=>{
   for(const u of Object.values(st.u)){
    const a=find(u.id),p=bridge.pos(st,u.p,u),base=u.bad?u.t+'_idle':heroes[a.id];
    const h=bridge.scale(st,u.p,u)*(HEIGHT[base]||110)/110;
-   Object.assign(a,p,{h,link:'',target:'',nextTo:'',attempt:!!u.used,gbTargetName:'',gbIntent:false,guard:u.guard||0,smoke:!!u.hidden,main:u.resource||0,mainCap:u.maxResource||0});
+   Object.assign(a,p,{h,cell46:u.p,link:'',target:'',nextTo:'',attempt:!!u.used,gbTargetName:'',gbIntent:false,guard:u.guard||0,smoke:!!u.hidden,main:u.resource||0,mainCap:u.maxResource||0});
    if(!u.bad)a.power=u.resource||0;
    if(u.t==='warrior')a.rage=u.resource||0;
    if(u.t==='direwolf')a.hunt=!!u.enraged;
@@ -9348,7 +9355,14 @@ window.floor44=(()=>{
     if(victim)face42(a,find(victim.id))
    }
   }
+  for(const u of Object.values(st.u))if(u.t==='warrior'&&u.guard)faceShield46(st,u);
   selected=chosen=hover='';dirty=true
+ }
+ function faceShield46(st,u){
+  if(!u.hp||u.pinned)return;
+  const a=find(u.id),foe=st.u[u.contact];
+  const side=foe?.hp&&foe.bad?Math.sign(foe.p%11-u.p%11):0;
+  if(a)a.dir=side||u.facingX||a.dir||1
  }
  const settings=()=>({volume:window.__volume??.68,muted:!model?.sound,tv:false});
  const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -9414,6 +9428,7 @@ window.floor44=(()=>{
    // Keep the defender looking at their own opponent on a hidden strike.
    if(a.bad!==b.bad&&!part.before.u[part.fx.actor].hidden&&!b.pin&&!b.pinnedBy)face42(b,a)
   }
+  if(part.fx.action==='block')faceShield46(part.before,part.before.u[part.fx.actor]);
   if(part.fx.action==='stride')travel(part);
   config(m)
  }
@@ -10859,7 +10874,7 @@ function pieces(before,res,description){
 
  for(const e of fx.events.filter(e=>e.type==='intercept')){
   let b=fx.guards.find(g=>g.id===e.actor);stride(e.step??b?.step??0);
-  const copy={...a,u:{...a.u,[id]:{...a.u[id],hp:Math.max(0,a.u[id].hp+e.amount)}}};
+  const copy={...a,u:{...a.u,[id]:{...a.u[id],hp:e.shownHP46?a.u[id].hp:Math.max(0,a.u[id].hp+e.amount)}}};
   const proc=fx.events.find(q=>q.passive&&q.target===id&&q.actor===id);
   if(proc?.passive==='Второе дыхание'&&!copy.u[id].hp)copy.u[id].hp=after.u[id].hp;
   put(copy,{actor:e.actor,action:'intercept',target:id,trail:null,events:proc&&proc.passive==='Второе дыхание'?[e,proc]:[e],guards:[],victims:[id]},e.glance?'Удар из тумана':'Перехват',2050)
@@ -11198,7 +11213,7 @@ function create(api,{root,wrap,stage,strip,notice}){
   const a=s.u[n?.actor],b=s.u[n?.target],reaction=n?.type==='intercept';
   const name=b?.name?.replace(/^Нажористый Пацюк/,'Нажористого Пацюка').replace(/^Волк( |$)/,'Волка$1');
   flash.textContent=!n?'В бой!':a===b||!b?(a?.name||'')+' · '+(g.GBDuel46.actions(s).find(o=>o.id===n.action)?.name||'Приём'):
-    (reaction?'Перехват · ':'')+a.name+(reaction?' перехватывает ':n.action==='heal'?' лечит ':n.action==='revive'?' воскрешает ':n.action==='fortune'?' дарует удачу герою ':' атакует ')+name;
+    (reaction?'Перехват · ':'')+a.name+(reaction?' перехватывает ':['heal','royal'].includes(n.action)?' лечит ':n.action==='revive'?' воскрешает ':n.action==='fortune'?' дарует удачу герою ':' атакует ')+name;
   flash.className=!n?'launch':reaction?'reaction':'';
   flash.getAnimations().forEach(x=>x.cancel());
   flash.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,offset:.1,transform:'scale(1)'},{opacity:1,offset:.83},{opacity:0}],{duration:reaction?2600:2000});
@@ -11356,7 +11371,7 @@ function create(api,{root,wrap,stage,strip,notice}){
   // The old hit illustration says «полный урон» and is false for weak defense.
   const seal=c.passiveBlock||def&&['block','dodge','weak'].includes(c.outcome);
   const song=!def&&['song','inspiring','march'].includes(c.type);
-  const heal=!def&&c.type==='heal';
+  const heal=!def&&['heal','royal'].includes(c.type||r.type);
   const remote=!!g.GITHUB_URL,portrait=song||heal;
   const riff=song&&r.type==='song';
   const art=(seal||riff)?'':song?(g.GB46Offline?.b_card_chord||(g.GITHUB_URL||'')+'assets/animations/combat/shared/cards/card_chord.webp'):
@@ -11372,8 +11387,8 @@ function create(api,{root,wrap,stage,strip,notice}){
   }
   if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
   const impact=c.damage!=null&&c.hpAfter!=null?(c.damage?'−'+c.damage:'0')+' HP · осталось '+c.hpAfter+' HP':'';
-  shown={ev,final,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:ev.who,def?'':targetName,pair,raw,note,total,threshold,ev.outcome,impact].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
-   result:{songResult:songInfo,name:def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,impact,delta:-(c.damage||0),hd:true}};
+  shown={ev,final,label:[def?'Бросок защиты · '+who:heal?'Лечение · '+who:ev.who,def?'':targetName,pair,raw,note,total,threshold,ev.outcome,impact].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
+   result:{songResult:songInfo,name:def?'Бросок защиты · '+who:heal?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,impact,delta:-(c.damage||0),hd:true}};
   deadline=performance.now()+7000;
   present()
  }

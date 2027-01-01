@@ -3,7 +3,7 @@
 <head><script>window.gbEnemyPortrait9=url=>String(url||'').replace(/assets\/enemy\/(fat_rat|rat_king|wolf|alfa_wolf|bandit|bandit_archer|bandit_boss)\.png/i,'assets/enemies/combat/$1.webp')</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Гривенсбург — Стример · HF46.17 TEST</title>
+    <title>Гривенсбург — Стример · HF46.18 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -849,7 +849,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.17-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.18-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -6830,7 +6830,7 @@ g.GrivensburgLootUI={card,detail,close,bonuses,bonusText,bonusLine,rarityAttr};
     // Enemy marks, control and several timers exist only in the confirmed HF46 snapshot.
     let lastSnap46=null, battle46=null;
     const managed46=new Set(['presence','stealth','song','inspiring_riff','fortune','god_protection','god_wisdom',
-        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','disorientation','taunt','intercepted']);
+        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','hamstring','disorientation','taunt','intercepted']);
     function cardEffects(id,base,world,enemy=false) {
         const room=root.GB46Room, t=room?.current;
         if(!room?.active() || !t?.snap || !world?.battleOpen || t.no!==Number(world.battleNo) ||
@@ -6840,13 +6840,13 @@ g.GrivensburgLootUI={card,detail,close,bonuses,bonusText,bonusLine,rarityAttr};
         if(!a || a.bad!==enemy)return base;
         const active=root.GB46UI.effectsFor(a,battle46);
         const liveIds=new Set(active.map(e=>e.id));
-        const key=e=>e.id==='hamstring'?'trap':e.id==='spookPresence'?'presence':e.id;
+        const key=e=>e.id==='spookPresence'?'presence':e.id;
         const keep=e=>!managed46.has(key(e))&&!liveIds.has(key(e));
         const out={buffs:base.buffs.filter(keep),debuffs:base.debuffs.filter(keep)};
         const old=[...base.buffs,...base.debuffs];
         const C=root.CombatRules,icons=C.EFFECT_ICONS;
         const art={
-            trap:a.hamstring?icons.hamstring:'assets/icons/trap_icon.png',
+            trap:'assets/icons/trap_icon.png',hamstring:icons.hamstring,
             song:C.SONGS[a.song<0?'funeral_march':'groovy_riff'].icon,
             fortune:'assets/interface/lady_luck_store.webp',inspiring_riff:C.SONGS.inspiring_riff.icon,
             intercepted:icons.intercept,taunt:'assets/gear/spells/aggro.webp',wolf_grip:icons.deep_wound,
@@ -16539,8 +16539,8 @@ global.GrivensburgVFX={create,activateAudio,version:'1.2.0',approved:'lab-2.9.0 
 .round-preview{padding:14px 24px;border:1px solid #b69659;border-radius:6px;color:#e7ce9c;background:#201a15d9;font:600 28px Georgia,serif}
 
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.17-TEST">
-<meta name="grivensburg-data-signature" content="2232e2942def55afe6a5511cff8e94c6b1d716973c12753a6993781083920b87">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.18-TEST">
+<meta name="grivensburg-data-signature" content="e4100fe1b040293c0ecbb064f2d4717e61ff67b3459cbcdc9cfbc8694b97bc00">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -20410,7 +20410,7 @@ color:#ffe3ae;font:700 clamp(15px,1.1vw,20px) Georgia,serif;padding:11px 20px;cu
         
         <div class="stream-header">
             <div class="stream-room-badge" id="streamRoomBadge" onclick="exitStreamRoom()" title="Выйти / сменить комнату">Комната: <span id="streamRoomName">...</span> ✖</div>
-            <div class="header-version">STREAM HF46.17 TEST</div>
+            <div class="header-version">STREAM HF46.18 TEST</div>
             <div class="header-title-container">
                 <h1 class="header-title">🏰 Старый Гривенсбург <span id="scenario-tag" class="scenario-tag">...</span></h1>
             </div>
@@ -28006,9 +28006,17 @@ function actions(s,skipStairs=false){
    targets:ids(values(s.u).filter(h=>!h.bad&&h.hp===0&&reviveCell46(s,h)!=null)),disabled:C.whyCantRevive(who,s)});
   list.at(-1).levels=levels;
   for(const [id,key,info] of [['prayer','god_protection','Сила +10%, защита +1. На себя +15% и +2.'],['wisdom','god_wisdom','Интеллект +10%, на себя +15%.']]){
-   add(id,'25 Веры на 5 раундов. '+info,{targets:ids(team(s,false).filter(h=>!C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key))),
-    disabled:C.whyCantPray(who,s),extra:s.extra});
-   if(!s.extra)list.at(-1).viaMain=true
+   const active={},available=[];
+   for(const h of healable){
+    const buff=C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key);
+    if(buff)active[h.id]='Уже действует · осталось раундов '+buff.left;
+    else available.push(h.id)
+   }
+   add(id,C.PRAYER_COST+' Веры на '+C.PRAYER_ROUNDS+' раундов. '+info,{targets:available,
+    disabled:C.whyCantPray(who,s)||(!available.length?'Эта молитва уже действует на всех живых героев':''),extra:s.extra});
+   const prayer=list.at(-1);
+   prayer.activeOn=active;
+   if(!s.extra)prayer.viaMain=true
   }
  }
  if(a.t==='archer'&&a.canBow){
@@ -28059,7 +28067,7 @@ function buildPlan(s,act,target){
  const fail=msg=>({...view,reason:msg}),ok=()=>({...view,ok:true});
  if(!act||!a||!a.hp)return fail('Действие недоступно');
  if(act.disabled)return fail(act.disabled);
- if(!act.targets.includes(target))return fail('Выберите доступную цель');
+ if(!act.targets.includes(target))return fail(Object.hasOwn(act.activeOn||{},target)?act.activeOn[target]:'Выберите доступную цель');
  const id=act.id,t=s.u[target];
  const travel=(trail,skip=false,except=null)=>{
   view.trail=trail;view.to=trail.p;view.guards=skip?[]:G.guards(s,trail,a.id,except)
@@ -28102,7 +28110,7 @@ function buildPlan(s,act,target){
   view.shot=G.shot(s,p,t);
   if(view.shot.blocked){
    view.blocked=true;view.originShot=view.shot;
-   if(a.lock)return fail('Капкан удерживает на месте');
+   if(a.lock)return fail(a.hamstring?'Подрезано сухожилие. Нельзя перемещаться.':'Капкан удерживает на месте');
    if(s.queue[0]?.bonusAttack)return fail('Путь преграждён. Дополнительный выстрел доступен только с места');
    const alt=G.shift(s,a.id,t.id);
    if(!alt)return fail('Путь преграждён. На этом уровне нет позиции для выстрела');
@@ -28332,8 +28340,18 @@ function resolve(s,act,which,v,roll,options){
   }
   if(c.pinnedTo||c.pinned)release(s);
   if(!c.bad&&c.facts.inspiringSong)delete c.facts.inspiringSong;
-  if(c.bad)c.deathRound=s.round;
-  if(c.bad)for(const ally of players()){if(ally.t==='priest')boost(ally,10);if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)}
+  if(c.bad&&c.deathRound==null){
+   c.deathRound=s.round;
+   // Attribute the kill to the damage source, including reactions and ticks.
+   // GM adjustments pass the victim as the source and cannot grant faith.
+   if(b&&!b.bad&&b.t==='priest'&&b.hp>0){
+    const before=b.resource;
+    boost(b,10);
+    const gain=b.resource-before;
+    if(gain>0)event('status',b,b,b.name+' · личное добивание · +'+gain+' Веры ('+b.resource+'/'+b.maxResource+').',{faithKill:c.id,faithGain:gain})
+   }
+   for(const ally of players())if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)
+  }
   clean(s)
  }
  function react(b,c,hit,melee,amount){
@@ -28435,8 +28453,10 @@ function resolve(s,act,which,v,roll,options){
   }
   if(b.t==='bard')boost(b,-C.MOOD_PER_ATTACK);
   if(shield?.applied)passive(c,c,'impenetrable','полный блок');
-  // A concealed opportunistic cut has no presence, aggro, bleed or target change.
-  if(!glance)react(b,c,h.hit,close,h.damage);
+  // Apply the same Presence rule as a hidden strike. Glances still do not
+  // stop the runner, spend the normal intercept, or roll for a bleeding wound.
+  react(b,c,h.hit,close,h.damage);
+  if(glance&&attackCalc)attackCalc.presence46=c.mark||0;
   defeat(b,c);bossWound(b,c,h.damage,eventId);
   // Optional first-chapter rules. A legacy record without club10 takes no new RNG draws.
   if(s.cfg.club10&&s.cfg.passives&&b.bad&&b.key==='bandit_leader'&&!c.bad&&h.hit&&c.hp>0&&h.hpAfter>0&&h.damage>0&&
@@ -28655,7 +28675,8 @@ function resolve(s,act,which,v,roll,options){
    const plan=C.planPrayer(key,{power:a.resource},env,a===target);
    Object.assign(target.facts,C.planPrayerTarget(plan.prayer,target.facts,env));
    a.resource=plan.power;updatePrayer(s,target,key);
-   status(target,C.PRAYERS[key].name+' · '+target.name+(action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP.':' +'+target.tempMP+' временных MP.'));return
+   const benefit=action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP':' +'+target.tempMP+' временных MP';
+   status(target,C.PRAYERS[key].name+' · '+target.name+benefit+' · '+C.PRAYER_ROUNDS+' раундов · −'+C.PRAYER_COST+' Веры ('+a.resource+'/'+a.maxResource+').',{faithCost:C.PRAYER_COST});return
   }
   if(action==='fortune'){
    const id='f46-'+s.number+'-'+s.stage+'-'+s.round+'-'+a.id;
@@ -28978,9 +28999,12 @@ function choose(s){
    const injured=friend.sort((b,c)=>b.hp/b.max-c.hp/c.max)[0];
    if(injured.hp/injured.max<=.59)return pick('heal',injured.id)
   }
-  if(find('prayer')){
-   const t=friend.find(t=>t.t==='warrior'&&!t.armor)||friend.find(t=>!t.armor);
-   if(t)return pick('prayer',t.id)
+  // A restored blessing can exist without an armor cache. Use the legal
+  // targets computed from its saved turn, just like the manual prayer book.
+  const prayer=find('prayer');
+  if(prayer){
+   const target=prayer.targets.find(id=>u[id].t==='warrior')??prayer.targets[0];
+   if(target!=null)return pick('prayer',target)
   }
   // The rogue chooses a trap from the bag. Autoplay never spends one.
   if(find('song')&&!a.song)return pick('song');
@@ -29097,6 +29121,27 @@ const clone=x=>JSON.parse(JSON.stringify(x)),values=x=>Object.values(x||{}),j=JS
 const scenarios={sc1_rats:'drains',sc2_king:'drains',sc3_wolves:'forest',sc4_alpha:'forest',sc5_bandits:'hall'};
 const now=()=>C.songNow?.()||Date.now();
 const state=t=>JSON.parse(t.snap);
+// Only the moving enemy can take these early hits. Store its original values
+// once, so transaction retries and each successive roll replay the same tape.
+// The room and the visible snapshot always have identical current HP.
+function replayState46(t){
+ const s=state(t),orig=t.pending?.beforeGuard46;
+ if(orig){
+  const u=s.u[orig.id];u.hp=orig.hp;
+  if(orig.mark==null)delete u.mark;else u.mark=orig.mark;
+ }
+ return s
+}
+function publishGuard46(room,t,s,calc){
+ const p=t.pending,u=s.u[p.actor],enemy=room.enemies?.[p.actor];
+ if(!enemy||!u?.bad||calc.target!==u.id||!(calc.damage>0)||!Number.isFinite(calc.hpAfter))return;
+ p.beforeGuard46??={id:u.id,hp:u.hp,shown:{},...(u.mark!=null?{mark:u.mark}:{})};
+ p.beforeGuard46.shown[calc.actor]=true;
+ const shown=state(t);
+ shown.u[u.id].hp=enemy.currentHP=calc.hpAfter;
+ if(calc.presence46!=null)shown.u[u.id].mark=calc.presence46;
+ t.snap=j(shown)
+}
 const living=s=>values(s.u).filter(a=>a.hp>0&&!a.bad);
 function describeRoll46(calc,verbose){
  const {raw,total,parts}=calc;
@@ -29282,7 +29327,7 @@ function resume(room,t,s,at){
    const gm='Раунд '+c.round+' · проверка побега · '+c.roll+'/100 (1–'+c.threshold+' — побег) · '+c.txt;
    note(room,p.id+'-morale-'+idx,c.txt,at+1,gm)
  }
- for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt)note(room,p.id+'-eff'+idx,e.txt,at);
+ for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt&&!e.faithKill&&!e.faithCost)note(room,p.id+'-eff'+idx,e.txt,at);
 
  next.log=values(next.log).slice(-25);
  t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.drink?{drink:p.drink}:{}),...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
@@ -29290,6 +29335,8 @@ function resume(room,t,s,at){
    ...(p.fortune?{fortune:p.fortune}:{}),...(p.kept?{kept:p.kept}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
+ // Earlier damage is already reflected in event.before and a held attack pose.
+ if(p.beforeGuard46)for(const e of rows)if(e.type==='intercept'&&e.target===p.actor&&p.beforeGuard46.shown[e.actor])e.shownHP46=true;
  t.announcement=null;t.preview=null;t.windup=null;t.event={id:p.id,before:t.snap,fx:j(fx),math:j(math),dice:j(values(p.dice)),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
  const escape11=fx.morale?.some(c=>c.fled);
  t.due=at+(escape11?10100:p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+(escape11?3550:900);t.watch=at+23000;t.watching=null;
@@ -29357,7 +29404,7 @@ function apply(room,cmd,ctx={}){
  const t=room?.battle?.hf46,at=ctx.at||now(),who=cmd.actor;
  require46(t&&t.id===cmd.bid&&room.world?.battleOpen&&t.no===(room.world.battleNo||0)&&t.scene===room.battle.scenarioId,'Бой изменился');
  require46(typeof cmd.id==='string'&&/^[A-Za-z0-9_-]{3,115}$/.test(cmd.id),'Неверный номер команды');
- const s=state(t),a=Object.hasOwn(s.u,who)?s.u[who]:null;
+ const s=replayState46(t),a=Object.hasOwn(s.u,who)?s.u[who]:null;
  require46(ctx.gm||a&&!a.bad&&who===ctx.pid&&room.players?.[who],'Чужой герой');
  if(cmd.kind==='preference'&&!ctx.gm){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
@@ -29451,16 +29498,22 @@ function apply(room,cmd,ctx={}){
     }});
   const calc=t.need.kind==='defense'?calculations.at(-1):calculations[0];
   t.last={at,type:t.need.type,target:t.need.target,who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
-  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':t.need.type==='heal'?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
+  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':['heal','royal'].includes(t.need.type)?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
   const faces=roll.faces.length>1?roll.faces.join(' + ')+' = ':'';
-  const rollLine=whoRoll+faces+roll.rawTotal;
-  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true):rollLine);
+  const cut46=t.need.type==='intercept'&&a.t==='rogue'&&!a.bad&&calc?.type==='intercept'&&calc.damage>0;
+  const impact46=cut46?' · '+s.u[calc.target].name+' · осталось '+calc.hpAfter+' HP':'';
+  const rollLine=whoRoll+faces+roll.rawTotal+impact46;
+  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true)+impact46:rollLine);
+  if(cut46&&previewResult?.need)publishGuard46(room,t,s,calc);
   if(t.need.kind!=="defense")t.windup=null;
   if(a.bad&&previewResult?.need?.kind==='defense'&&t.need.kind==='attack'&&t.pending.actor===a.id&&t.pending.target===previewResult.need.actor&&t.need.type!=='intercept'&&['attack','shoot','bite','power'].includes(t.pending.action)){
     const path=D.plan(s,t.pending.action,t.pending.target)?.trail?.path||[];
     t.windup={actor:a.id,target:t.pending.target,key:previewResult.need.crit?'boost':'bite',at,id:t.pending.id,steps:path.length};
   }
-  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null
+  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null;
+  // On a killing or stopping cut there is no outstanding die. Commit the
+  // entire action now, including death, victory, and the one final receipt.
+  if(cut46&&previewResult?.s)resume(room,t,s,at)
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
   {
@@ -29497,7 +29550,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.17 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.18 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -30806,7 +30859,7 @@ function chevron(c,angle,r,accent){
 }
 // Keep the compact tactical flags. Hit regions use the same transform
 // as the token, including the reduced scale on a seven-row glade.
-const effectGlyph={intercepted:'↯',trap:'×',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'×',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+const effectGlyph={intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
 function flags46(c,a,s,pins){
  const rows=window.GB46UI.effectsFor(a,s);
  if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
@@ -30994,6 +31047,7 @@ function animate(c,m){
   const z=(progress-.47)/.53,numbers=new Map();
   for(const e of events){
    const id=e.target;
+   if(e.shownHP46)continue;
    if(e.type==='intercept'&&!e.amount&&path.length>1&&fx.guards?.some(r=>r.id===e.actor&&r.step<path.length-1))continue;
    if(!id||!s.u[id]||!e.amount&&!['intercept','melee','arrow','ice','fire','magic','heal','spin','jump'].includes(e.type))continue;
    const prev=numbers.get(id)||{amt:0,crit:false,miss:false};
@@ -31115,7 +31169,7 @@ function effectsFor(a,s){
   give('cover',chair?'За креслом':'Укрытие',false,chair?'−1 к атаке стрелка, если стрела летит через кресло':'−1 к физическому выстрелу по вам через укрытие')
  }
  if(a.used)give('intercepted','Перехват',false,'Попытка перехвата уже использована до конца раунда',1,'round');
- if(a.lock)give('trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
+ if(a.lock)give(a.hamstring?'hamstring':'trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
  if(a.king||a.royal)give('king','Власть короля',false,'+1 к броску атаки, пока жив король');
  if(a.hunted&&left(a.markUntil))give('hunterMark','Метка охотника',true,'+'+(C?.HUNTER_MARK_BONUS??2)+' к броску атаки лучника по цели',left(a.markUntil),'round');
  if(a.frozen)give('frostbite','Приморозка',true,'Пропускает свой следующий ход',1);
@@ -31255,7 +31309,7 @@ function create(api){
   if(collapsed){mini.textContent=deploy?'Расстановка · '+ready+' / '+heroes.length:need&&owner?'Бросить кубики':'⚔ Действия';return}
   const dock=!stream&&!test&&!deploy&&!mapOpen&&act?.kind!=='cell';
   wrap.className=(dock?'command ':'')+(deploy?'deploy ':'')+(stream?'stream ':'')+(cinema?'cinematic':'');
-  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):t.need.type==='heal'?'Исцеляющий луч':['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
+  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):['heal','royal'].includes(t.need.type)?D.names[t.need.type]:['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
   header.innerHTML='<div class="heading"><span class="tag">'+(deploy?escape(s.title):'Раунд '+s.round+'　 /　'+escape(t.mode))+'</span><h1>'+escape(phaseTitle)+'</h1></div><div class="meter">'+(deploy?'Готовы '+ready+' из '+heroes.length:!end?name(a):'')+'</div>'+(stream?'':test?btn('reset','Новый бой','small'):btn('hide',gm?'Пульт':'К герою','quiet'));
   if(!stream&&!deploy&&!test)header.querySelector('[data-k=hide]').textContent='Отмена';
   stage.hidden=deploy||stageFailed||!stream&&!test||test&&!moving;
@@ -31292,13 +31346,13 @@ function create(api){
   if(end){side.innerHTML='<h2>'+escape(phaseTitle)+'</h2>'+btn(test?'reset':'hide',test?'Ещё бой':'К пульту','main');return}
   let html=identity(a);
   if(need){
-   html+='<div class="hint">'+(t.need.kind==='defense'?'Защита от удара':'Атака')+' · '+name(s.u[t.need.target])+'</div>';
+   html+='<div class="hint">'+(t.need.kind==='defense'?'Защита от удара':['heal','royal'].includes(t.need.type)?'Лечение':'Атака')+' · '+name(s.u[t.need.target])+'</div>';
    if(owner){
     html+='<label for="roll">Грани '+escape(t.mode)+'</label><input type="text" id="roll" autocomplete="off" placeholder="'+(t.mode==='d20'?'1–20':'Две грани, например 8 9')+'" maxlength="6">'+btn('input','Принять бросок','quiet')+btn('roll','Бросить '+t.mode,'main')
    }else html+='<p>Ждём бросок игрока.</p>';
   }else if(t.phase==='cast'){
    const faces=Object.values(t.last.faces);
-   html+='<div class="solo"><span class="tag">'+escape(t.last.who)+' · '+(t.last.kind==='defense'?'защита':'атака')+'</span><strong class="rollface">'+(faces.length>1?faces.join(' + ')+' = ':'')+t.last.total+'</strong></div>'
+   html+='<div class="solo"><span class="tag">'+escape(t.last.who)+' · '+(t.last.kind==='defense'?'защита':['heal','royal'].includes(t.last.type)?'лечение':'атака')+'</span><strong class="rollface">'+(faces.length>1?faces.join(' + ')+' = ':'')+t.last.total+'</strong></div>'
   }else if(moving){html+='<div class="hint">Действие выполняется</div>'}
   else if(controls){
    html+='<div class="line between"><small>'+(s.reply?'Ответ перехватчику':s.queue[0]?.bonusAttack?'Бонусный выстрел':s.extra?'Основное + дополнительное':'Основное действие')+'</small>'+(a.bad?btn('ai','Ход врага','small'):'')+'</div>';
@@ -34038,7 +34092,7 @@ function sounds(S){
  if(id==='shout')put(a+h-2,'roar',.83);
  else if(id==='guard'||id==='brace')put(a+h,'block',.67);
  else if(id==='dance'){put(a+4,'chord',.76)}
- else if(r==='bard'){put(a+5,'lute');put(a+h-2,'chord');if(list(id,'riff anthem'))put(a+h+17,'lute',.74)}
+ else if(r==='bard'){if(!list(id,'riff anthem taunt')){put(a+5,'lute');put(a+h-2,'chord')}}
  else if(r==='priest'||id==='meditate')put(a+h-20,'ward');
  else if(list(id,magicBall)){put(a+S.meta.release-2,'fire',.54)}
  else if(shadow||id==='silence')put(a+Math.max(0,h-27-(S.charge?.extra||0)),'smoke');
@@ -41803,7 +41857,7 @@ function buildEvent(part,getBoard,snap,camera,id){
    jump:leap?'wolfLeap':'wolfMaul',roar:'shout',howl:'howl',
    shadow:'shadow',block:'guard',charge:'cry',aggro:'cry',power:'strike',spin:'sweep',
    ice:'ice',spark:'fire',fire:'fireball',potionmp:'mana',meditate:'manaCloud',faithMana:'manaCloud',wisdom:'prayerWisdom',revive:'revive',march:'bardTaunt',inspiring:'bardInspire',fortune:'bardFortune',empower50:'manaCloud',empower:'manaCloud',prayer:'prayerStrength',
-   heal:'heal',potion:'potion',double:'double',mark:'mark',song:'bardRiff'
+   heal:'heal',royal:'royalHeal',potion:'potion',double:'double',mark:'mark',song:'bardRiff'
  })[k];
  if(!effect)return null;
  const ability=({power:'power_strike',mark:'hunter_mark',prayer:'god_strength',wisdom:'god_wisdom',revive:'resurrection',charge:'mass_aggro',
@@ -41823,10 +41877,10 @@ function buildEvent(part,getBoard,snap,camera,id){
    'Тактическое превосходство':'tactical_superiority','Рваная рана':'riven_wound',
    'Истинная вера':'true_faith','Второе дыхание':'second','Череполом':'stun'
  })[proc?.passive]||false;
- const healing=k==='revive'||k==='heal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
+ const healing=k==='revive'||k==='heal'||k==='royal'||k==='potion'||k==='potionmp',prev=new Map(),targets=[],rows=[];
  for(const e of items){
    const v=getBoard(e.target),u=before.u[e.target];if(!v||!u)return null;
-   const hpBefore=prev.get(e.target)??u.hp,change=e.amount||0;
+   const hpBefore=prev.get(e.target)??u.hp,change=e.shownHP46?0:e.amount||0;
    let hpAfter=Math.max(0,hpBefore+change);
    if(!hpAfter&&passive==='second'&&proc.target===e.target)hpAfter=after.u[e.target].hp;
    prev.set(e.target,hpAfter);
@@ -41873,6 +41927,13 @@ window.floor44=(()=>{
  // anchors for attacks. When exactly aligned, use opposite profiles in depth.
  function face42(a,b){
   if(!a||!b||a===b)return;
+  // Feet are offset by perspective. On the same column the shield must not
+  // turn away from an existing frontal threat merely because a lane is lower.
+  if(a.type==='warrior'&&a.guard&&b.bad&&a.cell46!=null&&b.cell46!=null){
+   const side=Math.sign(b.cell46%11-a.cell46%11);
+   if(side)a.dir=side;
+   return
+  }
   const dx=b.x-a.x,dy=b.y-a.y;
   if(Math.abs(dx)>(state?.cfg?.encircle&&Math.abs(dy)>30?21:.25))a.dir=Math.sign(dx);
   else if(Math.abs(dy)>.25)a.dir=-Math.sign(dy)
@@ -41883,7 +41944,7 @@ window.floor44=(()=>{
   for(const u of Object.values(st.u)){
    const a=find(u.id),p=bridge.pos(st,u.p,u),base=u.bad?u.t+'_idle':heroes[a.id];
    const h=bridge.scale(st,u.p,u)*(HEIGHT[base]||110)/110;
-   Object.assign(a,p,{h,link:'',target:'',nextTo:'',attempt:!!u.used,gbTargetName:'',gbIntent:false,guard:u.guard||0,smoke:!!u.hidden,main:u.resource||0,mainCap:u.maxResource||0});
+   Object.assign(a,p,{h,cell46:u.p,link:'',target:'',nextTo:'',attempt:!!u.used,gbTargetName:'',gbIntent:false,guard:u.guard||0,smoke:!!u.hidden,main:u.resource||0,mainCap:u.maxResource||0});
    if(!u.bad)a.power=u.resource||0;
    if(u.t==='warrior')a.rage=u.resource||0;
    if(u.t==='direwolf')a.hunt=!!u.enraged;
@@ -41914,7 +41975,14 @@ window.floor44=(()=>{
     if(victim)face42(a,find(victim.id))
    }
   }
+  for(const u of Object.values(st.u))if(u.t==='warrior'&&u.guard)faceShield46(st,u);
   selected=chosen=hover='';dirty=true
+ }
+ function faceShield46(st,u){
+  if(!u.hp||u.pinned)return;
+  const a=find(u.id),foe=st.u[u.contact];
+  const side=foe?.hp&&foe.bad?Math.sign(foe.p%11-u.p%11):0;
+  if(a)a.dir=side||u.facingX||a.dir||1
  }
  const settings=()=>({volume:window.__volume??.68,muted:!model?.sound,tv:false});
  const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41980,6 +42048,7 @@ window.floor44=(()=>{
    // Keep the defender looking at their own opponent on a hidden strike.
    if(a.bad!==b.bad&&!part.before.u[part.fx.actor].hidden&&!b.pin&&!b.pinnedBy)face42(b,a)
   }
+  if(part.fx.action==='block')faceShield46(part.before,part.before.u[part.fx.actor]);
   if(part.fx.action==='stride')travel(part);
   config(m)
  }
@@ -43425,7 +43494,7 @@ function pieces(before,res,description){
 
  for(const e of fx.events.filter(e=>e.type==='intercept')){
   let b=fx.guards.find(g=>g.id===e.actor);stride(e.step??b?.step??0);
-  const copy={...a,u:{...a.u,[id]:{...a.u[id],hp:Math.max(0,a.u[id].hp+e.amount)}}};
+  const copy={...a,u:{...a.u,[id]:{...a.u[id],hp:e.shownHP46?a.u[id].hp:Math.max(0,a.u[id].hp+e.amount)}}};
   const proc=fx.events.find(q=>q.passive&&q.target===id&&q.actor===id);
   if(proc?.passive==='Второе дыхание'&&!copy.u[id].hp)copy.u[id].hp=after.u[id].hp;
   put(copy,{actor:e.actor,action:'intercept',target:id,trail:null,events:proc&&proc.passive==='Второе дыхание'?[e,proc]:[e],guards:[],victims:[id]},e.glance?'Удар из тумана':'Перехват',2050)
@@ -43764,7 +43833,7 @@ function create(api,{root,wrap,stage,strip,notice}){
   const a=s.u[n?.actor],b=s.u[n?.target],reaction=n?.type==='intercept';
   const name=b?.name?.replace(/^Нажористый Пацюк/,'Нажористого Пацюка').replace(/^Волк( |$)/,'Волка$1');
   flash.textContent=!n?'В бой!':a===b||!b?(a?.name||'')+' · '+(g.GBDuel46.actions(s).find(o=>o.id===n.action)?.name||'Приём'):
-    (reaction?'Перехват · ':'')+a.name+(reaction?' перехватывает ':n.action==='heal'?' лечит ':n.action==='revive'?' воскрешает ':n.action==='fortune'?' дарует удачу герою ':' атакует ')+name;
+    (reaction?'Перехват · ':'')+a.name+(reaction?' перехватывает ':['heal','royal'].includes(n.action)?' лечит ':n.action==='revive'?' воскрешает ':n.action==='fortune'?' дарует удачу герою ':' атакует ')+name;
   flash.className=!n?'launch':reaction?'reaction':'';
   flash.getAnimations().forEach(x=>x.cancel());
   flash.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,offset:.1,transform:'scale(1)'},{opacity:1,offset:.83},{opacity:0}],{duration:reaction?2600:2000});
@@ -43922,7 +43991,7 @@ function create(api,{root,wrap,stage,strip,notice}){
   // The old hit illustration says «полный урон» and is false for weak defense.
   const seal=c.passiveBlock||def&&['block','dodge','weak'].includes(c.outcome);
   const song=!def&&['song','inspiring','march'].includes(c.type);
-  const heal=!def&&c.type==='heal';
+  const heal=!def&&['heal','royal'].includes(c.type||r.type);
   const remote=!!g.GITHUB_URL,portrait=song||heal;
   const riff=song&&r.type==='song';
   const art=(seal||riff)?'':song?(g.GB46Offline?.b_card_chord||(g.GITHUB_URL||'')+'assets/animations/combat/shared/cards/card_chord.webp'):
@@ -43938,8 +44007,8 @@ function create(api,{root,wrap,stage,strip,notice}){
   }
   if(def){ev.who=targetName||who;ev.targetName=targetName?who:''}
   const impact=c.damage!=null&&c.hpAfter!=null?(c.damage?'−'+c.damage:'0')+' HP · осталось '+c.hpAfter+' HP':'';
-  shown={ev,final,label:[def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:ev.who,def?'':targetName,pair,raw,note,total,threshold,ev.outcome,impact].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
-   result:{songResult:songInfo,name:def?'Бросок защиты · '+who:r.type==='heal'?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,impact,delta:-(c.damage||0),hd:true}};
+  shown={ev,final,label:[def?'Бросок защиты · '+who:heal?'Лечение · '+who:ev.who,def?'':targetName,pair,raw,note,total,threshold,ev.outcome,impact].filter(v=>v!==null&&v!=='').join(' · '),input:{tags},
+   result:{songResult:songInfo,name:def?'Бросок защиты · '+who:heal?'Лечение · '+who:who,target:def?'':targetName,seal:def,gain,raw,total,pair,threshold,verdict,note,impact,delta:-(c.damage||0),hd:true}};
   deadline=performance.now()+7000;
   present()
  }
@@ -44401,7 +44470,8 @@ function install(api){
  }
  function exportLog(){
   if(!live)return;
-  const t=live,record=B.record(t);
+  const t=live,record=B.record(t),loot=api.loot?.();
+  if(loot&&loot.battleNo===t.no)record.loot=loot;
   const link=document.createElement('a');link.download='Grivensburg_Battle_'+t.id+'.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  }
  // Commands from the desktop controls use the very same actor and pending roll as the panel.
@@ -44766,7 +44836,7 @@ function applyPersonalScreen(){
     if(!S.ready)return;
     const p=screenPrefs(),localMute=viewerRole==='dashboard'||viewerRole==='broadcast'&&p.previewMuted;
     MUTED=!!p.muted||!!localMute;
-    storyMixer.mute(MUTED||!viewerPanelVisible);refreshCompanionSound();updateWolfAudio();storyViewer.applySound();
+    storyMixer.mute(MUTED||!viewerPanelVisible);refreshCompanionSound();updateWolfAudio();storyViewer.applySound();refreshInn18?.();
     $('viewer-settings').hidden=viewerRole==='dashboard'||(viewerRole==='broadcast'&&mobileDashboardSettings);$('viewer-volume-scope').textContent=viewerRole==='broadcast'?'Общая громкость трансляции':'Личная громкость поверх громкости ведущего';
     for(const[id,value]of [['viewer-card-size',p.size],['viewer-journal-size',p.journalSize],['viewer-volume',p.volume]]){
         const el=$(id);if(document.activeElement!==el)el.value=value;
@@ -45885,10 +45955,39 @@ document.addEventListener('click',e=>{
     if(kind==='church')showChurch(viewerPlace);else showBank(viewerPlace);
 });
 const bankLines={"g1_hub_bank_a01":{"files":{"ru":"magamed/ru/g1_hub_bank_a01_ru.mp3","en":"magamed/en/g1_hub_bank_a01_en.mp3"},"subtitles":{"ru":"Заходите, дорогие, заходите! Маг… Амед.\n\nДрузья зовут меня просто Мага.\n\nА должники — господин Магамед!","en":"Come in, my dears, come in! Mag… Amed.\n\nMy friends just call me Maga.\n\nIf you owe me money, it’s Mister Magamed!"}},"g1_hub_bank_a02":{"files":{"ru":"magamed/ru/g1_hub_bank_a02_ru.mp3","en":"magamed/en/g1_hub_bank_a02_en.mp3"},"subtitles":{"ru":"О-о, знакомый звон!\n\nА, и вы с ним! Ну проходите, оба!","en":"Oh, I’d know that jingle anywhere!\n\nAnd look who it brought along! Well, come on in, both of you!"}},"g1_hub_bank_a03":{"files":{"ru":"magamed/ru/g1_hub_bank_a03_ru.mp3","en":"magamed/en/g1_hub_bank_a03_en.mp3"},"subtitles":{"ru":"К Джулиусу собрались? Оставьте хоть часть денег у меня.\n\nВ смысле? Только посмотреть?\n\nЯ у него как-то спросил, который час.\n\nЧасы, кстати, хорошие.","en":"Off to see Julius? Leave a little of your money with me, at least.\n\nWhat do you mean? Just browsing?\n\nI asked him for the time once.\n\nLovely watch, by the way."}},"g1_hub_bank_a04":{"files":{"ru":"magamed/ru/g1_hub_bank_a04_ru.mp3","en":"magamed/en/g1_hub_bank_a04_en.mp3"},"subtitles":{"ru":"Ну что, дорогие, снять хотите или… положить?\n\nПоложить!\n\nОй. Это я за вас ответил. Извините.","en":"Now then, my dears. Taking money out, or… putting some in?\n\nPutting some in!\n\nOh. That was me answering for you. Sorry."}},"g1_hub_bank_a05":{"files":{"ru":"magamed/ru/g1_hub_bank_a05_ru.mp3","en":"magamed/en/g1_hub_bank_a05_en.mp3"},"subtitles":{"ru":"О-о-о! А вот и вы, дорогие мои!\n\nЯ ж когда говорил «заходите», я имел в виду — вы ко мне. А не мои ребята к вам!\n\nЛадно, на этот раз прощаю.\n\nТолько вы уж впредь господина Магамеда не расстраивайте.\n\nДавайте по-дружески! Вы мне — вовремя, я вам — просто Мага!","en":"Ohhh! There you are, my dear friends!\n\nWhen I said, “Do come by,” I meant you come and see me. Not that my boys come and see you!\n\nAll right, I'll let it slide this time.\n\nJust don't go upsetting Mister Magamed again.\n\nLet's keep things friendly! You pay on time, and I'm just Maga!"}}};
+let refreshInn18=null;
 function subscribeBankNotices(room){
  const path='rooms/'+room+'/world/vault';
- let player=null,box=null,portrait=null,innGreeting=false,afterGreeting=null;
+ let player=null,box=null,portrait=null;
+ // Firebase may deliver the notice before the tavern or the panel's visibility.
+ // Only this stream's live visit can present it. A restored visit has no clip.
+ const queue18=new Map();
+ let currentInn=null,wait18=0,inside18=false;
+ const fresh18=e=>e?.at>0&&Math.abs(Date.now()-e.at)<30000;
+ const visible18=()=>viewerPanelVisible&&(!document.hidden||viewerRole==='standalone');
+ refreshInn18=function pump18(){
+    clearTimeout(wait18);
+    if(S.room!==room||S.roomReloading||viewerPlace?.kind!=='tavern'){
+       if(inside18||S.room!==room||S.roomReloading)queue18.clear();
+       if(currentInn)close();
+       inside18=false;return
+    }
+    inside18=true;
+    if(!visible18())return;
+    if(currentInn){currentInn.resume?.();return}
+    if(box)return;
+    for(const key of ['innReturn','innGift']){
+       const notice=queue18.get(key);
+       if(!notice)continue;
+       if(!fresh18(notice.e)){queue18.delete(key);continue}
+       if(notice.e.audio&&!MUTED&&storyMixer.voicePlaying()){
+           wait18=setTimeout(pump18,200);return
+       }
+       queue18.delete(key);notice.show();return
+    }
+ };
  function close(){
+    currentInn=null;
     portrait?.dispose();portrait=null;
     if(player){player.pause();if(companionPlayer===player)companionPlayer=null;player=null;}
     box?.remove();box=null;
@@ -45898,18 +45997,20 @@ function subscribeBankNotices(room){
     const arrival=key==='innReturn',gift=key==='innGift'||arrival;
     onValue(ref(db,arrival?'rooms/'+room+'/world/innReturn':gift?'rooms/'+room+'/world/night/greeting':path+'/'+key),snap=>{
       const e=snap.val(),id=e?.visit||e?.id;
-      if(!init){last=id;init=true;return;}
+      if(!init){init=true;if(!gift){last=id;return}}
       if(!id||id===last||S.room!==room)return;
       last=id;
-      if(!viewerPanelVisible||document.hidden||Date.now()-e.at>30000)return;
+      if(!gift&&(!viewerPanelVisible||document.hidden||Date.now()-e.at>30000))return;
       const lang=e.lang==='en'?'en':'ru';
       if(arrival&&e.clip!=='g1_hub_tavern_o02')return;
       const track=arrival?'g1_hub_tavern_o02':'g1_hub_tavern_o01';
       const row=gift?{files:{[lang]:'barman/'+lang+'/'+track+'_'+lang+'.mp3'},subtitles:{[lang]:e.text}}:bankLines[e.clip];
       if(key==='reception'&&!row)return;
+      const seen='gb46-inn-'+room+'-'+key;
+      function remember18(){if(gift)try{sessionStorage.setItem(seen,String(id))}catch{}}
       function displayNotice(){
-      if(S.room!==room||!viewerPanelVisible||document.hidden)return;
-      close();innGreeting=arrival;afterGreeting=null;
+      if(S.room!==room||!viewerPanelVisible||document.hidden&&!gift)return;
+      close();if(gift)currentInn={};
       const node=document.createElement('div');node.className='gb-bank-words';node.lang=lang;
       const title=gift?(lang==='en'?'Innkeeper · ':'Трактирщик · '):(lang==='en'?'Mag Amed · ':'Маг Амед · ');
       node.textContent=row?title+row.subtitles[lang]:
@@ -45917,26 +46018,44 @@ function subscribeBankNotices(room){
       document.body.append(node);box=node;
       let timer;function end(ms){clearTimeout(timer);timer=setTimeout(()=>{
         if(box!==node)return;
-        const pending=afterGreeting;afterGreeting=null;innGreeting=false;close();
-        if(pending)pending();
+        close();refreshInn18?.();
       },ms);}
       end(row?Math.max(9000,node.textContent.length*68):7000);
       if(row&&e.debit)runTransaction(ref(db,path),v=>window.CombatRules.confirmBankCaption(v,id),{applyLocally:false}).catch(console.warn);
-      if(!row||!e.audio||MUTED||!['broadcast','standalone'].includes(viewerRole))return;
+      if(!row||!e.audio||MUTED&&!gift||!['broadcast','standalone'].includes(viewerRole)){remember18();return}
       const a=storyMixer.create(GrivensburgVoices.url(row.files[lang],"sounds/voice/chapter_1/"),true,true);
-      portrait=npcPortrait.bind(a,row.files[lang],()=>box===node?node:null);
+      if(gift)a.innVoice18=true;
+      try{portrait=npcPortrait.bind(a,row.files[lang],()=>box===node?node:null)}catch(err){console.warn('Портрет не загрузился',err)}
       player=companionPlayer=a;refreshCompanionSound();
-      a.onplaying=()=>{if(box===node&&Number.isFinite(a.duration))end(a.duration*1000+1200);};
+      a.onplaying=()=>{
+        if(box!==node)return;
+        if(gift){remember18();currentInn.resume=null}
+        if(Number.isFinite(a.duration))end(a.duration*1000+1200)
+      };
       a.onended=()=>{if(box===node)end(900);};
-      function speak(){
-          if(box!==node||player!==a||S.room!==room||MUTED||document.hidden||!viewerPanelVisible)return;
-          if(gift&&storyMixer.voicePlaying()){setTimeout(speak,200);return;}
-          a.play().catch(()=>{});
+      if(!gift){a.play().catch(()=>{});return}
+      currentInn.resume=function speak18(){
+          if(box!==node||player!==a||S.room!==room||!visible18()||MUTED||audioLocked||
+             !fresh18(e)||!(screenPrefs().volume>0))return;
+          if(storyMixer.voicePlaying()){wait18=setTimeout(refreshInn18,200);return}
+          currentInn.resume=null;
+          storyMixer.playVoice(a).catch(error=>{
+             if(box!==node||player!==a)return;
+             if(error?.name==='NotAllowedError'){
+                currentInn.resume=speak18;
+                end(Math.max(1000,30000-(Date.now()-e.at)));
+                lockViewerAudio()
+             }else console.warn('Трактирщик',track,error)
+          })
+      };
+      currentInn.resume();
       }
-      speak(); // Keep showing the text if the recording is unavailable.
-      }
-      if(key==='innGift'&&innGreeting&&box){afterGreeting=displayNotice;return;}
-      displayNotice();
+      if(gift){
+         if(!fresh18(e)||e.clip!==track||!e.text)return;
+         try{if(sessionStorage.getItem(seen)===String(id))return}catch{}
+         queue18.set(key,{e,show:displayNotice});
+         queueMicrotask(refreshInn18);
+      }else displayNotice();
     });
  }
 }
@@ -46015,6 +46134,7 @@ function paintNight46(){
 let tavernBox = null;
 
 function showTavern(t) {
+    refreshInn18?.();
     paintNight46();
     if (!t || !t.open) {
         if (tavernBox) { tavernBox.remove(); tavernBox = null; }
@@ -46342,6 +46462,7 @@ function tryUnblock(){
     // Rejoin first. The GM routes only the current clip and the last acknowledged offset.
     if(audioLocked){audioLocked=false;storyViewer.applySound();}
     const play=SINK?.unblock();
+    refreshInn18?.();
     paintViewerAudio();
     play?.then(paintViewerAudio,paintViewerAudio);
 }
@@ -47309,7 +47430,7 @@ function showRewardBox(box,done,duration=6500){
 let companionPlayer=null;
 function refreshCompanionSound(){
     if(!companionPlayer)return;
-    companionPlayer.muted=MUTED||!viewerPanelVisible||document.hidden;
+    companionPlayer.muted=MUTED||!viewerPanelVisible||(document.hidden&&!(companionPlayer.innVoice18&&viewerRole==='standalone'));
     storyMixer.setVoiceVolume(companionPlayer,Math.max(0,Math.min(1,screenPrefs().volume/100))/1.32);
 }
 function showCompanion(ev,layer,done){
@@ -47934,7 +48055,7 @@ window.addEventListener('resize',updateViewerSample);
 function musicPlaybackVolume(){return Math.max(0,Math.min(1,(S.music?.volume??.6)*(viewerRole==='broadcast'?1:screenPrefs().volume/100)))}
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.17. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.18. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',window.GB46Core.onBardRoll('streamer',(actor,spell,cue)=>{

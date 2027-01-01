@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.17-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.18-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5118,8 +5118,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.17-TEST">
-<meta name="grivensburg-data-signature" content="2232e2942def55afe6a5511cff8e94c6b1d716973c12753a6993781083920b87">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.18-TEST">
+<meta name="grivensburg-data-signature" content="e4100fe1b040293c0ecbb064f2d4717e61ff67b3459cbcdc9cfbc8694b97bc00">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -5759,7 +5759,15 @@ html.gm-input-only45 body>.modal.open{background:rgba(9,6,4,.50)!important}
 #mirror15-modal .wr-row:disabled{opacity:.55;cursor:default}
 #mirror15-info{margin:12px 0;color:#d5bea1;font-size:.78rem;line-height:1.45}
 </style>
-</head>
+<style>
+#turn-bar #end-turn.gb-finish18,.gm-basic-actions [data-command="end-turn"].gb-finish18{
+ border-color:#efc179;color:#fff0c2;background:linear-gradient(#614026,#332114);box-shadow:0 0 8px #ffb5396b,inset 0 0 5px #fcca7560
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes gb-finish18{50%{box-shadow:0 0 13px #ffbc49c7,inset 0 0 9px #ffd57766}}
+ #turn-bar #end-turn.gb-finish18,.gm-basic-actions [data-command="end-turn"].gb-finish18{animation:gb-finish18 1.8s ease-in-out 3}
+}
+</style></head>
 <body>
 
 <div id="loading-screen">
@@ -6859,7 +6867,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.17-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.18-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -12840,7 +12848,7 @@ g.GrivensburgLootUI={card,detail,close,bonuses,bonusText,bonusLine,rarityAttr};
     // Enemy marks, control and several timers exist only in the confirmed HF46 snapshot.
     let lastSnap46=null, battle46=null;
     const managed46=new Set(['presence','stealth','song','inspiring_riff','fortune','god_protection','god_wisdom',
-        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','disorientation','taunt','intercepted']);
+        'shield','fury','fear','hunterMark','wolf_grip','riven_wound_bleed','burn','frostbite','trap','hamstring','disorientation','taunt','intercepted']);
     function cardEffects(id,base,world,enemy=false) {
         const room=root.GB46Room, t=room?.current;
         if(!room?.active() || !t?.snap || !world?.battleOpen || t.no!==Number(world.battleNo) ||
@@ -12850,13 +12858,13 @@ g.GrivensburgLootUI={card,detail,close,bonuses,bonusText,bonusLine,rarityAttr};
         if(!a || a.bad!==enemy)return base;
         const active=root.GB46UI.effectsFor(a,battle46);
         const liveIds=new Set(active.map(e=>e.id));
-        const key=e=>e.id==='hamstring'?'trap':e.id==='spookPresence'?'presence':e.id;
+        const key=e=>e.id==='spookPresence'?'presence':e.id;
         const keep=e=>!managed46.has(key(e))&&!liveIds.has(key(e));
         const out={buffs:base.buffs.filter(keep),debuffs:base.debuffs.filter(keep)};
         const old=[...base.buffs,...base.debuffs];
         const C=root.CombatRules,icons=C.EFFECT_ICONS;
         const art={
-            trap:a.hamstring?icons.hamstring:'assets/icons/trap_icon.png',
+            trap:'assets/icons/trap_icon.png',hamstring:icons.hamstring,
             song:C.SONGS[a.song<0?'funeral_march':'groovy_riff'].icon,
             fortune:'assets/interface/lady_luck_store.webp',inspiring_riff:C.SONGS.inspiring_riff.icon,
             intercepted:icons.intercept,taunt:'assets/gear/spells/aggro.webp',wolf_grip:icons.deep_wound,
@@ -23358,9 +23366,17 @@ function actions(s,skipStairs=false){
    targets:ids(values(s.u).filter(h=>!h.bad&&h.hp===0&&reviveCell46(s,h)!=null)),disabled:C.whyCantRevive(who,s)});
   list.at(-1).levels=levels;
   for(const [id,key,info] of [['prayer','god_protection','Сила +10%, защита +1. На себя +15% и +2.'],['wisdom','god_wisdom','Интеллект +10%, на себя +15%.']]){
-   add(id,'25 Веры на 5 раундов. '+info,{targets:ids(team(s,false).filter(h=>!C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key))),
-    disabled:C.whyCantPray(who,s),extra:s.extra});
-   if(!s.extra)list.at(-1).viaMain=true
+   const active={},available=[];
+   for(const h of healable){
+    const buff=C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key);
+    if(buff)active[h.id]='Уже действует · осталось раундов '+buff.left;
+    else available.push(h.id)
+   }
+   add(id,C.PRAYER_COST+' Веры на '+C.PRAYER_ROUNDS+' раундов. '+info,{targets:available,
+    disabled:C.whyCantPray(who,s)||(!available.length?'Эта молитва уже действует на всех живых героев':''),extra:s.extra});
+   const prayer=list.at(-1);
+   prayer.activeOn=active;
+   if(!s.extra)prayer.viaMain=true
   }
  }
  if(a.t==='archer'&&a.canBow){
@@ -23411,7 +23427,7 @@ function buildPlan(s,act,target){
  const fail=msg=>({...view,reason:msg}),ok=()=>({...view,ok:true});
  if(!act||!a||!a.hp)return fail('Действие недоступно');
  if(act.disabled)return fail(act.disabled);
- if(!act.targets.includes(target))return fail('Выберите доступную цель');
+ if(!act.targets.includes(target))return fail(Object.hasOwn(act.activeOn||{},target)?act.activeOn[target]:'Выберите доступную цель');
  const id=act.id,t=s.u[target];
  const travel=(trail,skip=false,except=null)=>{
   view.trail=trail;view.to=trail.p;view.guards=skip?[]:G.guards(s,trail,a.id,except)
@@ -23454,7 +23470,7 @@ function buildPlan(s,act,target){
   view.shot=G.shot(s,p,t);
   if(view.shot.blocked){
    view.blocked=true;view.originShot=view.shot;
-   if(a.lock)return fail('Капкан удерживает на месте');
+   if(a.lock)return fail(a.hamstring?'Подрезано сухожилие. Нельзя перемещаться.':'Капкан удерживает на месте');
    if(s.queue[0]?.bonusAttack)return fail('Путь преграждён. Дополнительный выстрел доступен только с места');
    const alt=G.shift(s,a.id,t.id);
    if(!alt)return fail('Путь преграждён. На этом уровне нет позиции для выстрела');
@@ -23684,8 +23700,18 @@ function resolve(s,act,which,v,roll,options){
   }
   if(c.pinnedTo||c.pinned)release(s);
   if(!c.bad&&c.facts.inspiringSong)delete c.facts.inspiringSong;
-  if(c.bad)c.deathRound=s.round;
-  if(c.bad)for(const ally of players()){if(ally.t==='priest')boost(ally,10);if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)}
+  if(c.bad&&c.deathRound==null){
+   c.deathRound=s.round;
+   // Attribute the kill to the damage source, including reactions and ticks.
+   // GM adjustments pass the victim as the source and cannot grant faith.
+   if(b&&!b.bad&&b.t==='priest'&&b.hp>0){
+    const before=b.resource;
+    boost(b,10);
+    const gain=b.resource-before;
+    if(gain>0)event('status',b,b,b.name+' · личное добивание · +'+gain+' Веры ('+b.resource+'/'+b.maxResource+').',{faithKill:c.id,faithGain:gain})
+   }
+   for(const ally of players())if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)
+  }
   clean(s)
  }
  function react(b,c,hit,melee,amount){
@@ -23787,8 +23813,10 @@ function resolve(s,act,which,v,roll,options){
   }
   if(b.t==='bard')boost(b,-C.MOOD_PER_ATTACK);
   if(shield?.applied)passive(c,c,'impenetrable','полный блок');
-  // A concealed opportunistic cut has no presence, aggro, bleed or target change.
-  if(!glance)react(b,c,h.hit,close,h.damage);
+  // Apply the same Presence rule as a hidden strike. Glances still do not
+  // stop the runner, spend the normal intercept, or roll for a bleeding wound.
+  react(b,c,h.hit,close,h.damage);
+  if(glance&&attackCalc)attackCalc.presence46=c.mark||0;
   defeat(b,c);bossWound(b,c,h.damage,eventId);
   // Optional first-chapter rules. A legacy record without club10 takes no new RNG draws.
   if(s.cfg.club10&&s.cfg.passives&&b.bad&&b.key==='bandit_leader'&&!c.bad&&h.hit&&c.hp>0&&h.hpAfter>0&&h.damage>0&&
@@ -24007,7 +24035,8 @@ function resolve(s,act,which,v,roll,options){
    const plan=C.planPrayer(key,{power:a.resource},env,a===target);
    Object.assign(target.facts,C.planPrayerTarget(plan.prayer,target.facts,env));
    a.resource=plan.power;updatePrayer(s,target,key);
-   status(target,C.PRAYERS[key].name+' · '+target.name+(action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP.':' +'+target.tempMP+' временных MP.'));return
+   const benefit=action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP':' +'+target.tempMP+' временных MP';
+   status(target,C.PRAYERS[key].name+' · '+target.name+benefit+' · '+C.PRAYER_ROUNDS+' раундов · −'+C.PRAYER_COST+' Веры ('+a.resource+'/'+a.maxResource+').',{faithCost:C.PRAYER_COST});return
   }
   if(action==='fortune'){
    const id='f46-'+s.number+'-'+s.stage+'-'+s.round+'-'+a.id;
@@ -24330,9 +24359,12 @@ function choose(s){
    const injured=friend.sort((b,c)=>b.hp/b.max-c.hp/c.max)[0];
    if(injured.hp/injured.max<=.59)return pick('heal',injured.id)
   }
-  if(find('prayer')){
-   const t=friend.find(t=>t.t==='warrior'&&!t.armor)||friend.find(t=>!t.armor);
-   if(t)return pick('prayer',t.id)
+  // A restored blessing can exist without an armor cache. Use the legal
+  // targets computed from its saved turn, just like the manual prayer book.
+  const prayer=find('prayer');
+  if(prayer){
+   const target=prayer.targets.find(id=>u[id].t==='warrior')??prayer.targets[0];
+   if(target!=null)return pick('prayer',target)
   }
   // The rogue chooses a trap from the bag. Autoplay never spends one.
   if(find('song')&&!a.song)return pick('song');
@@ -24449,6 +24481,27 @@ const clone=x=>JSON.parse(JSON.stringify(x)),values=x=>Object.values(x||{}),j=JS
 const scenarios={sc1_rats:'drains',sc2_king:'drains',sc3_wolves:'forest',sc4_alpha:'forest',sc5_bandits:'hall'};
 const now=()=>C.songNow?.()||Date.now();
 const state=t=>JSON.parse(t.snap);
+// Only the moving enemy can take these early hits. Store its original values
+// once, so transaction retries and each successive roll replay the same tape.
+// The room and the visible snapshot always have identical current HP.
+function replayState46(t){
+ const s=state(t),orig=t.pending?.beforeGuard46;
+ if(orig){
+  const u=s.u[orig.id];u.hp=orig.hp;
+  if(orig.mark==null)delete u.mark;else u.mark=orig.mark;
+ }
+ return s
+}
+function publishGuard46(room,t,s,calc){
+ const p=t.pending,u=s.u[p.actor],enemy=room.enemies?.[p.actor];
+ if(!enemy||!u?.bad||calc.target!==u.id||!(calc.damage>0)||!Number.isFinite(calc.hpAfter))return;
+ p.beforeGuard46??={id:u.id,hp:u.hp,shown:{},...(u.mark!=null?{mark:u.mark}:{})};
+ p.beforeGuard46.shown[calc.actor]=true;
+ const shown=state(t);
+ shown.u[u.id].hp=enemy.currentHP=calc.hpAfter;
+ if(calc.presence46!=null)shown.u[u.id].mark=calc.presence46;
+ t.snap=j(shown)
+}
 const living=s=>values(s.u).filter(a=>a.hp>0&&!a.bad);
 function describeRoll46(calc,verbose){
  const {raw,total,parts}=calc;
@@ -24634,7 +24687,7 @@ function resume(room,t,s,at){
    const gm='Раунд '+c.round+' · проверка побега · '+c.roll+'/100 (1–'+c.threshold+' — побег) · '+c.txt;
    note(room,p.id+'-morale-'+idx,c.txt,at+1,gm)
  }
- for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt)note(room,p.id+'-eff'+idx,e.txt,at);
+ for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt&&!e.faithKill&&!e.faithCost)note(room,p.id+'-eff'+idx,e.txt,at);
 
  next.log=values(next.log).slice(-25);
  t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.drink?{drink:p.drink}:{}),...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
@@ -24642,6 +24695,8 @@ function resume(room,t,s,at){
    ...(p.fortune?{fortune:p.fortune}:{}),...(p.kept?{kept:p.kept}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
+ // Earlier damage is already reflected in event.before and a held attack pose.
+ if(p.beforeGuard46)for(const e of rows)if(e.type==='intercept'&&e.target===p.actor&&p.beforeGuard46.shown[e.actor])e.shownHP46=true;
  t.announcement=null;t.preview=null;t.windup=null;t.event={id:p.id,before:t.snap,fx:j(fx),math:j(math),dice:j(values(p.dice)),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
  const escape11=fx.morale?.some(c=>c.fled);
  t.due=at+(escape11?10100:p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+(escape11?3550:900);t.watch=at+23000;t.watching=null;
@@ -24709,7 +24764,7 @@ function apply(room,cmd,ctx={}){
  const t=room?.battle?.hf46,at=ctx.at||now(),who=cmd.actor;
  require46(t&&t.id===cmd.bid&&room.world?.battleOpen&&t.no===(room.world.battleNo||0)&&t.scene===room.battle.scenarioId,'Бой изменился');
  require46(typeof cmd.id==='string'&&/^[A-Za-z0-9_-]{3,115}$/.test(cmd.id),'Неверный номер команды');
- const s=state(t),a=Object.hasOwn(s.u,who)?s.u[who]:null;
+ const s=replayState46(t),a=Object.hasOwn(s.u,who)?s.u[who]:null;
  require46(ctx.gm||a&&!a.bad&&who===ctx.pid&&room.players?.[who],'Чужой герой');
  if(cmd.kind==='preference'&&!ctx.gm){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
@@ -24803,16 +24858,22 @@ function apply(room,cmd,ctx={}){
     }});
   const calc=t.need.kind==='defense'?calculations.at(-1):calculations[0];
   t.last={at,type:t.need.type,target:t.need.target,who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
-  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':t.need.type==='heal'?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
+  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':['heal','royal'].includes(t.need.type)?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
   const faces=roll.faces.length>1?roll.faces.join(' + ')+' = ':'';
-  const rollLine=whoRoll+faces+roll.rawTotal;
-  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true):rollLine);
+  const cut46=t.need.type==='intercept'&&a.t==='rogue'&&!a.bad&&calc?.type==='intercept'&&calc.damage>0;
+  const impact46=cut46?' · '+s.u[calc.target].name+' · осталось '+calc.hpAfter+' HP':'';
+  const rollLine=whoRoll+faces+roll.rawTotal+impact46;
+  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true)+impact46:rollLine);
+  if(cut46&&previewResult?.need)publishGuard46(room,t,s,calc);
   if(t.need.kind!=="defense")t.windup=null;
   if(a.bad&&previewResult?.need?.kind==='defense'&&t.need.kind==='attack'&&t.pending.actor===a.id&&t.pending.target===previewResult.need.actor&&t.need.type!=='intercept'&&['attack','shoot','bite','power'].includes(t.pending.action)){
     const path=D.plan(s,t.pending.action,t.pending.target)?.trail?.path||[];
     t.windup={actor:a.id,target:t.pending.target,key:previewResult.need.crit?'boost':'bite',at,id:t.pending.id,steps:path.length};
   }
-  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null
+  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null;
+  // On a killing or stopping cut there is no outstanding die. Commit the
+  // entire action now, including death, victory, and the one final receipt.
+  if(cut46&&previewResult?.s)resume(room,t,s,at)
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
   {
@@ -24849,7 +24910,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.17 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.18 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -26158,7 +26219,7 @@ function chevron(c,angle,r,accent){
 }
 // Keep the compact tactical flags. Hit regions use the same transform
 // as the token, including the reduced scale on a seven-row glade.
-const effectGlyph={intercepted:'↯',trap:'×',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'×',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+const effectGlyph={intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
 function flags46(c,a,s,pins){
  const rows=window.GB46UI.effectsFor(a,s);
  if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
@@ -26346,6 +26407,7 @@ function animate(c,m){
   const z=(progress-.47)/.53,numbers=new Map();
   for(const e of events){
    const id=e.target;
+   if(e.shownHP46)continue;
    if(e.type==='intercept'&&!e.amount&&path.length>1&&fx.guards?.some(r=>r.id===e.actor&&r.step<path.length-1))continue;
    if(!id||!s.u[id]||!e.amount&&!['intercept','melee','arrow','ice','fire','magic','heal','spin','jump'].includes(e.type))continue;
    const prev=numbers.get(id)||{amt:0,crit:false,miss:false};
@@ -26467,7 +26529,7 @@ function effectsFor(a,s){
   give('cover',chair?'За креслом':'Укрытие',false,chair?'−1 к атаке стрелка, если стрела летит через кресло':'−1 к физическому выстрелу по вам через укрытие')
  }
  if(a.used)give('intercepted','Перехват',false,'Попытка перехвата уже использована до конца раунда',1,'round');
- if(a.lock)give('trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
+ if(a.lock)give(a.hamstring?'hamstring':'trap',a.hamstring?'Подрезать сухожилие':'Капкан',true,'Нельзя перемещаться. Можно атаковать доступную цель',1);
  if(a.king||a.royal)give('king','Власть короля',false,'+1 к броску атаки, пока жив король');
  if(a.hunted&&left(a.markUntil))give('hunterMark','Метка охотника',true,'+'+(C?.HUNTER_MARK_BONUS??2)+' к броску атаки лучника по цели',left(a.markUntil),'round');
  if(a.frozen)give('frostbite','Приморозка',true,'Пропускает свой следующий ход',1);
@@ -26607,7 +26669,7 @@ function create(api){
   if(collapsed){mini.textContent=deploy?'Расстановка · '+ready+' / '+heroes.length:need&&owner?'Бросить кубики':'⚔ Действия';return}
   const dock=!stream&&!test&&!deploy&&!mapOpen&&act?.kind!=='cell';
   wrap.className=(dock?'command ':'')+(deploy?'deploy ':'')+(stream?'stream ':'')+(cinema?'cinematic':'');
-  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):t.need.type==='heal'?'Исцеляющий луч':['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
+  const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):['heal','royal'].includes(t.need.type)?D.names[t.need.type]:['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
   header.innerHTML='<div class="heading"><span class="tag">'+(deploy?escape(s.title):'Раунд '+s.round+'　 /　'+escape(t.mode))+'</span><h1>'+escape(phaseTitle)+'</h1></div><div class="meter">'+(deploy?'Готовы '+ready+' из '+heroes.length:!end?name(a):'')+'</div>'+(stream?'':test?btn('reset','Новый бой','small'):btn('hide',gm?'Пульт':'К герою','quiet'));
   if(!stream&&!deploy&&!test)header.querySelector('[data-k=hide]').textContent='Отмена';
   stage.hidden=deploy||stageFailed||!stream&&!test||test&&!moving;
@@ -26644,13 +26706,13 @@ function create(api){
   if(end){side.innerHTML='<h2>'+escape(phaseTitle)+'</h2>'+btn(test?'reset':'hide',test?'Ещё бой':'К пульту','main');return}
   let html=identity(a);
   if(need){
-   html+='<div class="hint">'+(t.need.kind==='defense'?'Защита от удара':'Атака')+' · '+name(s.u[t.need.target])+'</div>';
+   html+='<div class="hint">'+(t.need.kind==='defense'?'Защита от удара':['heal','royal'].includes(t.need.type)?'Лечение':'Атака')+' · '+name(s.u[t.need.target])+'</div>';
    if(owner){
     html+='<label for="roll">Грани '+escape(t.mode)+'</label><input type="text" id="roll" autocomplete="off" placeholder="'+(t.mode==='d20'?'1–20':'Две грани, например 8 9')+'" maxlength="6">'+btn('input','Принять бросок','quiet')+btn('roll','Бросить '+t.mode,'main')
    }else html+='<p>Ждём бросок игрока.</p>';
   }else if(t.phase==='cast'){
    const faces=Object.values(t.last.faces);
-   html+='<div class="solo"><span class="tag">'+escape(t.last.who)+' · '+(t.last.kind==='defense'?'защита':'атака')+'</span><strong class="rollface">'+(faces.length>1?faces.join(' + ')+' = ':'')+t.last.total+'</strong></div>'
+   html+='<div class="solo"><span class="tag">'+escape(t.last.who)+' · '+(t.last.kind==='defense'?'защита':['heal','royal'].includes(t.last.type)?'лечение':'атака')+'</span><strong class="rollface">'+(faces.length>1?faces.join(' + ')+' = ':'')+t.last.total+'</strong></div>'
   }else if(moving){html+='<div class="hint">Действие выполняется</div>'}
   else if(controls){
    html+='<div class="line between"><small>'+(s.reply?'Ответ перехватчику':s.queue[0]?.bonusAttack?'Бонусный выстрел':s.extra?'Основное + дополнительное':'Основное действие')+'</small>'+(a.bad?btn('ai','Ход врага','small'):'')+'</div>';
@@ -27075,7 +27137,8 @@ function install(api){
  }
  function exportLog(){
   if(!live)return;
-  const t=live,record=B.record(t);
+  const t=live,record=B.record(t),loot=api.loot?.();
+  if(loot&&loot.battleNo===t.no)record.loot=loot;
   const link=document.createElement('a');link.download='Grivensburg_Battle_'+t.id+'.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  }
  // Commands from the desktop controls use the very same actor and pending roll as the panel.
@@ -27170,7 +27233,7 @@ const Hero46 = (() => {
   const attack=get('attack')||get('shadow')||get('staff');
   const hit=cmd('attack',attack,'Удар','⚔️');if(attack?.name==='Обычная атака'||a.t==='mage'&&attack?.id==='attack')hit.label='Удар';
   const mode=t.mode==='d20'?'d20':'2d10';
-  const actions=[hit,{act:'dice',label:(dice?(t.need.fortune?'Удача · ':t.need.type==='heal'?'Лечение · ':['song','march','inspiring'].includes(t.need.type)?'Песня · ':t.need.type==='intercept'?'Перехват · ':t.need.kind==='defense'?'Защита · ':'Атака · '):'')+mode,glyph:'🎲',disabled:!dice,reason:dice?'':play?'Выберите приём и цель':reason},
+  const actions=[hit,{act:'dice',label:(dice?(t.need.fortune?'Удача · ':['heal','royal'].includes(t.need.type)?'Лечение · ':['song','march','inspiring'].includes(t.need.type)?'Песня · ':t.need.type==='intercept'?'Перехват · ':t.need.kind==='defense'?'Защита · ':'Атака · '):'')+mode,glyph:'🎲',disabled:!dice,reason:dice?'':play?'Выберите приём и цель':reason},
    {...cmd('end-turn',get('pass'),'Закончить ход','✓'),label:'Закончить ход'},
    {...cmd('wait-turn',get('wait'),'Подождать','⌛'),label:'Подождать'},
    {act:'bag-modal',label:'Сумка',image:'assets/icons/bag_icon.png',disabled:false}];
@@ -27257,7 +27320,8 @@ const Hero46 = (() => {
   close();room()?.view.notice('Ход изменился. Выберите действие заново.');return false
  }
  async function send(h,msg){
-  if(sending||!ready(h))return;
+  if(!ready(h))return;
+  if(sending){room()?.view.notice('Предыдущая команда ещё выполняется. Повторите выбор.');return}
   close();sending=true;
   try{await room().send({...msg,actor:h.pid})}finally{sending=false}
  }
@@ -27266,7 +27330,7 @@ const Hero46 = (() => {
   if(n.fortune)return 'Госпожа Удача';
   if(n.type==='intercept')return n.kind==='defense'?'Перехват · защита':'Перехват · атака';
   if(n.kind==='defense')return 'Бросок защиты';
-  if(n.type==='heal')return 'Исцеляющий луч';
+  if(n.type==='heal'||n.type==='royal')return D.names[n.type];
   if(['song','march','inspiring'].includes(n.type))return 'Бросок песни';
   return 'Бросок атаки'
  }
@@ -27510,45 +27574,26 @@ const Hero46 = (() => {
     if(!window.bardAudio46)audio.parentElement.remove();
     else{audio.checked=window.bardAudio46.enabled();audio.onchange=()=>window.bardAudio46.setEnabled(audio.checked)}
   }else if(lib.id==='prayerBook'){
-    const idx=0,всего=1;
-    const SPREADS = [
-        { img: 'assets/interface/prayer_book_1.webp',
-          prayers: ['god_protection', 'god_wisdom'] }
-    ];
-    /* Доли окошек посчитаны по самому развороту, а не подобраны на глаз. */
-    const PAGE_BOX = [
-        { left: 9.58,  top: 16.37, width: 37.91, height: 73.08 },
-        { left: 52.35, top: 16.56, width: 37.99, height: 72.99 }
-    ];
-
-
-    const spread=SPREADS[0],почему=whyFor('prayer')&&whyFor('wisdom')?whyFor('prayer'):'';
-    const pages = spread.prayers.map((id, i) => {
-        const pr = CR.PRAYERS[id];
-        if (!pr) return '';
-        const bx = idx===1? [{left:7.5,top:20.3,width:38.4,height:59.5},{left:52.7,top:20.3,width:39,height:59.5}][i] : PAGE_BOX[i] || PAGE_BOX[0];
-        return `<div class="page ${почему ? 'locked' : ''}" data-act="pray" data-id="${id}"
-                     title="${esc(pr.name)} · ${CR.PRAYER_COST} Веры · ${CR.PRAYER_ROUNDS} раунда"
-                     style="left:${bx.left}%;top:${bx.top}%;width:${bx.width}%;height:${bx.height}%"></div>`;
+    const ids=['god_protection','god_wisdom'];
+    const pages=ids.map((key,i)=>{
+     const id=map[key],pr=CR.PRAYERS[key],reason=whyFor(id);
+     return `<button type="button" class="page prayer-page ${reason?'locked':''}" data-act="pray" data-id="${key}"
+       title="${esc(pr.name)} · ${CR.PRAYER_COST} Веры · ${CR.PRAYER_ROUNDS} раундов"
+       style="left:${i?50:5}%;top:10%;width:45%;height:83%"></button>`
     }).join('');
-
-    /* Причина отказа — одной строкой под книгой: у обеих молитв она общая
-       (мало Веры или одна уже читается). */
-    const стоп = почему ? `<div class="book-stop">${esc(почему)}</div>` : '';
-
-    /* Уголки листания — ТОЛЬКО когда разворотов больше одного: листать
-       единственный некуда, а мёртвый уголок сбивает с толку. */
-    const уголки = всего > 1 ? `
-        ${idx > 0 ? '<div class="page-turn prev" data-act="pray-turn" data-dir="prev" title="Назад"></div>' : ''}
-        ${idx < всего - 1 ? '<div class="page-turn next" data-act="pray-turn" data-dir="next" title="Дальше"></div>' : ''}
-        <div class="book-page-no">${idx + 1} из ${всего}</div>` : '';
-
-    box.innerHTML = `<div class="songbook" style="aspect-ratio:1253/1081">
-        ${bookHalves(spread.img,spread.prayers.map(id=>!!CR.PRAYERS[id]),'assets/interface/prayer_book_open.webp')}
-        ${pages}
-        ${уголки}
-        ${стоп}
-        <button class="book-close" data-act="close-modal">Закрыть</button>
+    const why=whyFor('prayer')&&whyFor('wisdom')?whyFor('prayer'):'';
+    box.innerHTML=`<style>
+     .prayer-page{appearance:none;margin:0;border:0;padding:0;background:transparent;touch-action:manipulation}
+     .prayer-page:not(.locked):is(:hover,:focus-visible){box-shadow:inset 0 0 22px #ffe38a50}
+     .prayer-pages .book-stop{pointer-events:none;right:25%;bottom:1%;line-height:1.25}
+     .prayer-pages .book-stop:empty{display:none}
+     .prayer-pages .book-close{min-height:32px}
+     #skill-modal.book-mode .prayer-pages{max-width:min(760px,calc((100dvh - 32px)*1.159))}
+    </style><div class="songbook prayer-pages" style="aspect-ratio:1253/1081">
+     ${bookHalves('assets/interface/prayer_book_1.webp')}
+     ${pages}
+     <div class="book-stop" role="status" aria-live="polite">${esc(why)}</div>
+     <button class="book-close" type="button" data-act="close-modal">Закрыть</button>
     </div>`;
   }else{
     const TRICK_BOOK_OPEN_ART='assets/interface/trick_book_1.webp',idx=0,всего=1,hasArt=true;
@@ -27611,7 +27656,7 @@ const Hero46 = (() => {
    el.classList.toggle('locked',!!reason);el.setAttribute('aria-disabled',String(!!reason));
    el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',[o?.name,reason||o?.desc].filter(Boolean).join(' · '));
    el.onpointerdown=()=>{el.classList.remove('flash');void el.getBoundingClientRect();el.classList.add('flash')};
-   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+   if(el.tagName!=='BUTTON')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
    el.onclick=()=>{if(!ready(h))return;if(reason)return setWhy(reason);act(h,id)}
   }
   box.querySelector('.book-close').onclick=close;
@@ -27672,7 +27717,7 @@ const Hero46 = (() => {
     if(o.breakBackground)add('p','Прервать «Бодрящий фон» ради новой песни?');
     const row=add('div','');row.className='modal-btns';
     button(pay?'Оплатить основным':'Подтвердить',()=>act(h,id,true),row);
-    button('Отмена',close,row).classList.add('ghost');return
+    button('Отмена',lib?.id==='prayerBook'&&lib.pages.flat().includes(id)?()=>{if(ready(h))book(h,lib)}:close,row).classList.add('ghost');return
   }
   if(o.kind==='cell'){close();room().view.cell(id);return}
   const submit=(target,extra={})=>send(h,{kind:'act',action:id,target,confirmMove:true,...extra});
@@ -27712,7 +27757,8 @@ const Hero46 = (() => {
     start.textContent=start.disabled?(picked.length?'Выбери вторую цель':'Выбери цель'):'Начать бросок'
    }
    list.replaceChildren();
-   for(const tid of o.targets){
+   // Already blessed allies remain visible with a reason, never selectable.
+   for(const tid of [...o.targets,...Object.keys(o.activeOn||{})]){
     const q=h.s.u[tid];if(!q)continue;
     const v=D.plan(h.s,id,tid);
     const blocked=split&&(second&&!picked.includes(tid)?!second.includes(tid):!picked.length&&!v.secondTargets?.some(t=>t!==tid));
@@ -30300,10 +30346,15 @@ function renderSheet46(){
  for(const a of h.actions.filter(x=>x.status))b($('quick-'+a.slot),a);
  const bar=$('turn-bar');bar.style.display='flex';
  bar.classList.toggle('mine',h.play||h.dice);
- $('turn-who').textContent=h.t.awaitStart?'Ждём старта':h.dice?(h.t.need.kind==='defense'?'Бросок защиты':'Бросок атаки'):h.play?'Ваш ход':h.t.phase==='play'?'Ходит '+(h.s.u[h.s.hero]?.name||'…'):h.t.phase==='deploy'?'Расстановка':'Действие выполняется';
+ $('turn-who').textContent=h.t.awaitStart?'Ждём старта':h.dice?(h.t.need.kind==='defense'?'Бросок защиты':'Бросок атаки'):h.play?(h.s.mainSpent===h.pid?'Вы сходили':'Ваш ход'):h.t.phase==='play'?'Ходит '+(h.s.u[h.s.hero]?.name||'…'):h.t.phase==='deploy'?'Расстановка':'Действие выполняется';
  $('turn-round').textContent='Раунд '+h.s.round;
  for(const key of ['end-turn','wait-turn']){
   const el=$(key);el.hidden=!h.play;b(el,find(key))
+  if(key==='end-turn'){
+   const finish=h.play&&h.s.mainSpent===h.pid&&!el.disabled;
+   el.classList.toggle('gb-finish18',finish);
+   if(finish){el.title='Основное действие потрачено. Используйте дополнительное или закончите ход.';el.setAttribute('aria-label',el.title)}
+  }
  }
  $('wait-reason').hidden=true;$('wait-help').hidden=true;
  for(const key of ['main','extra']){
@@ -36367,7 +36418,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.17. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.18. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={

@@ -7,6 +7,27 @@ const clone=x=>JSON.parse(JSON.stringify(x)),values=x=>Object.values(x||{}),j=JS
 const scenarios={sc1_rats:'drains',sc2_king:'drains',sc3_wolves:'forest',sc4_alpha:'forest',sc5_bandits:'hall'};
 const now=()=>C.songNow?.()||Date.now();
 const state=t=>JSON.parse(t.snap);
+// Only the moving enemy can take these early hits. Store its original values
+// once, so transaction retries and each successive roll replay the same tape.
+// The room and the visible snapshot always have identical current HP.
+function replayState46(t){
+ const s=state(t),orig=t.pending?.beforeGuard46;
+ if(orig){
+  const u=s.u[orig.id];u.hp=orig.hp;
+  if(orig.mark==null)delete u.mark;else u.mark=orig.mark;
+ }
+ return s
+}
+function publishGuard46(room,t,s,calc){
+ const p=t.pending,u=s.u[p.actor],enemy=room.enemies?.[p.actor];
+ if(!enemy||!u?.bad||calc.target!==u.id||!(calc.damage>0)||!Number.isFinite(calc.hpAfter))return;
+ p.beforeGuard46??={id:u.id,hp:u.hp,shown:{},...(u.mark!=null?{mark:u.mark}:{})};
+ p.beforeGuard46.shown[calc.actor]=true;
+ const shown=state(t);
+ shown.u[u.id].hp=enemy.currentHP=calc.hpAfter;
+ if(calc.presence46!=null)shown.u[u.id].mark=calc.presence46;
+ t.snap=j(shown)
+}
 const living=s=>values(s.u).filter(a=>a.hp>0&&!a.bad);
 function describeRoll46(calc,verbose){
  const {raw,total,parts}=calc;
@@ -192,7 +213,7 @@ function resume(room,t,s,at){
    const gm='Раунд '+c.round+' · проверка побега · '+c.roll+'/100 (1–'+c.threshold+' — побег) · '+c.txt;
    note(room,p.id+'-morale-'+idx,c.txt,at+1,gm)
  }
- for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt)note(room,p.id+'-eff'+idx,e.txt,at);
+ for(const [idx,e] of rows.entries())if(e.type==='status'&&e.txt&&!e.faithKill&&!e.faithCost)note(room,p.id+'-eff'+idx,e.txt,at);
 
  next.log=values(next.log).slice(-25);
  t.history??={};t.history['a'+t.serial]=j({diceMode:s.diceMode,before:s.revision,hero:s.hero,action:p.action,target:p.target,...(p.drink?{drink:p.drink}:{}),...(p.arcana?{arcana:p.arcana}:{}),...(p.mana!=null?{mana:p.mana}:{}),
@@ -200,6 +221,8 @@ function resume(room,t,s,at){
    ...(p.fortune?{fortune:p.fortune}:{}),...(p.kept?{kept:p.kept}:{}),confirmMove:p.confirmMove,rolls,dice:values(p.dice),fx,stamp:at,
    ...(t.corrected?{resumeFrom:s}:{})});
  t.corrected=null;
+ // Earlier damage is already reflected in event.before and a held attack pose.
+ if(p.beforeGuard46)for(const e of rows)if(e.type==='intercept'&&e.target===p.actor&&p.beforeGuard46.shown[e.actor])e.shownHP46=true;
  t.announcement=null;t.preview=null;t.windup=null;t.event={id:p.id,before:t.snap,fx:j(fx),math:j(math),dice:j(values(p.dice)),at};t.snap=j(next);t.phase='anim';t.pending=null;t.need=null;t.ack=null;
  const escape11=fx.morale?.some(c=>c.fled);
  t.due=at+(escape11?10100:p.action==='pass'?1650:p.action==='trap'?2700:6600);t.min=at+(escape11?3550:900);t.watch=at+23000;t.watching=null;
@@ -267,7 +290,7 @@ function apply(room,cmd,ctx={}){
  const t=room?.battle?.hf46,at=ctx.at||now(),who=cmd.actor;
  require46(t&&t.id===cmd.bid&&room.world?.battleOpen&&t.no===(room.world.battleNo||0)&&t.scene===room.battle.scenarioId,'Бой изменился');
  require46(typeof cmd.id==='string'&&/^[A-Za-z0-9_-]{3,115}$/.test(cmd.id),'Неверный номер команды');
- const s=state(t),a=Object.hasOwn(s.u,who)?s.u[who]:null;
+ const s=replayState46(t),a=Object.hasOwn(s.u,who)?s.u[who]:null;
  require46(ctx.gm||a&&!a.bad&&who===ctx.pid&&room.players?.[who],'Чужой герой');
  if(cmd.kind==='preference'&&!ctx.gm){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
@@ -361,16 +384,22 @@ function apply(room,cmd,ctx={}){
     }});
   const calc=t.need.kind==='defense'?calculations.at(-1):calculations[0];
   t.last={at,type:t.need.type,target:t.need.target,who:a.name,actor:who,kind:t.need.kind,faces:roll.faces,total:roll.rawTotal,id:t.need.id,...(calc?{calc}:{})};
-  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':t.need.type==='heal'?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
+  const whoRoll=(t.need.type==='intercept'?'Перехват · ':'')+a.name+' · '+(t.need.kind==='defense'?'защита':['heal','royal'].includes(t.need.type)?'лечение':['song','march','inspiring'].includes(t.need.type)?'песня':'атака')+' · ';
   const faces=roll.faces.length>1?roll.faces.join(' + ')+' = ':'';
-  const rollLine=whoRoll+faces+roll.rawTotal;
-  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true):rollLine);
+  const cut46=t.need.type==='intercept'&&a.t==='rogue'&&!a.bad&&calc?.type==='intercept'&&calc.damage>0;
+  const impact46=cut46?' · '+s.u[calc.target].name+' · осталось '+calc.hpAfter+' HP':'';
+  const rollLine=whoRoll+faces+roll.rawTotal+impact46;
+  note(room,cmd.id,rollLine,at,calc?whoRoll+faces+describeRoll46(calc,true)+impact46:rollLine);
+  if(cut46&&previewResult?.need)publishGuard46(room,t,s,calc);
   if(t.need.kind!=="defense")t.windup=null;
   if(a.bad&&previewResult?.need?.kind==='defense'&&t.need.kind==='attack'&&t.pending.actor===a.id&&t.pending.target===previewResult.need.actor&&t.need.type!=='intercept'&&['attack','shoot','bite','power'].includes(t.pending.action)){
     const path=D.plan(s,t.pending.action,t.pending.target)?.trail?.path||[];
     t.windup={actor:a.id,target:t.pending.target,key:previewResult.need.crit?'boost':'bite',at,id:t.pending.id,steps:path.length};
   }
-  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null
+  t.announcement=null;t.phase='cast';t.due=at+(t.need.kind==='defense'?220:t.windup?1480+Math.min(1900,165*t.windup.steps):900);t.need=null;
+  // On a killing or stopping cut there is no outstanding die. Commit the
+  // entire action now, including death, victory, and the one final receipt.
+  if(cut46&&previewResult?.s)resume(room,t,s,at)
  }else{
   require46(t.phase==='play'&&who===s.hero&&a?.hp>0,'Сейчас другой ход');
   {
@@ -407,7 +436,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.17 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.18 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }

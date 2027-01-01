@@ -1333,9 +1333,17 @@ function actions(s,skipStairs=false){
    targets:ids(values(s.u).filter(h=>!h.bad&&h.hp===0&&reviveCell46(s,h)!=null)),disabled:C.whyCantRevive(who,s)});
   list.at(-1).levels=levels;
   for(const [id,key,info] of [['prayer','god_protection','Сила +10%, защита +1. На себя +15% и +2.'],['wisdom','god_wisdom','Интеллект +10%, на себя +15%.']]){
-   add(id,'25 Веры на 5 раундов. '+info,{targets:ids(team(s,false).filter(h=>!C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key))),
-    disabled:C.whyCantPray(who,s),extra:s.extra});
-   if(!s.extra)list.at(-1).viaMain=true
+   const active={},available=[];
+   for(const h of healable){
+    const buff=C.activePrayer(h.facts,{round:s.round,battleNo:s.number},key);
+    if(buff)active[h.id]='Уже действует · осталось раундов '+buff.left;
+    else available.push(h.id)
+   }
+   add(id,C.PRAYER_COST+' Веры на '+C.PRAYER_ROUNDS+' раундов. '+info,{targets:available,
+    disabled:C.whyCantPray(who,s)||(!available.length?'Эта молитва уже действует на всех живых героев':''),extra:s.extra});
+   const prayer=list.at(-1);
+   prayer.activeOn=active;
+   if(!s.extra)prayer.viaMain=true
   }
  }
  if(a.t==='archer'&&a.canBow){
@@ -1386,7 +1394,7 @@ function buildPlan(s,act,target){
  const fail=msg=>({...view,reason:msg}),ok=()=>({...view,ok:true});
  if(!act||!a||!a.hp)return fail('Действие недоступно');
  if(act.disabled)return fail(act.disabled);
- if(!act.targets.includes(target))return fail('Выберите доступную цель');
+ if(!act.targets.includes(target))return fail(Object.hasOwn(act.activeOn||{},target)?act.activeOn[target]:'Выберите доступную цель');
  const id=act.id,t=s.u[target];
  const travel=(trail,skip=false,except=null)=>{
   view.trail=trail;view.to=trail.p;view.guards=skip?[]:G.guards(s,trail,a.id,except)
@@ -1429,7 +1437,7 @@ function buildPlan(s,act,target){
   view.shot=G.shot(s,p,t);
   if(view.shot.blocked){
    view.blocked=true;view.originShot=view.shot;
-   if(a.lock)return fail('Капкан удерживает на месте');
+   if(a.lock)return fail(a.hamstring?'Подрезано сухожилие. Нельзя перемещаться.':'Капкан удерживает на месте');
    if(s.queue[0]?.bonusAttack)return fail('Путь преграждён. Дополнительный выстрел доступен только с места');
    const alt=G.shift(s,a.id,t.id);
    if(!alt)return fail('Путь преграждён. На этом уровне нет позиции для выстрела');
@@ -1659,8 +1667,18 @@ function resolve(s,act,which,v,roll,options){
   }
   if(c.pinnedTo||c.pinned)release(s);
   if(!c.bad&&c.facts.inspiringSong)delete c.facts.inspiringSong;
-  if(c.bad)c.deathRound=s.round;
-  if(c.bad)for(const ally of players()){if(ally.t==='priest')boost(ally,10);if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)}
+  if(c.bad&&c.deathRound==null){
+   c.deathRound=s.round;
+   // Attribute the kill to the damage source, including reactions and ticks.
+   // GM adjustments pass the victim as the source and cannot grant faith.
+   if(b&&!b.bad&&b.t==='priest'&&b.hp>0){
+    const before=b.resource;
+    boost(b,10);
+    const gain=b.resource-before;
+    if(gain>0)event('status',b,b,b.name+' · личное добивание · +'+gain+' Веры ('+b.resource+'/'+b.maxResource+').',{faithKill:c.id,faithGain:gain})
+   }
+   for(const ally of players())if(ally.t==='bard')boost(ally,C.MOOD_PER_ENEMY_DEATH)
+  }
   clean(s)
  }
  function react(b,c,hit,melee,amount){
@@ -1762,8 +1780,10 @@ function resolve(s,act,which,v,roll,options){
   }
   if(b.t==='bard')boost(b,-C.MOOD_PER_ATTACK);
   if(shield?.applied)passive(c,c,'impenetrable','полный блок');
-  // A concealed opportunistic cut has no presence, aggro, bleed or target change.
-  if(!glance)react(b,c,h.hit,close,h.damage);
+  // Apply the same Presence rule as a hidden strike. Glances still do not
+  // stop the runner, spend the normal intercept, or roll for a bleeding wound.
+  react(b,c,h.hit,close,h.damage);
+  if(glance&&attackCalc)attackCalc.presence46=c.mark||0;
   defeat(b,c);bossWound(b,c,h.damage,eventId);
   // Optional first-chapter rules. A legacy record without club10 takes no new RNG draws.
   if(s.cfg.club10&&s.cfg.passives&&b.bad&&b.key==='bandit_leader'&&!c.bad&&h.hit&&c.hp>0&&h.hpAfter>0&&h.damage>0&&
@@ -1982,7 +2002,8 @@ function resolve(s,act,which,v,roll,options){
    const plan=C.planPrayer(key,{power:a.resource},env,a===target);
    Object.assign(target.facts,C.planPrayerTarget(plan.prayer,target.facts,env));
    a.resource=plan.power;updatePrayer(s,target,key);
-   status(target,C.PRAYERS[key].name+' · '+target.name+(action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP.':' +'+target.tempMP+' временных MP.'));return
+   const benefit=action==='prayer'?' +'+target.armor+' защиты, +'+target.tempHP+' временных HP':' +'+target.tempMP+' временных MP';
+   status(target,C.PRAYERS[key].name+' · '+target.name+benefit+' · '+C.PRAYER_ROUNDS+' раундов · −'+C.PRAYER_COST+' Веры ('+a.resource+'/'+a.maxResource+').',{faithCost:C.PRAYER_COST});return
   }
   if(action==='fortune'){
    const id='f46-'+s.number+'-'+s.stage+'-'+s.round+'-'+a.id;
@@ -2305,9 +2326,12 @@ function choose(s){
    const injured=friend.sort((b,c)=>b.hp/b.max-c.hp/c.max)[0];
    if(injured.hp/injured.max<=.59)return pick('heal',injured.id)
   }
-  if(find('prayer')){
-   const t=friend.find(t=>t.t==='warrior'&&!t.armor)||friend.find(t=>!t.armor);
-   if(t)return pick('prayer',t.id)
+  // A restored blessing can exist without an armor cache. Use the legal
+  // targets computed from its saved turn, just like the manual prayer book.
+  const prayer=find('prayer');
+  if(prayer){
+   const target=prayer.targets.find(id=>u[id].t==='warrior')??prayer.targets[0];
+   if(target!=null)return pick('prayer',target)
   }
   // The rogue chooses a trap from the bag. Autoplay never spends one.
   if(find('song')&&!a.song)return pick('song');
