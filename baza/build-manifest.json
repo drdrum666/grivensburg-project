@@ -1,5 +1,5 @@
 {
-  "build": "FIX33.1-R16.4-A1-HF46.19-TEST",
+  "build": "FIX33.1-R16.4-A1-HF46.20-TEST",
   "files": {
     "action-director.js": {
       "bytes": 92372,
@@ -59,7 +59,7 @@
     },
     "combat-rules.js": {
       "bytes": 377802,
-      "sha256": "70887d07008d04aa6d0d2a83e751ebb6b0c5406c6ab5919546efcddd863b2150"
+      "sha256": "def6adfaeb9b383db2a7751a3c93e506507c17295c229c1d91f8ae872cb7700a"
     },
     "creatures.json": {
       "bytes": 2819,
@@ -163,7 +163,7 @@
     },
     "hf46/core.js": {
       "bytes": 33693,
-      "sha256": "c9fa6b1e9960bc4286f23fee0fb72017d91e30768a2d7c569e6bf4053f4b6c51"
+      "sha256": "59817efe9fc7a6b7499ed1c9156cd546b76b6e17290ed9b213ee1d945c8083e1"
     },
     "hf46/duel46.js": {
       "bytes": 139250,
@@ -239,7 +239,7 @@
     },
     "simulation-model.js": {
       "bytes": 718671,
-      "sha256": "5df4a9a271abe755ed77897890f27843ebf44c57d3a98d07f45ff83564ce1d76"
+      "sha256": "6269564861063d3f172e170d482f7f1764e4b7d809d94f654cdd0c7d3bdd60ea"
     },
     "stream-layout.js": {
       "bytes": 4329,
@@ -284,23 +284,23 @@
   },
   "tableSha256": "58ccc459b53bfe456725347645f0b09abcca61a047228d499a38c9f83d88cf48",
   "sources": {
-    "client.html": "7eecd1e2d54f8768d41c7b45629ba373de9bd49d5e8f0d7da46b036ff7872342",
-    "server.html": "ed1b203805a95f3da0aa524d0a8a3c1907a6cd1f4c8adc8d81c493914b8e45a4",
-    "streamer.html": "ea2e1fbb092c20602c72304cff370bb3f22fb471cae162c3d3770dda4f01139d"
+    "client.html": "911c08381d0fb4687f5a8957f3fd61ecea23aba821e767a2a9f8ab184933174c",
+    "server.html": "bda0ac500f1cd2da80c89c515b9ceb2970c5933c3024a41df223810a58ae8958",
+    "streamer.html": "cf03417a42906da3c7211ed1ba3be537d50c1b1eb49b81a75cdb191c5be8b6c1"
   },
-  "signature": "f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5",
+  "signature": "2c663e1caffb157cfd3b57695a489c4aa023053c0eac89e7ab9e3e43fe132e88",
   "pages": {
     "client.html": {
-      "bytes": 5521892,
-      "sha256": "31a7e183a1b04df46e66125a66956100fffb9391c5de86663753665369668c42"
+      "bytes": 5520761,
+      "sha256": "96f1e4738a9051bdca744abcbef5a5aef45450de4dd72558b6075dc06aebaed4"
     },
     "server.html": {
       "bytes": 6926636,
-      "sha256": "bffdad218c89d4ac8866baa208f228478940a7a26fb279186623508eaf881041"
+      "sha256": "877b431293ab05be2ef1296eec97c3a44a8094132c8b077ad57a443bd64dd216"
     },
     "streamer.html": {
       "bytes": 7303108,
-      "sha256": "ae6cf25ff86ef2d103b65d7cd9c02a0b2317aaa52d6b97860e91648349aec075"
+      "sha256": "131fcb73a825c198d5263def31e609e02be3e0b0528dc8d72181da12742356dd"
     }
   },
   "embedded": {

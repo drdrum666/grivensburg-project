@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.19-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.20-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5118,8 +5118,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.19-TEST">
-<meta name="grivensburg-data-signature" content="f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.20-TEST">
+<meta name="grivensburg-data-signature" content="2c663e1caffb157cfd3b57695a489c4aa023053c0eac89e7ab9e3e43fe132e88">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -5784,7 +5784,6 @@ html.gm-input-only45 body>.modal.open{background:rgba(9,6,4,.50)!important}
         <label class="field-label">Пароль (если есть)</label>
         <input id="login-pass" class="login-input" placeholder="">
         <button class="btn wide" data-act="login">ПРИСОЕДИНИТЬСЯ</button>
-        <button class="btn wide ghost" style="margin-top:8px" data-act="login-code">Войти по коду героя</button>
         <button class="btn wide danger ghost" data-act="hard-reset" style="margin-top:8px;">Сбросить данные</button><div class="gb-language" translate="no" role="group" aria-label="Язык / Language"><button type="button" data-gb-lang="ru">RU</button><button type="button" data-gb-lang="en">EN</button></div>
     </div>
 </div>
@@ -6868,7 +6867,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.19-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.20-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -24790,7 +24789,7 @@ function apply(room,cmd,ctx={}){
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
  if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
-  // Drop an unanswered HF46.19 prompt without spending a die.
+  // Drop an unanswered HF46.20 prompt without spending a die.
   t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
  }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
@@ -24932,7 +24931,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.19 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.20 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -34190,7 +34189,6 @@ const ACTIONS = {
     'church-no': () => { S.ui.churchAsk = '';S.ui.churchQuote=null;renderChurchAsk(); },
     'church-vault': () => { S.ui.churchVault = !S.ui.churchVault; renderChurch(S.ui.church); },
 
-    'login-code': codeLogin19,
     login: async () => {
         const room = $('login-room').value.trim().toUpperCase();
         const pass = $('login-pass').value.trim();
@@ -35600,23 +35598,6 @@ async function requestDevice19(id,token,inside,origin=null){
   if(path&&key)firebaseRunTransaction(path,q=>q?.key===key?null:undefined,{applyLocally:false}).catch(()=>{});
  }
 }
-async function codeLogin19(){
- if(GM_EMBED)return;
- const rid=$('login-room').value.trim().toUpperCase(),password=$('login-pass').value.trim();
- if(!rid)return toast('Введите название комнаты');
- const raw=prompt('Вставьте код героя из этой комнаты:');if(!raw)return;
- const {origin}=parseHeroCode(raw);
- if(!origin||origin.room!==rid)return toast('Нужен код героя из этой комнаты. Обычное сохранение загружается из меню.',5000);
- const token=beginEntry(rid);
- try{
-  const cfg=(await get(ref(db,'rooms/'+rid+'/config'))).val();
-  if(token!==entryToken)return;
-  if(!cfg||cfg.password&&cfg.password!==password)return failEntry(token,'Проверьте комнату и пароль.');
-  clearTimeout(entryDeadline);
-  if(await requestDevice19(origin.player,token,false,origin)){awaitEntry(token);await boot(token)}
- }catch(e){failEntry(token,e.message)}
-}
-
 
 function heroCodeBlock(room, playerId, importing = false) {
     const p = room?.players?.[playerId];
@@ -36648,7 +36629,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.19. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.20. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={

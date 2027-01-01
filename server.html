@@ -7,7 +7,7 @@
 <style>
 #gb46-hero-dialog::backdrop{background:transparent}
 </style>
-<title>Гривенсбург — Ведущий · HF46.19 TEST</title>
+<title>Гривенсбург — Ведущий · HF46.20 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -5539,7 +5539,7 @@ window.shopsDB = {
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.19-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.20-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -12946,8 +12946,8 @@ g.CombatPresentation={rollInfo45,defLine45,describe,key,pairInContact,animalKind
 .gm-roll-actions{display:flex;flex-wrap:wrap;gap:10px}.gm-roll-actions button{flex:1;min-height:42px;justify-content:center}.gm-roll-error{min-height:1.4em;color:#edaaa0;font-size:14px}
 </style>
 <meta name="grivensburg-gm-hotfix" content="HF45-P2-RAF">
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.19-TEST">
-<meta name="grivensburg-data-signature" content="f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.20-TEST">
+<meta name="grivensburg-data-signature" content="2c663e1caffb157cfd3b57695a489c4aa023053c0eac89e7ab9e3e43fe132e88">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -18518,7 +18518,7 @@ body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{
 @media(max-height:280px){body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{overflow:auto!important}#battleModal:has(.gb-brief) #battleModalContent{flex:none}}
 </style>
     <style id="gb-level-colours15">
-/* HF46.19 · Difficulty. Existing modal, encounter data and hit boxes. */
+/* HF46.20 · Difficulty. Existing modal, encounter data and hit boxes. */
 :is(#battleModal,#streamerDiffModal) :is([data-level="easy"],.diff-card.easy){
  --lv-art:url('assets/gear/spells/double_shot.webp');--lv-ink:#c0f799;--lv-edge:#69964b;--lv-wash:#598d2c;--lv-base:#172817;--lv-halo:#92df5f6b}
 :is(#battleModal,#streamerDiffModal) :is([data-level="normal"],.diff-card.normal){
@@ -18606,7 +18606,7 @@ body #battleModal .modal .gb-brief .gb-levels button[data-level][aria-pressed=tr
                 <button id="musNowTop" class="now" type="button" title="Открыть плеер" onclick="gbR16OpenPlayer()">Тишина</button>
             </div>
         </div>
-        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.19 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
+        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.20 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
             <button id="pc-tactics" type="button" data-gm-tactics aria-pressed="false" onclick="toggleRoomTactics()">Тактика</button>
             <button id="pc-action" type="button" data-gm-action aria-pressed="false" onclick="toggleRoomAction()">Экшн</button><div class="gb-format" role="group" aria-label="Результат броска"><button type="button" data-roll-format="card" onclick="window.GB46Room?.rollFormat('card')" aria-pressed="false">Карточка</button><button type="button" data-roll-format="line" onclick="window.GB46Room?.rollFormat('line')" aria-pressed="false">Таблица</button><button type="button" data-roll-format="combo" onclick="window.GB46Room?.rollFormat('combo')" aria-pressed="false">Комбо</button><button type="button" data-gm-grid aria-pressed="false" onclick="window.GB46Room?.grid()">Сетка</button></div>
         </div>
@@ -25646,7 +25646,7 @@ function apply(room,cmd,ctx={}){
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
  if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
-  // Drop an unanswered HF46.19 prompt without spending a die.
+  // Drop an unanswered HF46.20 prompt without spending a die.
   t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
  }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
@@ -25788,7 +25788,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.19 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.20 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -43770,7 +43770,7 @@ function clearTransient46(battle){
 }
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.19. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.20. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',()=>{syncGmEnemyDefensePrompt()});
@@ -43956,7 +43956,7 @@ window.GB46Net.install({role:'server',loot:()=>lootSummary18(S.battle.rewardStat
 </section></div>
 <script id="gb-build-audit-script">
 (function(){'use strict';
- const expected={build:'FIX33.1-R16.4-A1-HF46.19-TEST',signature:'f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5'};
+ const expected={build:'FIX33.1-R16.4-A1-HF46.20-TEST',signature:'2c663e1caffb157cfd3b57695a489c4aa023053c0eac89e7ab9e3e43fe132e88'};
  const statuses={dashboard:'не проверен',bases:'не проверены',client:'не проверен',streamer:'не открыт'};let probeId=0;
  const $=id=>document.getElementById(id),panel=$('gb-build-audit-panel');
  function line(id,label,value){const el=$(id);if(!el)return;el.replaceChildren();el.append(document.createTextNode(label+' '));const b=document.createElement('b');b.className=String(value).startsWith('✓')?'ok':String(value).startsWith('ОШИБКА')?'bad':'muted';b.textContent=String(value);el.append(b);}
