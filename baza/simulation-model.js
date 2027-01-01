@@ -27,7 +27,7 @@ globalThis.window=globalThis; var GITHUB_URL='';
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.18-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.19-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -4063,6 +4063,9 @@ function interceptUsed(who,world) {
     return num((who || {}).interceptRound)>0 && num((who || {}).interceptRound)===num((world || {}).round) && num((who || {}).interceptBattle)===num((world || {}).battleNo);
 }
 function interceptFacts(world) {return {interceptRound:num((world || {}).round),interceptBattle:num((world || {}).battleNo)};}
+function shadowInterceptBlocked(actor,mover,world) {
+    return !!mover && presenceStacks(mover)>0 && rogueHidden(actor,world);
+}
 function whyCantIntercept(who,world,options) {
     var p=who || {},w=world || {},o=options || {},hero=!!p.cls;
     if((hero?num(p.hp):enemyHP(p))<=0)return 'Без сознания';
@@ -5648,6 +5651,7 @@ global.CombatRules = {
     whyCantRaiseShield: whyCantRaiseShield,
     resolvePresence: resolvePresence, clearPresenceIfOther: clearPresenceIfOther,
     interceptUsed:interceptUsed,interceptFacts:interceptFacts,whyCantIntercept:whyCantIntercept, interceptNeedsShieldChoice:interceptNeedsShieldChoice, planInterceptReaction:planInterceptReaction,
+    shadowInterceptBlocked: shadowInterceptBlocked,
     pickInterceptors: pickInterceptors, rollIntercepts: rollIntercepts,
     shouldCheckIntercept: shouldCheckIntercept, markInterceptAttempt: markInterceptAttempt,
     interceptApplies: interceptApplies, resolveIntercept: resolveIntercept,
@@ -7436,7 +7440,14 @@ function battle(cfg) {
         return ((h.hp / h.maxHP < n(cfg.shieldThreshold == null ? .65 : cfg.shieldThreshold) && threats.length >= 2)
                 || incoming >= h.hp * .7) && maybe();
     }
+    function shadowPresence(h,e,actual){
+        if(actual<=0 || e.hp<=0 || R.presenceStacks(e))return;
+        Object.assign(e,R.resolvePresence({enemy:e,attackerId:h.id,hit:true}).facts);
+        stat.presenceMarks++;
+        event('presence',h.name+': Присутствие → '+e.name,{actor:h.id,target:e.id});
+    }
     function reactionAllowed(h,e){
+        if(R.shadowInterceptBlocked(h,e,w()))return false;
         var movementId='move-'+world.battleNo+'-'+round+'-'+e.id+'-'+e.turnNo+'-'+(e.retargetIntent?.targetId || e.aggroTargetId || 'approach');
         var plan=R.planInterceptChoice({actor:h,world:w(),movementId,accept:cfg.shieldIntercept!=='decline'});
         Object.assign(h,plan.facts);
@@ -7965,13 +7976,18 @@ function battle(cfg) {
         if(R.isMeleeEnemy(e) && (R.isRooted(e) && !R.heroInMeleeWith(e,target.id) || !R.canEngageMelee(target.id,emap(),e.id)))return null;
         event('revenge',e.name+' решил отомстить '+target.name,{actor:e.id,target:target.id});
         if(R.isMeleeEnemy(e) && !R.heroInMeleeWith(e,target.id) && cfg.intercepts!==false){
-            const guards=R.pickInterceptors({enemies:ah().filter(h=>h.id!==target.id),world:w()});
+            const guards=R.pickInterceptors({enemies:ah().filter(h=>h.id!==target.id&&!R.shadowInterceptBlocked(h,e,w())),world:w()});
             for(const g of guards){
                 if(!reactionAllowed(g,e))continue;
                 const raw=roll(),res=R.resolveRoll(context(g,e,null,raw));stat.breakaways++;
                 if(!res.hit)continue;
                 const hpBefore=e.hp,d=defendEnemy(e,res.damage,true),actual=Math.min(e.hp,d.damageTaken);
                 damageEnemy(e,d.damageTaken,'physical');applyHitPassives(g,e,res,d,null);stat.damage+=actual;per[g.id].damage+=actual;
+                if(R.rogueHidden(g,w())){
+                    event('breakaway',g.name+' бьёт из тени · '+impactText(true,d,actual),{actor:g.id,target:e.id,raw,total:res.total,outcome:res.outcome,damage:actual,hpBefore,hpAfter:e.hp,defense:d});
+                    shadowPresence(g,e,actual);death(e,g.id);if(!e.alive)return {held:true};
+                    continue;
+                }
                 Object.assign(e,R.cappedEnemyFacts(e.id,{...R.resolveIntercept({strikes:[{id:g.id,hit:true}]}).facts,meleeContactId:g.id},emap()));
                 stat.breakawaysHeld++;event('breakaway',g.name+' удержал '+e.name+' · '+impactText(true,d,actual),{actor:g.id,target:e.id,raw,total:res.total,outcome:res.outcome,damage:actual,hpBefore,hpAfter:e.hp,defense:d});death(e,g.id);return {held:true};
             }
@@ -8056,7 +8072,7 @@ function battle(cfg) {
         if (cfg.intercepts !== false && R.canEnemyMove(e) && !R.enemyInMeleeContact(e, pickId)
             && R.interceptApplies({ moverRole: e.role, targetRole: h.role, action: 'attack', brokeAway: brokeAway })
             && R.shouldCheckIntercept({ aggroTargetId: pickId, interceptAttemptedForTarget: e.interceptAttemptedForTarget })) {
-            var guards = ah().filter(function (x) { return x.role !== 'back' && x.id !== pickId && R.canEngageMelee(x.id,emap(),e.id); })
+            var guards = ah().filter(function (x) { return x.role !== 'back' && x.id !== pickId && R.canEngageMelee(x.id,emap(),e.id) && !R.shadowInterceptBlocked(x,e,w()); })
                 .map(function (x) { return x; });
             if (guards.length) {
                 Object.assign(e, R.markInterceptAttempt(pickId));
@@ -8067,7 +8083,8 @@ function battle(cfg) {
                     if (!g2 || !g2.alive) continue;
                     if (!reactionAllowed(g2,e)) continue;
                     var raw = roll(), res = R.resolveRoll(context(g2, e, null, raw));
-                    strikes.push({ id: g2.id, hit: !!res.hit });
+                    const shadow=R.rogueHidden(g2,w());
+                    strikes.push({ id: g2.id, hit: !!res.hit, passesThrough:shadow });
                     if (!res.hit) continue;
                     var hpBefore=e.hp, d=defendEnemy(e,res.damage,true);
                     var actual = Math.min(e.hp, d.damageTaken);
@@ -8075,8 +8092,9 @@ function battle(cfg) {
                     stat.damage += actual; per[g2.id].damage += actual;
                     event('intercept', g2.name + ' бьёт ' + e.name + ' на подходе: ' + impactText(true,d,actual),
                         {actor:g2.id,target:e.id,raw:raw,total:res.total,outcome:res.outcome,damage:actual,hpBefore:hpBefore,hpAfter:e.hp,defense:d});
+                    if(shadow)shadowPresence(g2,e,actual);
                     death(e, g2.id);
-                    break;
+                    if(!shadow)break;
                 }
                 if (!e.alive) return;
                 var итог = R.resolveIntercept({ strikes: strikes });

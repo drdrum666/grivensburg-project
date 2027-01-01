@@ -23,7 +23,7 @@
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.18-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.19-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -4059,6 +4059,9 @@ function interceptUsed(who,world) {
     return num((who || {}).interceptRound)>0 && num((who || {}).interceptRound)===num((world || {}).round) && num((who || {}).interceptBattle)===num((world || {}).battleNo);
 }
 function interceptFacts(world) {return {interceptRound:num((world || {}).round),interceptBattle:num((world || {}).battleNo)};}
+function shadowInterceptBlocked(actor,mover,world) {
+    return !!mover && presenceStacks(mover)>0 && rogueHidden(actor,world);
+}
 function whyCantIntercept(who,world,options) {
     var p=who || {},w=world || {},o=options || {},hero=!!p.cls;
     if((hero?num(p.hp):enemyHP(p))<=0)return 'Без сознания';
@@ -5644,6 +5647,7 @@ global.CombatRules = {
     whyCantRaiseShield: whyCantRaiseShield,
     resolvePresence: resolvePresence, clearPresenceIfOther: clearPresenceIfOther,
     interceptUsed:interceptUsed,interceptFacts:interceptFacts,whyCantIntercept:whyCantIntercept, interceptNeedsShieldChoice:interceptNeedsShieldChoice, planInterceptReaction:planInterceptReaction,
+    shadowInterceptBlocked: shadowInterceptBlocked,
     pickInterceptors: pickInterceptors, rollIntercepts: rollIntercepts,
     shouldCheckIntercept: shouldCheckIntercept, markInterceptAttempt: markInterceptAttempt,
     interceptApplies: interceptApplies, resolveIntercept: resolveIntercept,

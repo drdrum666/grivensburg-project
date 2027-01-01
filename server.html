@@ -7,7 +7,7 @@
 <style>
 #gb46-hero-dialog::backdrop{background:transparent}
 </style>
-<title>Гривенсбург — Ведущий · HF46.18 TEST</title>
+<title>Гривенсбург — Ведущий · HF46.19 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -5539,7 +5539,7 @@ window.shopsDB = {
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.18-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.19-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -9575,6 +9575,9 @@ function interceptUsed(who,world) {
     return num((who || {}).interceptRound)>0 && num((who || {}).interceptRound)===num((world || {}).round) && num((who || {}).interceptBattle)===num((world || {}).battleNo);
 }
 function interceptFacts(world) {return {interceptRound:num((world || {}).round),interceptBattle:num((world || {}).battleNo)};}
+function shadowInterceptBlocked(actor,mover,world) {
+    return !!mover && presenceStacks(mover)>0 && rogueHidden(actor,world);
+}
 function whyCantIntercept(who,world,options) {
     var p=who || {},w=world || {},o=options || {},hero=!!p.cls;
     if((hero?num(p.hp):enemyHP(p))<=0)return 'Без сознания';
@@ -11160,6 +11163,7 @@ global.CombatRules = {
     whyCantRaiseShield: whyCantRaiseShield,
     resolvePresence: resolvePresence, clearPresenceIfOther: clearPresenceIfOther,
     interceptUsed:interceptUsed,interceptFacts:interceptFacts,whyCantIntercept:whyCantIntercept, interceptNeedsShieldChoice:interceptNeedsShieldChoice, planInterceptReaction:planInterceptReaction,
+    shadowInterceptBlocked: shadowInterceptBlocked,
     pickInterceptors: pickInterceptors, rollIntercepts: rollIntercepts,
     shouldCheckIntercept: shouldCheckIntercept, markInterceptAttempt: markInterceptAttempt,
     interceptApplies: interceptApplies, resolveIntercept: resolveIntercept,
@@ -11506,8 +11510,8 @@ g.GrivensburgLootUI={card,detail,close,bonuses,bonusText,bonusLine,rarityAttr};
     'use strict';
     const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const explanations = {
-        stealth: 'Скрытность: враги не выбирают разбойника обычной сменой цели, пока его никто не держит в ближнем бою. Повторное попадание по цели с его Присутствием раскрывает разбойника.',
-        presence: 'Присутствие разбойника: повторное попадание владельца по этой цели раскрывает его перед всеми врагами с его Присутствием. После собственного хода врага и попадания другого героя уходит по одному стаку. «Без палева» не меняет эти стаки.',
+        stealth: 'Скрытность: враги не выбирают разбойника обычной сменой цели, пока его никто не держит в ближнем бою. Повторное попадание по цели с его Присутствием раскрывает разбойника. Он перехватывает только врагов без Присутствия.',
+        presence: 'Присутствие разбойника: повторное попадание владельца по этой цели раскрывает его перед всеми врагами с его Присутствием. После собственного хода врага и попадания другого героя уходит по одному стаку. «Без палева» не меняет эти стаки. Скрытый разбойник не перехватывает цель с Присутствием.',
         intercepted: 'На пути к этой цели уже был бросок перехвата. Каждый участник может перехватывать один раз за раунд.',
         hangover: 'Бадун: штрафы к атаке и защите до начала следующего боя или опохмеления.'
     };
@@ -12942,8 +12946,8 @@ g.CombatPresentation={rollInfo45,defLine45,describe,key,pairInContact,animalKind
 .gm-roll-actions{display:flex;flex-wrap:wrap;gap:10px}.gm-roll-actions button{flex:1;min-height:42px;justify-content:center}.gm-roll-error{min-height:1.4em;color:#edaaa0;font-size:14px}
 </style>
 <meta name="grivensburg-gm-hotfix" content="HF45-P2-RAF">
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.18-TEST">
-<meta name="grivensburg-data-signature" content="e4100fe1b040293c0ecbb064f2d4717e61ff67b3459cbcdc9cfbc8694b97bc00">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.19-TEST">
+<meta name="grivensburg-data-signature" content="f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -18514,7 +18518,7 @@ body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{
 @media(max-height:280px){body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{overflow:auto!important}#battleModal:has(.gb-brief) #battleModalContent{flex:none}}
 </style>
     <style id="gb-level-colours15">
-/* HF46.18 · Difficulty. Existing modal, encounter data and hit boxes. */
+/* HF46.19 · Difficulty. Existing modal, encounter data and hit boxes. */
 :is(#battleModal,#streamerDiffModal) :is([data-level="easy"],.diff-card.easy){
  --lv-art:url('assets/gear/spells/double_shot.webp');--lv-ink:#c0f799;--lv-edge:#69964b;--lv-wash:#598d2c;--lv-base:#172817;--lv-halo:#92df5f6b}
 :is(#battleModal,#streamerDiffModal) :is([data-level="normal"],.diff-card.normal){
@@ -18602,7 +18606,7 @@ body #battleModal .modal .gb-brief .gb-levels button[data-level][aria-pressed=tr
                 <button id="musNowTop" class="now" type="button" title="Открыть плеер" onclick="gbR16OpenPlayer()">Тишина</button>
             </div>
         </div>
-        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.18 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
+        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.19 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
             <button id="pc-tactics" type="button" data-gm-tactics aria-pressed="false" onclick="toggleRoomTactics()">Тактика</button>
             <button id="pc-action" type="button" data-gm-action aria-pressed="false" onclick="toggleRoomAction()">Экшн</button><div class="gb-format" role="group" aria-label="Результат броска"><button type="button" data-roll-format="card" onclick="window.GB46Room?.rollFormat('card')" aria-pressed="false">Карточка</button><button type="button" data-roll-format="line" onclick="window.GB46Room?.rollFormat('line')" aria-pressed="false">Таблица</button><button type="button" data-roll-format="combo" onclick="window.GB46Room?.rollFormat('combo')" aria-pressed="false">Комбо</button><button type="button" data-gm-grid aria-pressed="false" onclick="window.GB46Room?.grid()">Сетка</button></div>
         </div>
@@ -22989,16 +22993,16 @@ function route(s,id,goals,config={}){
  }
  return null
 }
-function interceptors(s,id,goalId){
+function interceptors(s,id,goalId,paid){
  const m=s.u[id];
  if(!m||!m.hp||m.hidden)return [];
- return alive(s).filter(g=>g.bad!==m.bad&&g.id!==goalId&&g.t!=='bowman'&&(!g.used||(g.hidden&&g.t==='rogue'))&&!g.lock&&!g.frozen&&!g.pinned&&(!g.hidden||g.t==='rogue'))
+ return alive(s).filter(g=>g.bad!==m.bad&&g.id!==goalId&&g.t!=='bowman'&&(!g.used||(g.hidden&&g.t==='rogue'))&&!g.lock&&!g.frozen&&!g.pinned&&(!g.hidden||(g.t==='rogue'&&(!(m.mark>0)||paid?.includes(g.id)))))
 }
-function intercept(s,plan,id,goalId){
+function intercept(s,plan,id,goalId,paid){
  const events=[];
  if(!plan||plan.path.length<2)return events;
  // На одном шаге реакция из тумана идёт до попытки остановить бегущего.
- const candidates=interceptors(s,id,goalId);
+ const candidates=interceptors(s,id,goalId,paid);
  // The outer loop orders by path distance. For ties keep the full initial
  // initiative order, even when a defender has already acted this round.
  if(candidates.length>1){
@@ -23203,9 +23207,9 @@ function eligible44(s,a,b,pt){
  if(!b.bad&&!b.meleeKit)return false;
  return b.contact===a.id||a.contact===b.id||!A.linked(s,b)
 }
-function guards(s,trail,id,goalId=null){
+function guards(s,trail,id,goalId=null,paid){
  const a=s.u[id];
- return A.intercept(s,trail,id,goalId).filter(({id:key,pt})=>eligible44(s,a,s.u[key],pt))
+ return A.intercept(s,trail,id,goalId,paid).filter(({id:key,pt})=>eligible44(s,a,s.u[key],pt))
 }
 // На одной высоте все пути используют одни и те же проверки готовности.
 // Скрытый разбойник сохраняет удар, но враг не знает о нём при выборе пути.
@@ -23312,7 +23316,7 @@ function signature(s,id,config){
   const a=s.u[k];
   if(a.hp<=0)continue;
   const flags=(a.bad?1:0)|(a.lock?2:0)|(a.frozen?4:0)|(a.pinned?8:0)|(a.pinnedTo?16:0)|
-   (a.stun?32:0)|(a.used?64:0)|(a.hidden?128:0)|(a.isRanged?256:0)|(a.guard?512:0);
+   (a.stun?32:0)|(a.used?64:0)|(a.hidden?128:0)|(a.isRanged?256:0)|(a.guard?512:0)|(a.mark>0?1024:0);
   key+='|'+a.id+','+a.t+','+a.p+','+flags+','+(a.contact||'')
  }
  return key
@@ -24770,6 +24774,9 @@ function resolve(s,act,which,v,roll,options){
    for(const guard of v.guards){
     if(guard.step!==i)continue;
     const g=u[guard.id];
+    // A previous shadow hit on this path may have just applied Presence.
+    // Check again before recording a reaction or asking for its die.
+    if(guard.glance&&a.mark>0&&!options.paidGuards46?.includes(g.id))continue;
     // A shadow strike is free once per passing runner, with no round limit.
     // Unreached defenders keep their reaction and consume no random rolls.
     if(!guard.glance)g.used=true;
@@ -24791,9 +24798,9 @@ function resolve(s,act,which,v,roll,options){
    if(interrupted)break
   }
   clean(s);
+  fx.guards=attempted;
   if(interrupted){
    if(!fx.trapAttack)fx.interrupted=true;fx.trail={...trail,path:trail.path.slice(0,cut+1),yield:trail.yield.filter(t=>t.step<cut),p:a.p};
-   fx.guards=attempted;
    if(action==='charge')status(a,'Крик сорван. Ярость сохранена.')
   }
   if(cut>0)events.unshift({type:'move',actor:a.id,target:a.id,from:v.from,p:a.p,amount:0,txt:'',trail:fx.trail});
@@ -25297,6 +25304,9 @@ function step(input,action,target,options={}){
  const act=action==='drink'?drinkOption(s):actions(s,action!=='climb'&&action!=='descend').find(o=>o.id===action);
  const v=buildPlan(s,act,target);
  if(!v.ok||v.blocked&&options.confirmMove!==true)return null;
+ // An older save may already have paid for a shadow hit before upgrading.
+ if(v.trail&&s.u[s.hero].mark>0&&options.paidGuards46?.length)
+  v.guards=G.guards(s,v.trail,s.hero,target,options.paidGuards46);
  if(action==='revive'&&!act.levels.includes(options.level))return null;
  if(action==='double'&&options.secondTarget!=null){
   if(!v.secondTargets.includes(options.secondTarget))return null;
@@ -25489,10 +25499,18 @@ function action(room,t,s,cmd,at,drink){
  t.last=null;t.announcement=null;t.preview=null;t.serial++;t.pending={...(drink?{drink}:{}),...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
  return resume(room,t,s,at);
 }
+// Only the host's accepted attack dice count as receipts, never a client command.
+const paidGuards46=p=>values(p.dice).filter(d=>d.kind==='attack'&&d.actor!==p.actor).map(d=>d.actor);
+function obsoleteShadow46(t){
+ const n=t.phase==='announce'?t.announcement:t.phase==='dice'?t.need:null;
+ if(n?.type!=='intercept'||!t.pending||n.target!==t.pending.actor)return false;
+ const u=state(t).u,g=u[n.actor];
+ return !!(g?.hidden&&g.t==='rogue'&&u[n.target]?.mark>0)
+}
 function resume(room,t,s,at){
  const p=t.pending,rolls=values(p.rolls);
  const math=[];
- const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
+ const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,paidGuards46:paidGuards46(p),drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
  require46(r,'Расчёт действия устарел');
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
    t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
@@ -25627,7 +25645,10 @@ function apply(room,cmd,ctx={}){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
- if(t.phase==='ready'){
+ if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
+  // Drop an unanswered HF46.19 prompt without spending a die.
+  t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
+ }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
   t.phase='play';t.awaitStart=null;t.launched=at;t.due=at+2100;t.camera={uid:cmd.id,mode:'action'};
   note(room,cmd.id,'В бой!',at)
@@ -25706,7 +25727,7 @@ function apply(room,cmd,ctx={}){
   // Replay the immutable tape to the next unsupplied die. This is a read-only
   // preview of exactly the same arithmetic resume() will eventually commit.
   const calculations=[];
-  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
+  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,paidGuards46:paidGuards46(t.pending),arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
     onCalc:r=>{
       // Replaying the tape also emits earlier intercepts and defenses.
       if(r.actor!==who||r.kind!==t.need.kind||r.raw!==roll.rawTotal)return;
@@ -25767,7 +25788,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.18 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.19 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -25845,7 +25866,7 @@ function onBardRoll(screen,play){
   if(cue)play(last.actor,spell,cue)
  }
 }
-g.GB46Core={place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
+g.GB46Core={obsoleteShadow46,place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
 })(window);
 
 </script>
@@ -27393,8 +27414,8 @@ function effectsFor(a,s){
  if(a.burn)give('burn','Горение',true,(a.burnDamage?'−'+a.burnDamage+' HP':'Урон')+' в конце своего хода',a.burn);
  if(a.guard)give('shield','Глухая оборона',false,'Защита усилена. Попадание расходует заряд, атака воина снимает стойку',a.guard,'charge');
  if(a.stun&&(!a.bad||a.clubStun)&&s.cfg?.club10)give('stun','Оглушение',true,'Пропуск следующего хода. Нельзя бросать защиту. Урон не снимает оглушение.',1);else if(a.stun)give('disorientation','Дезориентация',true,'Пропускает свой следующий ход. Урон снимает эффект',1);
- if(a.mark)give('presence','Присутствие',true,'В конце хода цели и при попадании союзника снимается одна метка. Повторный скрытый удар раскрывает разбойника',a.mark,'stack');
- if(a.hidden)give('stealth','Скрытность',false,'Враг не может выбрать героя целью, пока тот скрыт');
+ if(a.mark)give('presence','Присутствие',true,'Скрытый разбойник не перехватывает эту цель. Повторное попадание из тени раскрывает его. В конце хода цели и при попадании союзника снимается одна метка.',a.mark,'stack');
+ if(a.hidden)give('stealth','Скрытность',false,'Враг не может выбрать героя целью. Разбойник перехватывает только врагов без Присутствия. Попадание накладывает Присутствие.');
  if(a.forced)give('taunt','Агр',true,'Цель вынуждена атаковать провокатора до первой атаки по нему');
  if(a.pinned)give('wolf_grip','Захват',true,'Лютоволк прижал героя. Нанесите урон вожаку, чтобы освободить героя');
  if(a.bleed)give('riven_wound_bleed','Рваная рана',true,'В начале своего хода теряет 3% максимального здоровья',a.bleed);
@@ -27822,7 +27843,10 @@ function install(api){
    const t=room?.battle?.hf46;
    if(!t||t.id!==input.bid||rid!==roomId||pid&&t.inbox?.[pid]?.id!==input.id)return;
    let out;undo=null;
-   try{out=B.apply(structuredClone(room),input,{at,gm:!pid,pid,items:api.items()});reason=''}
+   try{
+    if(pid&&(input.device19||'')!==(room.heroLinks?.[pid]||''))throw Error('Герой уже на другом устройстве.');
+    out=B.apply(structuredClone(room),input,{at,gm:!pid,pid,items:api.items()});reason=''
+   }
    catch(e){reason=e.message||'Операция отменена';if(!pid)return;out=room}
    if(['swapOffhand','act'].includes(input.kind)&&!reason&&api.undo){
     const {players,enemies,battle}=room;
@@ -27884,6 +27908,7 @@ function install(api){
   if(!t||!rid||stream)return;
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
+  if(!gm&&api.device?.())cmd.device19=api.device();
   if(t.phase==='deploy'&&(cmd.kind==='place'||cmd.kind==='ready')){
    if(!actor)return;
    try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
@@ -27951,7 +27976,7 @@ function install(api){
    if(at<t.min||(at<(t.watching===t.event?.id?t.watch:t.due)&&t.ack!==t.event?.id))return;
    cmd={kind:'tick'};
   }else if(at>=(t.due||0)){
-   if(t.phase==='cast'||t.phase==='announce')cmd={kind:'tick'};
+   if(t.phase==='cast'||t.phase==='announce'||B.obsoleteShadow46(t))cmd={kind:'tick'};
    else if(t.phase==='play'||t.phase==='dice'){
     const s=B.state(t),a=s.u[t.need?.actor||s.hero];
     const automatic=Object.values(t.autoIds||{}).includes(a?.id);
@@ -33800,7 +33825,69 @@ async function openRoom(roomId, password) {
     gmLayout.guide.bind(roomId,created.snapshot.val().config.tutorialGameId,'gm');
 }
 
+// A hero save is data, not authority to take over a seat. Only the GM
+// approves a short-lived request, which the receiving device must redeem.
+function regularHero19(room,id){
+ const p=room?.players?.[id];
+ return /^player_[a-zA-Z0-9_-]{1,80}$/.test(id)&&p&&!p.mercenary&&!p.isGmHero&&!p.isSpook&&
+   !room.world?.mercs?.[id]&&room.world?.gmPlayerId!==id?p:null;
+}
+function validRequest19(room,id,q){
+ const p=regularHero19(room,id);
+ return p&&q&&/^[a-f0-9]{32}$/.test(q.key)&&q.expires>CR.songNow()&&q.expires<=CR.songNow()+125000&&
+    q.game===(room.config?.tutorialGameId||'')&&q.restore===(room.world?.restoreId||'')&&
+    q.before===(room.heroLinks?.[id]||'')&&q.name===(p.name||'')&&q.cls===p.cls;
+}
+function listenForHeroRequests19(roomId){
+ const base='rooms/'+roomId+'/heroRequests';
+ let current={},open=null;
+ function show(){
+  if(open||S.ui.roomReloading||roomId!==S.net.roomId)return;
+  const item=Object.entries(current).find(([id,q])=>/^player_[a-zA-Z0-9_-]{1,80}$/.test(id)&&
+    q?.status==='waiting'&&/^[a-f0-9]{32}$/.test(q.key)&&q.expires>CR.songNow()&&q.expires<=CR.songNow()+125000);
+  if(!item)return;
+  const [id,q]=item;
+  const dialog=document.createElement('dialog');
+  dialog.id='hero-request19';dialog.className='city-confirm46';
+  dialog.setAttribute('aria-labelledby','hero19-title');
+  dialog.innerHTML='<small>СМЕНА УСТРОЙСТВА</small><h3 id="hero19-title"></h3><p></p><div class="city-foot"><button type="button" autofocus>Отклонить</button><button class="gold" type="button">Передать</button></div>';
+  dialog.querySelector('h3').textContent='Передать управление героем «'+(q.name||'Без имени')+'»?';
+  dialog.querySelector('p').textContent='Сверьте номер '+q.key.slice(-5).toUpperCase()+' на новом устройстве. Прежнее устройство отключится от героя. Здоровье, вещи и место в бою сохранятся.';
+  const timer=setTimeout(()=>finish(false),Math.max(0,q.expires-CR.songNow()));
+  function close(){
+   clearTimeout(timer);dialog.remove();open=null;
+  }
+  async function finish(allow){
+   if(open?.key!==q.key||open.busy)return;
+   open.busy=true;
+   for(const button of dialog.querySelectorAll('button'))button.disabled=true;
+   try{
+    await roomTransaction(room=>{
+     const req=room?.heroRequests?.[id];
+     if(roomId!==S.net.roomId||S.ui.roomReloading||req?.key!==q.key||req.status!=='waiting')return;
+     req.status=allow&&req.name===q.name&&req.cls===q.cls&&validRequest19(room,id,req)?'approved':'denied';
+     return room;
+    },roomId);
+   }catch(err){console.warn('Передача управления',err);notice('Нет связи. Повторите запрос с телефона.')}
+   finally{
+    if(open?.key===q.key){close();if(current[id]?.key===q.key)delete current[id];show()}
+   }
+  }
+  open={id,key:q.key,close};
+  dialog.oncancel=e=>{e.preventDefault();finish(false)};
+  dialog.querySelector('button').onclick=()=>finish(false);
+  dialog.querySelector('.gold').onclick=()=>finish(true);
+  (document.fullscreenElement||document.body).append(dialog);dialog.showModal();
+ }
+ onValue(ref(db,base),snap=>{
+  current=snap.val()||{};
+  if(open&&(current[open.id]?.key!==open.key||current[open.id].status!=='waiting'))open.close();
+  show();
+ });
+}
+
 function subscribeRoom() {
+    listenForHeroRequests19(S.net.roomId);
     storyHost.attach(S.net.roomId);
     onValue(ref(db,`rooms/${S.net.roomId}/stream/presentationSync`),snap=>{presentationState=snap.val()||{};presentationReady=true;
         const screens=presentationState.viewers;
@@ -36309,6 +36396,8 @@ async function rollEnemyDefense(skipSnapshot, ручное) {
             || num(cur.currentHP)<=0 || cur.hitReceipts?.[flexId])return;
         damageFacts=CR.damageEnemy(cur,d.damageTaken,req.damageType || 'physical',{battleNo:S.world.battleNo,sourceId:req.attackerId,critical:!!req.isCrit&&d.outcome!=='parry',blade:(!req.damageType||req.damageType==='physical')&&CR.bladeFracture(room.players?.[req.attackerId],req.spell),id:flexId});
         const after={...cur,...damageFacts};actual45=Math.max(0,num(cur.currentHP)-num(after.currentHP));
+        if(shadowReaction && actual45>0 && num(after.currentHP)>0 && !CR.presenceStacks(cur))
+            Object.assign(damageFacts,CR.resolvePresence({enemy:cur,attackerId:req.attackerId,hit:true}).facts);
         if(ham)Object.assign(damageFacts,CR.applyHamstring(after,true,d.damageTaken) || {});
         const actor=room.players?.[req.attackerId];
         weaponStun=CR.weaponStunFacts(actor,after,d,req.spell || (req.damageType && req.damageType!=='physical'),flexId,ed.id);
@@ -36372,7 +36461,7 @@ async function rollEnemyDefense(skipSnapshot, ручное) {
            удар → новая Месть → новый разрыв» крутилась бы без конца;
          ход сгорает у ВРАГА — он пытался уйти и был удержан. */
     /* РЕАКЦИЯ — УДАР ПЕРЕХВАТЧИКА. Как удар вслед: бьющего из очереди не
-       снимаем, Месть и Присутствие не зовём. Дальше — следующий перехватчик
+       снимаем, Месть не зовём. При скрытом ударе Присутствие уже записано вместе с уроном. Дальше — следующий перехватчик
        или итог перехвата. Бегущий погиб — перехват кончился вместе с ним. */
     if (revision !== num(S.battle.operationRevision) || (turn && !interceptTurnCurrent(turn))) return;
     if (req.context === 'intercept') {
@@ -36719,7 +36808,8 @@ function guardsForEnemyMove(D,ed,targetId){
     const e=S.world.enemies[ed.id]||ed.e;
     const contact=e.meleeContactId || (e.meleeContactId===undefined && e.hasEngagedTarget?e.aggroTargetId:null);
     return D.players.filter(x=>x.alive && x.id!==targetId && (!contact || x.id===contact)
-        && x.role!=='back' && CR.canEngageMelee(x.id,S.world.enemies,ed.id))
+        && x.role!=='back' && CR.canEngageMelee(x.id,S.world.enemies,ed.id)
+        && !CR.shadowInterceptBlocked({...x.p,id:x.id},e,S.world))
         .map(x=>({...x.p,id:x.id,name:x.p.name||'игрок'}));
 }
 async function tryStartIntercept(D, ed, targetId, roll, res,mode=diceMode(),wolfMove=null) {
@@ -36782,6 +36872,7 @@ async function stepIntercept(expected = S.battle.intercept) {
     }
     pr.reqId = newReqId();
     const guard={...S.world.players[next.id],id:next.id};
+    if(CR.shadowInterceptBlocked(guard,S.world.enemies[pr.enemyId],S.world)){await stepIntercept(pr);return;}
     const why=CR.whyCantIntercept(guard,S.world,{allowShieldChoice:true});
     if(why){await gmDecision(`${guard.name}: ${why}`,pr.reqId+'-skip');await stepIntercept(pr);return;}
     pr.current=next.id;if(!await saveEnemyIntercept(pr))return;
@@ -43679,7 +43770,7 @@ function clearTransient46(battle){
 }
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.18. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.19. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',()=>{syncGmEnemyDefensePrompt()});
@@ -43865,7 +43956,7 @@ window.GB46Net.install({role:'server',loot:()=>lootSummary18(S.battle.rewardStat
 </section></div>
 <script id="gb-build-audit-script">
 (function(){'use strict';
- const expected={build:'FIX33.1-R16.4-A1-HF46.18-TEST',signature:'e4100fe1b040293c0ecbb064f2d4717e61ff67b3459cbcdc9cfbc8694b97bc00'};
+ const expected={build:'FIX33.1-R16.4-A1-HF46.19-TEST',signature:'f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5'};
  const statuses={dashboard:'не проверен',bases:'не проверены',client:'не проверен',streamer:'не открыт'};let probeId=0;
  const $=id=>document.getElementById(id),panel=$('gb-build-audit-panel');
  function line(id,label,value){const el=$(id);if(!el)return;el.replaceChildren();el.append(document.createTextNode(label+' '));const b=document.createElement('b');b.className=String(value).startsWith('✓')?'ok':String(value).startsWith('ОШИБКА')?'bad':'muted';b.textContent=String(value);el.append(b);}

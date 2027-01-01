@@ -99,16 +99,16 @@ function route(s,id,goals,config={}){
  }
  return null
 }
-function interceptors(s,id,goalId){
+function interceptors(s,id,goalId,paid){
  const m=s.u[id];
  if(!m||!m.hp||m.hidden)return [];
- return alive(s).filter(g=>g.bad!==m.bad&&g.id!==goalId&&g.t!=='bowman'&&(!g.used||(g.hidden&&g.t==='rogue'))&&!g.lock&&!g.frozen&&!g.pinned&&(!g.hidden||g.t==='rogue'))
+ return alive(s).filter(g=>g.bad!==m.bad&&g.id!==goalId&&g.t!=='bowman'&&(!g.used||(g.hidden&&g.t==='rogue'))&&!g.lock&&!g.frozen&&!g.pinned&&(!g.hidden||(g.t==='rogue'&&(!(m.mark>0)||paid?.includes(g.id)))))
 }
-function intercept(s,plan,id,goalId){
+function intercept(s,plan,id,goalId,paid){
  const events=[];
  if(!plan||plan.path.length<2)return events;
  // На одном шаге реакция из тумана идёт до попытки остановить бегущего.
- const candidates=interceptors(s,id,goalId);
+ const candidates=interceptors(s,id,goalId,paid);
  // The outer loop orders by path distance. For ties keep the full initial
  // initiative order, even when a defender has already acted this round.
  if(candidates.length>1){
@@ -313,9 +313,9 @@ function eligible44(s,a,b,pt){
  if(!b.bad&&!b.meleeKit)return false;
  return b.contact===a.id||a.contact===b.id||!A.linked(s,b)
 }
-function guards(s,trail,id,goalId=null){
+function guards(s,trail,id,goalId=null,paid){
  const a=s.u[id];
- return A.intercept(s,trail,id,goalId).filter(({id:key,pt})=>eligible44(s,a,s.u[key],pt))
+ return A.intercept(s,trail,id,goalId,paid).filter(({id:key,pt})=>eligible44(s,a,s.u[key],pt))
 }
 // На одной высоте все пути используют одни и те же проверки готовности.
 // Скрытый разбойник сохраняет удар, но враг не знает о нём при выборе пути.
@@ -422,7 +422,7 @@ function signature(s,id,config){
   const a=s.u[k];
   if(a.hp<=0)continue;
   const flags=(a.bad?1:0)|(a.lock?2:0)|(a.frozen?4:0)|(a.pinned?8:0)|(a.pinnedTo?16:0)|
-   (a.stun?32:0)|(a.used?64:0)|(a.hidden?128:0)|(a.isRanged?256:0)|(a.guard?512:0);
+   (a.stun?32:0)|(a.used?64:0)|(a.hidden?128:0)|(a.isRanged?256:0)|(a.guard?512:0)|(a.mark>0?1024:0);
   key+='|'+a.id+','+a.t+','+a.p+','+flags+','+(a.contact||'')
  }
  return key
@@ -1880,6 +1880,9 @@ function resolve(s,act,which,v,roll,options){
    for(const guard of v.guards){
     if(guard.step!==i)continue;
     const g=u[guard.id];
+    // A previous shadow hit on this path may have just applied Presence.
+    // Check again before recording a reaction or asking for its die.
+    if(guard.glance&&a.mark>0&&!options.paidGuards46?.includes(g.id))continue;
     // A shadow strike is free once per passing runner, with no round limit.
     // Unreached defenders keep their reaction and consume no random rolls.
     if(!guard.glance)g.used=true;
@@ -1901,9 +1904,9 @@ function resolve(s,act,which,v,roll,options){
    if(interrupted)break
   }
   clean(s);
+  fx.guards=attempted;
   if(interrupted){
    if(!fx.trapAttack)fx.interrupted=true;fx.trail={...trail,path:trail.path.slice(0,cut+1),yield:trail.yield.filter(t=>t.step<cut),p:a.p};
-   fx.guards=attempted;
    if(action==='charge')status(a,'Крик сорван. Ярость сохранена.')
   }
   if(cut>0)events.unshift({type:'move',actor:a.id,target:a.id,from:v.from,p:a.p,amount:0,txt:'',trail:fx.trail});
@@ -2407,6 +2410,9 @@ function step(input,action,target,options={}){
  const act=action==='drink'?drinkOption(s):actions(s,action!=='climb'&&action!=='descend').find(o=>o.id===action);
  const v=buildPlan(s,act,target);
  if(!v.ok||v.blocked&&options.confirmMove!==true)return null;
+ // An older save may already have paid for a shadow hit before upgrading.
+ if(v.trail&&s.u[s.hero].mark>0&&options.paidGuards46?.length)
+  v.guards=G.guards(s,v.trail,s.hero,target,options.paidGuards46);
  if(action==='revive'&&!act.levels.includes(options.level))return null;
  if(action==='double'&&options.secondTarget!=null){
   if(!v.secondTargets.includes(options.secondTarget))return null;

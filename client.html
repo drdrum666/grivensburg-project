@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.18-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.19-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5118,8 +5118,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.18-TEST">
-<meta name="grivensburg-data-signature" content="e4100fe1b040293c0ecbb064f2d4717e61ff67b3459cbcdc9cfbc8694b97bc00">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.19-TEST">
+<meta name="grivensburg-data-signature" content="f0ecfa258b9608dd3333a34b5cd72bb751db466220d82868e318b2dbca7953f5">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -5784,6 +5784,7 @@ html.gm-input-only45 body>.modal.open{background:rgba(9,6,4,.50)!important}
         <label class="field-label">Пароль (если есть)</label>
         <input id="login-pass" class="login-input" placeholder="">
         <button class="btn wide" data-act="login">ПРИСОЕДИНИТЬСЯ</button>
+        <button class="btn wide ghost" style="margin-top:8px" data-act="login-code">Войти по коду героя</button>
         <button class="btn wide danger ghost" data-act="hard-reset" style="margin-top:8px;">Сбросить данные</button><div class="gb-language" translate="no" role="group" aria-label="Язык / Language"><button type="button" data-gb-lang="ru">RU</button><button type="button" data-gb-lang="en">EN</button></div>
     </div>
 </div>
@@ -6867,7 +6868,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.18-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.19-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -10903,6 +10904,9 @@ function interceptUsed(who,world) {
     return num((who || {}).interceptRound)>0 && num((who || {}).interceptRound)===num((world || {}).round) && num((who || {}).interceptBattle)===num((world || {}).battleNo);
 }
 function interceptFacts(world) {return {interceptRound:num((world || {}).round),interceptBattle:num((world || {}).battleNo)};}
+function shadowInterceptBlocked(actor,mover,world) {
+    return !!mover && presenceStacks(mover)>0 && rogueHidden(actor,world);
+}
 function whyCantIntercept(who,world,options) {
     var p=who || {},w=world || {},o=options || {},hero=!!p.cls;
     if((hero?num(p.hp):enemyHP(p))<=0)return 'Без сознания';
@@ -12488,6 +12492,7 @@ global.CombatRules = {
     whyCantRaiseShield: whyCantRaiseShield,
     resolvePresence: resolvePresence, clearPresenceIfOther: clearPresenceIfOther,
     interceptUsed:interceptUsed,interceptFacts:interceptFacts,whyCantIntercept:whyCantIntercept, interceptNeedsShieldChoice:interceptNeedsShieldChoice, planInterceptReaction:planInterceptReaction,
+    shadowInterceptBlocked: shadowInterceptBlocked,
     pickInterceptors: pickInterceptors, rollIntercepts: rollIntercepts,
     shouldCheckIntercept: shouldCheckIntercept, markInterceptAttempt: markInterceptAttempt,
     interceptApplies: interceptApplies, resolveIntercept: resolveIntercept,
@@ -12832,8 +12837,8 @@ g.GrivensburgLootUI={card,detail,close,bonuses,bonusText,bonusLine,rarityAttr};
     'use strict';
     const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const explanations = {
-        stealth: 'Скрытность: враги не выбирают разбойника обычной сменой цели, пока его никто не держит в ближнем бою. Повторное попадание по цели с его Присутствием раскрывает разбойника.',
-        presence: 'Присутствие разбойника: повторное попадание владельца по этой цели раскрывает его перед всеми врагами с его Присутствием. После собственного хода врага и попадания другого героя уходит по одному стаку. «Без палева» не меняет эти стаки.',
+        stealth: 'Скрытность: враги не выбирают разбойника обычной сменой цели, пока его никто не держит в ближнем бою. Повторное попадание по цели с его Присутствием раскрывает разбойника. Он перехватывает только врагов без Присутствия.',
+        presence: 'Присутствие разбойника: повторное попадание владельца по этой цели раскрывает его перед всеми врагами с его Присутствием. После собственного хода врага и попадания другого героя уходит по одному стаку. «Без палева» не меняет эти стаки. Скрытый разбойник не перехватывает цель с Присутствием.',
         intercepted: 'На пути к этой цели уже был бросок перехвата. Каждый участник может перехватывать один раз за раунд.',
         hangover: 'Бадун: штрафы к атаке и защите до начала следующего боя или опохмеления.'
     };
@@ -22132,16 +22137,16 @@ function route(s,id,goals,config={}){
  }
  return null
 }
-function interceptors(s,id,goalId){
+function interceptors(s,id,goalId,paid){
  const m=s.u[id];
  if(!m||!m.hp||m.hidden)return [];
- return alive(s).filter(g=>g.bad!==m.bad&&g.id!==goalId&&g.t!=='bowman'&&(!g.used||(g.hidden&&g.t==='rogue'))&&!g.lock&&!g.frozen&&!g.pinned&&(!g.hidden||g.t==='rogue'))
+ return alive(s).filter(g=>g.bad!==m.bad&&g.id!==goalId&&g.t!=='bowman'&&(!g.used||(g.hidden&&g.t==='rogue'))&&!g.lock&&!g.frozen&&!g.pinned&&(!g.hidden||(g.t==='rogue'&&(!(m.mark>0)||paid?.includes(g.id)))))
 }
-function intercept(s,plan,id,goalId){
+function intercept(s,plan,id,goalId,paid){
  const events=[];
  if(!plan||plan.path.length<2)return events;
  // На одном шаге реакция из тумана идёт до попытки остановить бегущего.
- const candidates=interceptors(s,id,goalId);
+ const candidates=interceptors(s,id,goalId,paid);
  // The outer loop orders by path distance. For ties keep the full initial
  // initiative order, even when a defender has already acted this round.
  if(candidates.length>1){
@@ -22346,9 +22351,9 @@ function eligible44(s,a,b,pt){
  if(!b.bad&&!b.meleeKit)return false;
  return b.contact===a.id||a.contact===b.id||!A.linked(s,b)
 }
-function guards(s,trail,id,goalId=null){
+function guards(s,trail,id,goalId=null,paid){
  const a=s.u[id];
- return A.intercept(s,trail,id,goalId).filter(({id:key,pt})=>eligible44(s,a,s.u[key],pt))
+ return A.intercept(s,trail,id,goalId,paid).filter(({id:key,pt})=>eligible44(s,a,s.u[key],pt))
 }
 // На одной высоте все пути используют одни и те же проверки готовности.
 // Скрытый разбойник сохраняет удар, но враг не знает о нём при выборе пути.
@@ -22455,7 +22460,7 @@ function signature(s,id,config){
   const a=s.u[k];
   if(a.hp<=0)continue;
   const flags=(a.bad?1:0)|(a.lock?2:0)|(a.frozen?4:0)|(a.pinned?8:0)|(a.pinnedTo?16:0)|
-   (a.stun?32:0)|(a.used?64:0)|(a.hidden?128:0)|(a.isRanged?256:0)|(a.guard?512:0);
+   (a.stun?32:0)|(a.used?64:0)|(a.hidden?128:0)|(a.isRanged?256:0)|(a.guard?512:0)|(a.mark>0?1024:0);
   key+='|'+a.id+','+a.t+','+a.p+','+flags+','+(a.contact||'')
  }
  return key
@@ -23913,6 +23918,9 @@ function resolve(s,act,which,v,roll,options){
    for(const guard of v.guards){
     if(guard.step!==i)continue;
     const g=u[guard.id];
+    // A previous shadow hit on this path may have just applied Presence.
+    // Check again before recording a reaction or asking for its die.
+    if(guard.glance&&a.mark>0&&!options.paidGuards46?.includes(g.id))continue;
     // A shadow strike is free once per passing runner, with no round limit.
     // Unreached defenders keep their reaction and consume no random rolls.
     if(!guard.glance)g.used=true;
@@ -23934,9 +23942,9 @@ function resolve(s,act,which,v,roll,options){
    if(interrupted)break
   }
   clean(s);
+  fx.guards=attempted;
   if(interrupted){
    if(!fx.trapAttack)fx.interrupted=true;fx.trail={...trail,path:trail.path.slice(0,cut+1),yield:trail.yield.filter(t=>t.step<cut),p:a.p};
-   fx.guards=attempted;
    if(action==='charge')status(a,'Крик сорван. Ярость сохранена.')
   }
   if(cut>0)events.unshift({type:'move',actor:a.id,target:a.id,from:v.from,p:a.p,amount:0,txt:'',trail:fx.trail});
@@ -24440,6 +24448,9 @@ function step(input,action,target,options={}){
  const act=action==='drink'?drinkOption(s):actions(s,action!=='climb'&&action!=='descend').find(o=>o.id===action);
  const v=buildPlan(s,act,target);
  if(!v.ok||v.blocked&&options.confirmMove!==true)return null;
+ // An older save may already have paid for a shadow hit before upgrading.
+ if(v.trail&&s.u[s.hero].mark>0&&options.paidGuards46?.length)
+  v.guards=G.guards(s,v.trail,s.hero,target,options.paidGuards46);
  if(action==='revive'&&!act.levels.includes(options.level))return null;
  if(action==='double'&&options.secondTarget!=null){
   if(!v.secondTargets.includes(options.secondTarget))return null;
@@ -24632,10 +24643,18 @@ function action(room,t,s,cmd,at,drink){
  t.last=null;t.announcement=null;t.preview=null;t.serial++;t.pending={...(drink?{drink}:{}),...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
  return resume(room,t,s,at);
 }
+// Only the host's accepted attack dice count as receipts, never a client command.
+const paidGuards46=p=>values(p.dice).filter(d=>d.kind==='attack'&&d.actor!==p.actor).map(d=>d.actor);
+function obsoleteShadow46(t){
+ const n=t.phase==='announce'?t.announcement:t.phase==='dice'?t.need:null;
+ if(n?.type!=='intercept'||!t.pending||n.target!==t.pending.actor)return false;
+ const u=state(t).u,g=u[n.actor];
+ return !!(g?.hidden&&g.t==='rogue'&&u[n.target]?.mark>0)
+}
 function resume(room,t,s,at){
  const p=t.pending,rolls=values(p.rolls);
  const math=[];
- const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
+ const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,paidGuards46:paidGuards46(p),drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
  require46(r,'Расчёт действия устарел');
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
    t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
@@ -24770,7 +24789,10 @@ function apply(room,cmd,ctx={}){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
- if(t.phase==='ready'){
+ if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
+  // Drop an unanswered HF46.19 prompt without spending a die.
+  t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
+ }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
   t.phase='play';t.awaitStart=null;t.launched=at;t.due=at+2100;t.camera={uid:cmd.id,mode:'action'};
   note(room,cmd.id,'В бой!',at)
@@ -24849,7 +24871,7 @@ function apply(room,cmd,ctx={}){
   // Replay the immutable tape to the next unsupplied die. This is a read-only
   // preview of exactly the same arithmetic resume() will eventually commit.
   const calculations=[];
-  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
+  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,paidGuards46:paidGuards46(t.pending),arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
     onCalc:r=>{
       // Replaying the tape also emits earlier intercepts and defenses.
       if(r.actor!==who||r.kind!==t.need.kind||r.raw!==roll.rawTotal)return;
@@ -24910,7 +24932,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.18 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.19 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -24988,7 +25010,7 @@ function onBardRoll(screen,play){
   if(cue)play(last.actor,spell,cue)
  }
 }
-g.GB46Core={place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
+g.GB46Core={obsoleteShadow46,place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
 })(window);
 
 </script>
@@ -26536,8 +26558,8 @@ function effectsFor(a,s){
  if(a.burn)give('burn','Горение',true,(a.burnDamage?'−'+a.burnDamage+' HP':'Урон')+' в конце своего хода',a.burn);
  if(a.guard)give('shield','Глухая оборона',false,'Защита усилена. Попадание расходует заряд, атака воина снимает стойку',a.guard,'charge');
  if(a.stun&&(!a.bad||a.clubStun)&&s.cfg?.club10)give('stun','Оглушение',true,'Пропуск следующего хода. Нельзя бросать защиту. Урон не снимает оглушение.',1);else if(a.stun)give('disorientation','Дезориентация',true,'Пропускает свой следующий ход. Урон снимает эффект',1);
- if(a.mark)give('presence','Присутствие',true,'В конце хода цели и при попадании союзника снимается одна метка. Повторный скрытый удар раскрывает разбойника',a.mark,'stack');
- if(a.hidden)give('stealth','Скрытность',false,'Враг не может выбрать героя целью, пока тот скрыт');
+ if(a.mark)give('presence','Присутствие',true,'Скрытый разбойник не перехватывает эту цель. Повторное попадание из тени раскрывает его. В конце хода цели и при попадании союзника снимается одна метка.',a.mark,'stack');
+ if(a.hidden)give('stealth','Скрытность',false,'Враг не может выбрать героя целью. Разбойник перехватывает только врагов без Присутствия. Попадание накладывает Присутствие.');
  if(a.forced)give('taunt','Агр',true,'Цель вынуждена атаковать провокатора до первой атаки по нему');
  if(a.pinned)give('wolf_grip','Захват',true,'Лютоволк прижал героя. Нанесите урон вожаку, чтобы освободить героя');
  if(a.bleed)give('riven_wound_bleed','Рваная рана',true,'В начале своего хода теряет 3% максимального здоровья',a.bleed);
@@ -26965,7 +26987,10 @@ function install(api){
    const t=room?.battle?.hf46;
    if(!t||t.id!==input.bid||rid!==roomId||pid&&t.inbox?.[pid]?.id!==input.id)return;
    let out;undo=null;
-   try{out=B.apply(structuredClone(room),input,{at,gm:!pid,pid,items:api.items()});reason=''}
+   try{
+    if(pid&&(input.device19||'')!==(room.heroLinks?.[pid]||''))throw Error('Герой уже на другом устройстве.');
+    out=B.apply(structuredClone(room),input,{at,gm:!pid,pid,items:api.items()});reason=''
+   }
    catch(e){reason=e.message||'Операция отменена';if(!pid)return;out=room}
    if(['swapOffhand','act'].includes(input.kind)&&!reason&&api.undo){
     const {players,enemies,battle}=room;
@@ -27027,6 +27052,7 @@ function install(api){
   if(!t||!rid||stream)return;
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
+  if(!gm&&api.device?.())cmd.device19=api.device();
   if(t.phase==='deploy'&&(cmd.kind==='place'||cmd.kind==='ready')){
    if(!actor)return;
    try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
@@ -27094,7 +27120,7 @@ function install(api){
    if(at<t.min||(at<(t.watching===t.event?.id?t.watch:t.due)&&t.ack!==t.event?.id))return;
    cmd={kind:'tick'};
   }else if(at>=(t.due||0)){
-   if(t.phase==='cast'||t.phase==='announce')cmd={kind:'tick'};
+   if(t.phase==='cast'||t.phase==='announce'||B.obsoleteShadow46(t))cmd={kind:'tick'};
    else if(t.phase==='play'||t.phase==='dice'){
     const s=B.state(t),a=s.u[t.need?.actor||s.hero];
     const automatic=Object.values(t.autoIds||{}).includes(a?.id);
@@ -28310,7 +28336,7 @@ function persist(options = {}) {
     const room = S.net.roomId, player = S.net.playerId;
     const equipmentRevision='equipment-'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
     return runTransaction(ref(db, P.me()), cur => {
-        if(entering&&(entryToken!==options.entryToken||cur))return;
+        if(S.ui.roomReloading||(!cur&&!entering)||entering&&(entryToken!==options.entryToken||cur))return;
         // A benched GM hero has NO active player node. Never let a delayed
         // autosave recreate it after the Dashboard moved it to its reserve.
         if (GM_EMBED && !cur && !S.ui.gmNewHeroCreating) return;
@@ -29065,6 +29091,7 @@ function cityNightSummary46(){
     document.body.append(modal);cityNightTimer46=setTimeout(close,ms);
 }
 function subscribeWorld() {
+    listenForControl19();
     gbTurnSignal.reset();
     subscribeChapterTurn();
     watchStreamAudience(S.net.roomId).ready.catch(console.error);
@@ -34163,6 +34190,7 @@ const ACTIONS = {
     'church-no': () => { S.ui.churchAsk = '';S.ui.churchQuote=null;renderChurchAsk(); },
     'church-vault': () => { S.ui.churchVault = !S.ui.churchVault; renderChurch(S.ui.church); },
 
+    'login-code': codeLogin19,
     login: async () => {
         const room = $('login-room').value.trim().toUpperCase();
         const pass = $('login-pass').value.trim();
@@ -34172,8 +34200,19 @@ const ACTIONS = {
             const snap=await get(ref(db,`rooms/${room}/config`));
             if(token!==entryToken)return;
             if(snap.val()?.password&&snap.val().password!==pass)return failEntry(token,'Неверный пароль');
+            if(snap.exists()){
+                const id=preferred19(room,snap.val().tutorialGameId||'');
+                const current=(await get(ref(db,'rooms/'+room+'/heroLinks/'+id))).val()||'';
+                if(token!==entryToken)return;
+                if(current&&current!==lsGet(deviceKey19(room,id))){
+                    if(!confirm('Герой сейчас на другом устройстве. Запросить управление у ведущего?'))return failEntry(token,'');
+                    clearTimeout(entryDeadline);
+                    if(!await requestDevice19(id,token,false))return;
+                    awaitEntry(token);
+                }
+            }
             await boot(token,snap.exists()?null:pass);
-        }catch{failEntry(token);}
+        }catch(e){failEntry(token,e.message);}
     },
 
     'wait-turn':async()=>{
@@ -34242,7 +34281,7 @@ const ACTIONS = {
             scheduleRoomRender();
         }
     },
-    'change-room': () => { if(GM_EMBED){parent.postMessage({type:'gb-close-client',room:S.net.roomId},GrivensburgPanels.parentOrigin);return;}if(!entryComplete){failEntry(entryToken,'');return;}GrivensburgPanels.leaveRoom(LS.room); },
+    'change-room': () => { if(GM_EMBED){parent.postMessage({type:'gb-close-client',room:S.net.roomId},GrivensburgPanels.parentOrigin);return;}if(!entryComplete){failEntry(entryToken,'');return;}if(S.world.players?.[primary19()])clearChoice19(S.net.roomId);GrivensburgPanels.leaveRoom(LS.room); },
     'hard-reset': () => { if(GM_EMBED){toast('Герой мастера остаётся в партии до конца игры.');return;}if (confirm('Стереть героя и все данные?')) { localStorage.clear(); location.reload(); } },
     menu: () => openModal('menu-modal'),
     'close-modal': () => {
@@ -35418,6 +35457,166 @@ const HERO_CODE_FIELDS = [...new Set(['name','race','gender','cls','bio','gold',
     .filter(k => !k.startsWith('pending') && !['passiveChecks','tactical','rivenTickReceipt','fortuneGrant','breakawayResult','woundHitReceipt','woundTickReceipt','infectionHitReceipt','infectionEndReceipt','sicknessEndReceipt'].includes(k));
 const heroCodeData = p => Object.fromEntries(HERO_CODE_FIELDS.filter(k => p[k] !== undefined).map(k => [k,p[k]]));
 let heroCodeBusy = false;
+// A hero save is data, not authority to take over a seat. Only the GM
+// approves a short-lived request, which the receiving device must redeem.
+function regularHero19(room,id){
+ const p=room?.players?.[id];
+ return /^player_[a-zA-Z0-9_-]{1,80}$/.test(id)&&p&&!p.mercenary&&!p.isGmHero&&!p.isSpook&&
+   !room.world?.mercs?.[id]&&room.world?.gmPlayerId!==id?p:null;
+}
+function validRequest19(room,id,q){
+ const p=regularHero19(room,id);
+ return p&&q&&/^[a-f0-9]{32}$/.test(q.key)&&q.expires>CR.songNow()&&q.expires<=CR.songNow()+125000&&
+    q.game===(room.config?.tutorialGameId||'')&&q.restore===(room.world?.restoreId||'')&&
+    q.before===(room.heroLinks?.[id]||'')&&q.name===(p.name||'')&&q.cls===p.cls;
+}
+const primary19=()=>lsGet(LS.id)||S.net.playerId;
+const slotKey19=room=>'gb19:hero:'+room;
+const deviceKey19=(room,id)=>'gb19:control:'+JSON.stringify([room,id]);
+let device19='',entrySeed19=null,cancelTransfer19=null;
+function preferred19(room,game){
+ try{
+  const link=JSON.parse(lsGet(slotKey19(room)));
+  if(link?.game===game&&/^player_[a-zA-Z0-9_-]{1,80}$/.test(link.id))return link.id;
+ }catch{}
+ return primary19();
+}
+function clearChoice19(room){
+ try{localStorage.removeItem(slotKey19(room))}catch{}
+}
+function stableSeat19(v){
+ if(v&&typeof v==='object')return JSON.stringify(Object.keys(v).sort().map(k=>[k,stableSeat19(v[k])]));
+ return JSON.stringify(v);
+}
+// Only the unnamed, untouched default hero created by THIS visit can be
+// retired. Never touch a seat in a formation, a vault, a save or a transfer.
+function emptySeat19(room,id){
+ const p=regularHero19(room,id);
+ if(!p||!entrySeed19||entrySeed19.id!==id||p.name||p.bio||p.xp||p.gold!==10||
+    Object.values(p.inv||{}).length||Object.values(p.slots||{}).some(Boolean)||
+    room.heroLinks?.[id]||room.heroRequests?.[id]||stableSeat19(p)!==entrySeed19.initial)return false;
+ return ![room.battle,room.world,room.enemies,room.stream,room.log].some(x=>x&&JSON.stringify(x).includes(id))&&
+   Object.entries(room.players).every(([other,data])=>other===id||!JSON.stringify(data).includes(id));
+}
+function stopDevice19(){
+ if(S.ui.roomReloading)return;
+ S.net.ready=false;S.ui.roomReloading=true;clearTimeout(persistTimer);
+ try{sessionStorage.setItem('gb19:disconnected',S.net.roomId)}catch{}
+ GrivensburgPanels.leaveRoom(LS.room);
+}
+function listenForControl19(){
+ if(GM_EMBED)return;
+ const room=S.net.roomId,id=S.net.playerId;
+ onValue(ref(db,'rooms/'+room+'/heroLinks/'+id),snap=>{
+  if(room===S.net.roomId&&id===S.net.playerId&&(snap.val()||'')!==device19)stopDevice19();
+ });
+}
+function waitForDevice19(path,key,name){
+ return new Promise((resolve,reject)=>{
+  const box=document.createElement('dialog');
+  box.id='transfer19';box.setAttribute('aria-label','Ожидание ведущего');
+  box.style.cssText='margin:auto;width:min(360px,90vw);border:1px solid var(--bronze);border-radius:10px;background:var(--panel);color:var(--accent);padding:20px;text-align:center';
+  box.innerHTML='<h3>Смена устройства</h3><p style="margin:14px 0;line-height:1.55;overflow-wrap:anywhere"></p><button class="btn wide ghost">Отмена</button>';
+  box.querySelector('p').textContent='Герой «'+(name||'Без имени')+'». Скажите ведущему номер '+key.slice(-5).toUpperCase()+' и дождитесь подтверждения.';
+  (document.fullscreenElement||document.body).append(box);box.showModal();
+  let stop,done=false;
+  const timer=setTimeout(()=>finish('Ведущий не ответил. Повторите запрос.'),120000);
+  function finish(message){
+   if(done)return;done=true;
+   clearTimeout(timer);stop?.();box.remove();cancelTransfer19=null;
+   if(message)reject(Error(message));else resolve();
+  }
+  box.oncancel=e=>{e.preventDefault();finish('Передача отменена.')};
+  box.querySelector('button').onclick=cancelTransfer19=()=>finish('Передача отменена.');
+  stop=onValue(path,snap=>{
+   const op=snap.val();
+   if(op?.key!==key||op.status==='denied')finish('Запрос отклонён или устарел. Герой остался на прежнем устройстве.');
+   else if(op.status==='approved')finish('');
+  },()=>finish('Нет связи с комнатой.'));
+ });
+}
+async function requestDevice19(id,token,inside,origin=null){
+ const rid=S.net.roomId,root=ref(db,'rooms/'+rid),me=S.net.playerId;
+ const active=()=>entryToken===token&&rid===S.net.roomId&&!S.ui.roomReloading;
+ let stop,path,key;
+ try{
+  await new Promise((resolve,reject)=>{stop=onValue(root,resolve,reject)});
+  const room=(await get(root)).val(),p=regularHero19(room,id);
+  if(!active())return false;
+  clearTimeout(toast._t);$('toast').classList.remove('show');
+  if(!p||GM_EMBED)throw Error('В этой комнате нет такого героя игрока. Проверьте код и комнату.');
+  const game=room.config?.tutorialGameId||'',before=room.heroLinks?.[id]||'';
+  if(origin&&(origin.room!==rid||origin.game&&origin.game!==game))throw Error('Код от другой партии. Проверьте комнату.');
+  const local=deviceKey19(rid,id),slot=slotKey19(rid);
+  if(!lsSet(local,lsGet(local)||'')||!lsSet(slot,lsGet(slot)||''))throw Error('Освободите место в памяти браузера и повторите вход.');
+  const owns=before?lsGet(local)===before:id===primary19();
+  const choice=JSON.stringify({id,game});
+  if(inside&&!confirm('Переключиться на героя «'+(p.name||'Без имени')+'»? Будет использовано текущее состояние в комнате. Сохранение не заменит вашего героя.'))return false;
+  if(!owns){
+   key=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+   path=ref(db,'rooms/'+rid+'/heroRequests/'+id);
+   const q={key,before,game,restore:room.world?.restoreId||'',expires:CR.songNow()+120000,
+     name:p.name||'',cls:p.cls,status:'waiting'};
+   const sent=await firebaseRunTransaction(path,old=>{
+    if(!active()||old?.expires>CR.songNow()&&['waiting','approved'].includes(old.status))return;
+    return q;
+   },{applyLocally:false});
+   if(!sent.committed)throw Error('Для этого героя уже запрошена смена устройства.');
+   if(!active())return false;
+   await waitForDevice19(path,key,p.name);
+  }
+  if(!active())return false;
+  const desired=owns?before:key;
+  const previous=lsGet(slot)||'',oldKey=lsGet(local)||'';
+  if(!lsSet(local,desired)||!lsSet(slot,choice)||lsGet(local)!==desired||lsGet(slot)!==choice){
+    lsSet(local,oldKey);lsSet(slot,previous);throw Error('Браузер не сохранил вход. Проверьте настройки памяти.');
+  }
+  let tx;
+  try{
+   tx=await firebaseRunTransaction(root,cur=>{
+    if(!active()||!regularHero19(cur,id)||game!==(cur.config?.tutorialGameId||'')||
+       before!==(cur.heroLinks?.[id]||'')||room.world?.restoreId!==cur.world?.restoreId)return;
+    if(!owns){
+     const q=cur.heroRequests?.[id];
+     if(q?.key!==key||q.status!=='approved'||!validRequest19(cur,id,q))return;
+     delete cur.heroRequests[id];
+     (cur.heroLinks??={})[id]=key;
+     const t=cur.battle?.hf46;
+     if(t?.phase==='deploy')(t.seatRev??={})[id]=(t.seatRev[id]||0)+1;
+    }
+    if(inside&&me!==id&&emptySeat19(cur,me))delete cur.players[me];
+    return cur;
+   },{applyLocally:false});
+   if(!tx.committed)throw Error('Партия изменилась. Проверьте героя и повторите вход.');
+  }catch(error){lsSet(local,oldKey);lsSet(slot,previous);throw error}
+  if(!active())return false;
+  if(inside){
+   S.ui.roomReloading=true;S.net.ready=false;clearTimeout(persistTimer);
+   lsSet(LS.room,rid);GrivensburgPanels.rememberRoom();location.reload();
+  }
+  return true;
+ }finally{
+  stop?.();
+  if(path&&key)firebaseRunTransaction(path,q=>q?.key===key?null:undefined,{applyLocally:false}).catch(()=>{});
+ }
+}
+async function codeLogin19(){
+ if(GM_EMBED)return;
+ const rid=$('login-room').value.trim().toUpperCase(),password=$('login-pass').value.trim();
+ if(!rid)return toast('Введите название комнаты');
+ const raw=prompt('Вставьте код героя из этой комнаты:');if(!raw)return;
+ const {origin}=parseHeroCode(raw);
+ if(!origin||origin.room!==rid)return toast('Нужен код героя из этой комнаты. Обычное сохранение загружается из меню.',5000);
+ const token=beginEntry(rid);
+ try{
+  const cfg=(await get(ref(db,'rooms/'+rid+'/config'))).val();
+  if(token!==entryToken)return;
+  if(!cfg||cfg.password&&cfg.password!==password)return failEntry(token,'Проверьте комнату и пароль.');
+  clearTimeout(entryDeadline);
+  if(await requestDevice19(origin.player,token,false,origin)){awaitEntry(token);await boot(token)}
+ }catch(e){failEntry(token,e.message)}
+}
+
 
 function heroCodeBlock(room, playerId, importing = false) {
     const p = room?.players?.[playerId];
@@ -35510,7 +35709,7 @@ async function exportHeroCode() {
         const reason = heroCodeBlock(room, playerId); if (reason) throw Error(reason);
         const p = room.players[playerId];
         const payload = { kind:'grivensburg-hero', v:1, savedAt:Date.now(), data:{inv:[],slots:{},...heroCodeData(p)},
-            origin:{room:roomId,player:playerId,day:num(room.world?.day),battleNo:num(room.world?.battleNo),
+            origin:{room:roomId,player:playerId,game:room.config?.tutorialGameId||'',day:num(room.world?.day),battleNo:num(room.world?.battleNo),
                 battleOpen:!!room.world?.battleOpen,goldTransferId:p.goldTransferId || '',itemRevision:p.itemRevision || ''} };
         $('save-code').value = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         openModal('save-modal');
@@ -35563,7 +35762,13 @@ async function importHeroCode() {
         // Редкая ручная загрузка проверяет бой и игрока одной транзакцией.
         // Подписка прогревает кеш SDK; null никогда не превращается в новую комнату.
         await new Promise((resolve,reject) => { stop = onValue(roomRef, () => resolve(), reject); });
-        const room = (await get(roomRef)).val(), reason = heroCodeBlock(room, playerId, true);
+        const room = (await get(roomRef)).val();
+        const from=saved.origin;
+        if(from?.room===roomId&&from.player!==playerId&&Object.hasOwn(room?.players||{},from.player)){
+            if(GM_EMBED)throw Error('Для смены устройства откройте обычный клиент.');
+            return await requestDevice19(from.player,entryToken,true,from);
+        }
+        const reason = heroCodeBlock(room, playerId, true);
         if (reason) throw Error(reason);
         const current = room.players[playerId], baseline = JSON.stringify(current);
         const prepared = prepareHeroImport(saved, current, room.world || {}, roomId, playerId);
@@ -36088,7 +36293,7 @@ function showSheetGuide(){if(S.world.queue.length){checkBattleGuide43();return;}
 
 let entryToken=0,entryDeadline=0,stopItems=null,cancelMigration=null,entryComplete=false;
 function abandonEntry(){
-    ++entryToken;clearTimeout(entryDeadline);
+    cancelTransfer19?.();++entryToken;clearTimeout(entryDeadline);
     stopItems?.();stopItems=null;cancelMigration?.();cancelMigration=null;
 }
 function failEntry(token,message='Не удалось войти. Проверьте соединение и повторите попытку.'){
@@ -36150,6 +36355,18 @@ async function boot(token=beginEntry(S.net.roomId),waitingPass=null) {
         const [restored,guideGame]=await Promise.all(['world/restoreId','config/tutorialGameId'].map(path=>get(ref(db,'rooms/'+S.net.roomId+'/'+path))));
         if(token!==entryToken)return;
         const restoreId=restored.val()||'';
+        if(!GM_EMBED){
+            const game=guideGame.val()||'';
+            const id=preferred19(S.net.roomId,game);
+            const link=(await get(ref(db,'rooms/'+S.net.roomId+'/heroLinks/'+id))).val()||'';
+            if(token!==entryToken)return;
+            const local=lsGet(deviceKey19(S.net.roomId,id))||'';
+            if(link!==local&&(link||id!==primary19())){
+                if(!link)clearChoice19(S.net.roomId);
+                return failEntry(token,'Управление передано или партия изменилась. Войдите снова.');
+            }
+            device19=link;S.net.playerId=id;entrySeed19=null;
+        }
         levelAwardGame=guideGame.val()||restoreId;
         heroGuide.bind(S.net.roomId,guideGame.val(),GM_EMBED?'gm':'player:'+S.net.playerId);
         rememberRoomRestore(restoreId);
@@ -36158,6 +36375,9 @@ async function boot(token=beginEntry(S.net.roomId),waitingPass=null) {
         const mine = await get(ref(db, P.me()));
         if(token!==entryToken)return;
         const запись = mine.exists() ? mine.val() : null;
+        if (!запись&&!GM_EMBED&&(device19||S.net.playerId!==primary19())){
+            clearChoice19(S.net.roomId);return failEntry(token,'В сохранении нет переданного героя. Проверьте партию у ведущего.');
+        }
         if (!запись && restoreId && !String(restoreId).startsWith('fresh-') && lsGet(playerCacheKey())) {
             clearTimeout(entryDeadline);
             $('loading-text').textContent = 'Этого героя нет в загруженном сохранении комнаты. Попросите ведущего проверить код; локальная копия не перезапишет комнату.';
@@ -36220,6 +36440,7 @@ async function boot(token=beginEntry(S.net.roomId),waitingPass=null) {
             if(!initialSave?.committed || !accepted){
                 return failEntry(token,'Не удалось сохранить нового героя в комнате. Проверьте соединение и попробуйте войти ещё раз.');
             }
+            if(!GM_EMBED&&!сохранение&&!accepted.name)entrySeed19={id:S.net.playerId,initial:stableSeat19(accepted)};
             S.world.players = { ...S.world.players, [S.net.playerId]:accepted };
             S.ui.heroImportId = accepted.heroImportId || '';
         }
@@ -36352,6 +36573,15 @@ async function startGmEmbedded(token){
         lsSet(LS.id, S.net.playerId);
     }
     S.net.roomId = GrivensburgPanels.cachedRoom(LS.room);
+    try{
+        const lost=sessionStorage.getItem('gb19:disconnected');
+        if(lost){
+            sessionStorage.removeItem('gb19:disconnected');
+            $('login-room').value=lost;S.net.roomId='';
+            $('start-screen').style.display='flex';$('loading-screen').style.display='none';
+            toast('Управление героем передано на другое устройство.',6000);return;
+        }
+    }catch{}
     if (S.net.roomId) {
         $('loading-screen').style.display = 'flex';
         const token=beginEntry(S.net.roomId);boot(token).catch(()=>failEntry(token));
@@ -36418,7 +36648,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.18. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.19. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={
@@ -36431,7 +36661,7 @@ window.bardAudio46={
 document.addEventListener('gb46:refresh',window.GB46Core.onBardRoll('client',(actor,spell,cue)=>{
  if(actor===S.net.playerId)playSpellSound(spell,cue)
 }));
-window.GB46Net.install({role:'client',ref,db,onValue,tx:runTransaction,set,room:()=>S.net.ready?S.net.roomId:'',pid:()=>S.net.playerId,});
+window.GB46Net.install({role:'client',ref,db,onValue,tx:runTransaction,set,room:()=>S.net.ready?S.net.roomId:'',pid:()=>S.net.ready?S.net.playerId:'',device:()=>device19,});
 </script>
 
 <script id="hf07-numeric-input">

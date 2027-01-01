@@ -148,7 +148,10 @@ function install(api){
    const t=room?.battle?.hf46;
    if(!t||t.id!==input.bid||rid!==roomId||pid&&t.inbox?.[pid]?.id!==input.id)return;
    let out;undo=null;
-   try{out=B.apply(structuredClone(room),input,{at,gm:!pid,pid,items:api.items()});reason=''}
+   try{
+    if(pid&&(input.device19||'')!==(room.heroLinks?.[pid]||''))throw Error('Герой уже на другом устройстве.');
+    out=B.apply(structuredClone(room),input,{at,gm:!pid,pid,items:api.items()});reason=''
+   }
    catch(e){reason=e.message||'Операция отменена';if(!pid)return;out=room}
    if(['swapOffhand','act'].includes(input.kind)&&!reason&&api.undo){
     const {players,enemies,battle}=room;
@@ -210,6 +213,7 @@ function install(api){
   if(!t||!rid||stream)return;
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
+  if(!gm&&api.device?.())cmd.device19=api.device();
   if(t.phase==='deploy'&&(cmd.kind==='place'||cmd.kind==='ready')){
    if(!actor)return;
    try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
@@ -277,7 +281,7 @@ function install(api){
    if(at<t.min||(at<(t.watching===t.event?.id?t.watch:t.due)&&t.ack!==t.event?.id))return;
    cmd={kind:'tick'};
   }else if(at>=(t.due||0)){
-   if(t.phase==='cast'||t.phase==='announce')cmd={kind:'tick'};
+   if(t.phase==='cast'||t.phase==='announce'||B.obsoleteShadow46(t))cmd={kind:'tick'};
    else if(t.phase==='play'||t.phase==='dice'){
     const s=B.state(t),a=s.u[t.need?.actor||s.hero];
     const automatic=Object.values(t.autoIds||{}).includes(a?.id);

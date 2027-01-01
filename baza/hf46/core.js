@@ -158,10 +158,18 @@ function action(room,t,s,cmd,at,drink){
  t.last=null;t.announcement=null;t.preview=null;t.serial++;t.pending={...(drink?{drink}:{}),...(a==='revive'?{level:cmd.level}:{}),...(a==='double'&&cmd.secondTarget!=null?{secondTarget:cmd.secondTarget}:{}),...(a==='faithMana'&&cmd.mana!=null?{mana:cmd.mana}:{}),action:a,target,confirmMove:!!cmd.confirmMove,actor:s.hero,rolls:[],id:cmd.id};
  return resume(room,t,s,at);
 }
+// Only the host's accepted attack dice count as receipts, never a client command.
+const paidGuards46=p=>values(p.dice).filter(d=>d.kind==='attack'&&d.actor!==p.actor).map(d=>d.actor);
+function obsoleteShadow46(t){
+ const n=t.phase==='announce'?t.announcement:t.phase==='dice'?t.need:null;
+ if(n?.type!=='intercept'||!t.pending||n.target!==t.pending.actor)return false;
+ const u=state(t).u,g=u[n.actor];
+ return !!(g?.hidden&&g.t==='rogue'&&u[n.target]?.mark>0)
+}
 function resume(room,t,s,at){
  const p=t.pending,rolls=values(p.rolls);
  const math=[];
- const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
+ const r=D.step(clone(s),p.action,p.target,{onCalc:q=>math.push(q),rolls,paidGuards46:paidGuards46(p),drink:p.drink,arcana:p.arcana,mana:p.mana,level:p.level,secondTarget:p.secondTarget,fortune:p.fortune,confirmMove:p.confirmMove===true});
  require46(r,'Расчёт действия устарел');
  if(r.need){require46(r.need.index===rolls.length,'Порядок бросков нарушен');if(r.need.kind==='attack'){
    t.phase='announce';t.announcement={...r.need,at};t.due=at+(r.need.type==='intercept'?2700:2000);t.need=null;
@@ -296,7 +304,10 @@ function apply(room,cmd,ctx={}){
   t.autoDef??={};t.autoDef[who]=cmd.on===true;return room
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
- if(t.phase==='ready'){
+ if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
+  // Drop an unanswered HF46.19 prompt without spending a die.
+  t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
+ }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
   t.phase='play';t.awaitStart=null;t.launched=at;t.due=at+2100;t.camera={uid:cmd.id,mode:'action'};
   note(room,cmd.id,'В бой!',at)
@@ -375,7 +386,7 @@ function apply(room,cmd,ctx={}){
   // Replay the immutable tape to the next unsupplied die. This is a read-only
   // preview of exactly the same arithmetic resume() will eventually commit.
   const calculations=[];
-  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
+  const previewResult=D.step(s,t.pending.action,t.pending.target,{rolls:t.pending.rolls,paidGuards46:paidGuards46(t.pending),arcana:t.pending.arcana,secondTarget:t.pending.secondTarget,fortune:t.pending.fortune,confirmMove:t.pending.confirmMove,
     onCalc:r=>{
       // Replaying the tape also emits earlier intercepts and defenses.
       if(r.actor!==who||r.kind!==t.need.kind||r.raw!==roll.rawTotal)return;
@@ -436,7 +447,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.18 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.19 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -514,5 +525,5 @@ function onBardRoll(screen,play){
   if(cue)play(last.actor,spell,cue)
  }
 }
-g.GB46Core={place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
+g.GB46Core={obsoleteShadow46,place,finishSeats,onBardRoll,gmAdjust46,open,apply,reconcile,positions,scenarios,living,state,now,record};
 })(window);
