@@ -955,7 +955,7 @@ function border(c,show){
  line(c,[[565,890],[1035,890]],gradient(c,565,0,1035,0,['#c8995800','#d5b177','#c8995800']));
  diamond(c,800,890,5,'#261b15','#cfad71',1.6)
 }
-function gladeFloor(c,s,show){
+function gladeFloor(c,s,show,close){
  const {xx,yy,xs,ys}=plan;
  glade.background(c,s);
  for(const o of glade.props(s))glade.obstacle(c,o);
@@ -963,13 +963,13 @@ function gladeFloor(c,s,show){
  if(show){
   for(let i=0;i<xx.length;i++)line(c,[[xx[i],yy[0]],[xx[i],yy.at(-1)]],'#f2e1b974',1.4);
   for(const y of yy)line(c,[[xx[0],y],[xx.at(-1),y]],'#f2e1b974',1.4);
-  xs.forEach((x,i)=>text(c,A.name(i)[0],x,yy[0]-16,20,'#efcf98',40,3,true));
-  ys.forEach((y,i)=>{for(const x of [26,1574])text(c,i+1,x,y,20,'#efcf98',30,3,true)});
+  xs.forEach((x,i)=>text(c,A.name(i)[0],x,yy[0]-(close?26:16),close?30:20,'#efcf98',40,3,true));
+  ys.forEach((y,i)=>{for(const x of [26,1574])text(c,i+1,x,y,close?27:20,'#efcf98',30,3,true)});
   for(const o of s.glade.objects)for(const q of o.blocked)fillCell(c,A.xy(q.c,q.r),2,'#17162025',(o.key==='chair'||o.key.includes('Cover'))?'#A8E1CC9A':'#caa771a8',2)
  }
 }
-function floor(c,s,show){
- if(plan){gladeFloor(c,s,show);return}
+function floor(c,s,show,close){
+ if(plan){gladeFloor(c,s,show,close);return}
  const k=JSON.stringify([s.theme,s.ob,s.high,s.props,show,rows43]);
  let img=cache.get(k);
  if(!img){
@@ -1011,7 +1011,7 @@ function marks(c,m){
   const [x,y]=point(p);
   if(!occupied.has(p)){
    fillCell(c,p,1,'#eab75e25');
-   diamond(c,x,y,10,'#403328d0','#fdd99b',2.5);diamond(c,x,y,3,'#e9c479')
+   diamond(c,x,y,m.deployment?.mobile?(s.rows===7?13:16):10,'#403328d0','#fdd99b',m.deployment?.mobile?3.4:2.5);diamond(c,x,y,m.deployment?.mobile?4.4:3,'#e9c479')
   }else if(p!==s.u[s.hero]?.p){
    const col=A.at(s,p)[0]?.bad?'#ffae8990':'#92ffdf90';
    for(let dir of [-1,1])diamond(c,x+56*dir,y-10,4.8,col,'#1a1014',1.2)
@@ -1455,6 +1455,46 @@ function rainTop43(c,m){
  c.restore()
 }
 
+
+// Only the deployment map changes. The battle and its hit test still use the same projection.
+function deployToken(c,a,m){
+ const {seat,portraits,ready,mobile}=m.deployment;
+ const mine=a.id===seat&&!a.bad,col=mine?'#ffdf7a':a.bad?'#ff806b':'#78d9be';
+ const [x,y,w,h]=bounds(a.p),dense=h<82,medium=h<120;
+ const r=Math.min(mine?48:44,(h-(dense?14:medium?32:45))/2);
+ const [px,cy]=point(a.p),cx=px-(dense&&!mobile?33:0),midY=cy-(dense?0:medium?11:13);
+ const pic=a.bad?pics[a.t]:portraits?.get(a.variant)||(!a.variant?pics[a.t]:null);
+ c.save();
+ if(mine){
+  c.shadowColor='#ffb637';c.shadowBlur=15;
+  fillCell(c,a.p,2.5,'#ffd35d21','#ffe58b',5);
+  c.shadowBlur=0;halo(c,cx,cy,Math.min(88,h*.69),'#ffb428ae');
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   const ux=x+(dx===1?3:w-3),uy=y+(dy===1?3:h-3);
+   line(c,[[ux+dx*13,uy],[ux,uy],[ux,uy+dy*10]],'#fff6c8',5)
+  }
+ }else if(!a.bad)fillCell(c,a.p,2,'#5cffbb08',ready?.[a.id]?'#73dfafaa':'#91745577',2);
+ c.shadowColor=mine?'#ffb22e':'#110907';c.shadowBlur=mine?15:7;
+ dot(c,cx,midY,r+2,'#201216',mine?'#fff0a4':'#291616',mine?3:2);c.shadowBlur=0;
+ dot(c,cx,midY,r,'#21161a',col,3.6);
+ if(pic?.naturalWidth){
+  c.save();c.beginPath();c.arc(cx,midY,r-2,0,TAU);c.clip();
+  c.drawImage(pic,cx-r+2,midY-r+2,r*2-4,r*2-4);c.restore()
+ }else text(c,String(a.name||'?').slice(0,1),cx,midY,Math.min(33,r),ink,w-8);
+ if(mine){
+  const top=y+3;
+  line(c,[[cx-11,top],[cx,top+3],[cx+11,top],[cx,top+(dense?9:14)],[cx-11,top]],'#8b5d28',1,[],0,'#fff4b3')
+ }
+ if(!medium){
+  c.save();c.translate(cx+r*.73,midY+r*.7);
+  const width=a.hp>=100?46:35;
+  c.beginPath();c.roundRect(-width/2,-13,width,26,10);
+  paint(c,'#191112',col,2);text(c,a.hp,0,1,19,ink,width-5,0);c.restore()
+ }
+ if(!dense)text(c,a.name,cx,midY+r+(medium?13:18),mobile?(medium?22:25):21,mine?gold:ink,w-9,4,true);
+ if(dense&&!mobile)text(c,a.name,px+31,cy,17,mine?gold:ink,63,3,true);
+ c.restore()
+}
 function draw(c,m){
  if(!m?.s)return;
  if(!pending)prepare();
@@ -1469,7 +1509,7 @@ function draw(c,m){
  }
  if(!plan)glade?.reset(c.canvas);
  c.save();c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
- floor(c,s,m.grid!==false);
+ floor(c,s,m.grid!==false,m.deployment?.mobile);
  if(!plan&&m.effectPins&&s.cfg.chair!=null&&s.ob[s.cfg.chair]==='chair'){
   const p=s.cfg.chair,[x,y]=point(p);
   m.effectPins.push({x,y,w:CW/2-1,h:CH/2-1,who:A.name(p)+' · Кресло графа',
@@ -1480,10 +1520,13 @@ function draw(c,m){
  else if(m.anim)animate(c,{...m,plan:null});
  else{
   marks(c,m);parts(c,m.plan,s,m.time||0,m.action,m.target);
-  for(const a of A.alive(s))avatar(c,a,locate(a),s,m);
+  if(plan&&m.deployment?.portraits){
+   line(c,[[plan.xx[4],plan.yy[0]],[plan.xx[4],plan.yy.at(-1)]],'#ffdb97b8',2.6);
+   for(const a of A.alive(s))deployToken(c,a,m);
+  }else for(const a of A.alive(s))avatar(c,a,locate(a),s,m);
  }
  if(plan){
-  if(m.deployment)for(const a of A.alive(s).filter(a=>!a.bad)){
+  if(m.deployment&&!m.deployment.portraits)for(const a of A.alive(s).filter(a=>!a.bad)){
    const active=a.id===m.deployment.seat;
    fillCell(c,a.p,3,null,active?'#ffdc8d':m.deployment.ready?.[a.id]?'#65e6aa':'#80604a',active?5:2)
   }

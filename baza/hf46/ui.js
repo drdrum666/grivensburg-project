@@ -61,6 +61,231 @@ function effectsFor(a,s){
  if(!a.bad&&a.fear&&!(a.inspiringUntil>=round))give('fear','Вой',true,'−1 к атаке и защите, пока вожак жив и в сознании');
  return out
 }
+// Streamer-only. Timed from the return to playable input, never from the roll.
+function createTurnReminder46(root,wrap){
+ const doc=root.ownerDocument,panel=root.getElementById('audience')||wrap;
+ const box=doc.createElement('div'),text=doc.createElement('span'),style=doc.createElement('style');
+ box.id='turnReminder46';box.hidden=true;
+ box.setAttribute('role','status');box.setAttribute('aria-atomic','true');box.append(text);
+ style.textContent=`
+ #turnReminder46{
+   --unit:min(1vw,1.7777778dvh);position:absolute;left:50%;transform:translateX(-50%);
+   top:calc(50% - 16.54 * var(--unit));width:calc(96 * var(--unit));z-index:5;
+   pointer-events:none;user-select:none;text-align:center;white-space:nowrap;
+   font:700 calc(3.06 * var(--unit)) / 1.18 GBEndTurnBook,GBBook,Georgia,serif;
+   text-shadow:none;animation:turnGold46 2s ease-in-out infinite both
+ }
+ #turnReminder46 span{display:inline-block;max-width:100%;padding:.08em .1em .13em;color:#ffda67;
+   filter:drop-shadow(0 .043em .012em #4b2005) drop-shadow(0 .048em .065em #100a05) drop-shadow(0 0 .15em #ffa31766)}
+ @supports ((background-clip:text) or (-webkit-background-clip:text)){
+   #turnReminder46 span{background-image:linear-gradient(180deg,#fff9ca 14%,#fff0a3 35%,#ffda6f 49%,#ffbc3d 69%,#ffe590 83%);
+     -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.014em #ffd56a44}
+ }
+ @keyframes turnGold46{0%,86%,100%{opacity:0}17%,65%{opacity:1}}
+ @media(max-width:720px){#turnReminder46{font-size:calc(4.55 * var(--unit))}}
+ #turnReminder46 span{font-size:min(1em,calc(var(--unit) * var(--fit,4.55)))}
+ #wrap[data-mode=tactics] #turnReminder46{top:6%}
+ #aresult:not([hidden])~#turnReminder46,#arCard:not([hidden])~#turnReminder46{display:none}
+ @media(prefers-reduced-motion:reduce){#turnReminder46{animation:none}}
+ @media(forced-colors:active){#turnReminder46 span{color:CanvasText;filter:none;background:none}}`;
+ panel.append(style,box);
+ let key='',timer,label='',book=false;
+ function reveal(){
+  // The scene already brought this font in its common atlas. No request.
+  const src=g.GB46Offline?.src_inner429_4;
+  if(!book&&g.FontFace&&doc.fonts&&src?.startsWith('data:font/woff;base64,')){
+   book=true;
+   try{doc.fonts.add(new g.FontFace('GBEndTurnBook','url("'+src+'")',{weight:'700'}))}catch{}
+  }
+  text.style.setProperty('--fit',String(118/Array.from(label).length));
+  text.textContent=label;box.hidden=false;
+ }
+ return (t,s)=>{
+  const hero=s?.hero,a=s?.u?.[hero],head=s?.queue?.[0];
+  const idle=t?.phase==='play'&&!t.awaitStart&&!t.need&&!t.pending&&!s?.phaseOver&&!s?.reply&&
+    a?.hp>0&&!a.bad&&head?.id===hero&&!head.bonusAttack&&s.mainSpent===hero&&
+    !Object.values(t.autoIds||{}).includes(hero);
+  // Preview, camera, equipment and GM edits can all refresh the same turn.
+  const next=idle?JSON.stringify([t.id,t.scene,t.no,s.round,s.count,hero,a.turn]):'';
+  const line=idle?(a.name||'Игрок')+', закончите ход!':'';
+  if(next===key){
+   if(label!==line){label=line;if(!box.hidden)reveal()}
+   return
+  }
+  clearTimeout(timer);key=next;label=line;box.hidden=true;text.textContent='';
+  if(idle)timer=setTimeout(()=>{if(key===next)reveal()},7000)
+ }
+}
+
+// Mobile deployment is only a camera over the existing 1600 × 900 board.
+// Pointer coordinates are resolved by GB46Map.pick on the same transformed canvas.
+function createDeployCamera46(root,canvas,chooseCell,onLayout){
+ const field=canvas.parentElement,page=root.getElementById('page');
+ const media=matchMedia('(orientation:portrait) and (max-width:850px)');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const make=(parent,id,html)=>{
+  const el=document.createElement('div');el.id=id;el.innerHTML=html;parent.append(el);return el
+ };
+ const glyph=paths=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths+'"/></svg>';
+ const button=(id,label,icon)=>'<button type="button" id="'+id+'" title="'+label+'" aria-label="'+label+'">'+glyph(icon)+'</button>';
+ const bar=make(field,'dTools','<div>'+button('dLess','Отдалить','M4 12h16')+button('dMore','Приблизить','M4 12h16M12 4v16')+button('dFit','Всё поле','M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5 M8 9h8v6H8z')+'</div><button type="button" id="dGo"></button>');
+ const nav=make(page,'dNav','<div id="dMap" tabindex="0" role="slider" aria-label="Обзор поля" aria-valuemin="0" aria-valuemax="100"><div id="dSmall"><div id="dDots"></div><span id="dWindow"></span></div></div><div id="dTip">'+glyph('M11 4H2l3-3M2 4l3 3m5 8V7a2 2 0 0 1 4 0v5c.5-2.5 4-2.5 4 0 1.2-1.8 4-1 4 2v2l-3 7H9l-5-7c-1.1-2 1-4 3-2l3 3')+'<span id="dHint"></span></div>');
+ const el=id=>root.getElementById(id),map=el('dMap'),win=el('dWindow'),go=el('dGo'),dots=el('dDots');
+ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),pts=new Map();
+ let key='',W=0,H=0,base,lo,hi,cam={x:0,y:0,z:1},motion=0,origin,pinch,drag,mini=null,rightSide,level,ready=false;
+ const control=()=>!!key;
+ function updateHint(){
+  const other=cam.x>Math.max(2,(1600*cam.z-W)*.36)||cam.z<base*.75||cam.z>base*1.05;
+  if(other!==rightSide){
+   rightSide=other;
+   go.innerHTML=other?glyph('M21 12H3m7-7-7 7 7 7')+'К отряду':'К врагам'+glyph('M3 12h18m-7-7 7 7-7 7');
+   el('dTip').classList.toggle('reverse',other)
+  }
+  const label=cam.z<=lo+.001?'Коснитесь мини-карты для приближения':cam.z>base*1.05?'Двигайте поле одним пальцем':other?'Смахните вправо к отряду':ready?'Позиция подтверждена':'Смахните влево, чтобы увидеть врагов';
+  if(el('dHint').textContent!==label)el('dHint').textContent=label;
+  el('dLess').disabled=cam.z<=lo+.0001;el('dMore').disabled=cam.z>=hi-.0001
+ }
+ function limit(x,y,z){
+  z=clamp(z,lo,hi);
+  const bottom=900*z-H;
+  return {x:clamp(x,0,Math.max(0,1600*z-W)),y:bottom<0?bottom/2:clamp(y,Math.min(bottom,Math.max(0,level.yy[0]*z-H*.5)),bottom),z}
+ }
+ function render(x,y,z){
+  if(!key)return;
+  cam=limit(x,y,z);
+  canvas.style.transform='translate3d('+(-cam.x)+'px,'+(-cam.y)+'px,0) scale('+cam.z+')';
+  const frac=(v,b)=>clamp((v/cam.z-b[0])/(b.at(-1)-b[0]),0,1);
+  const a=frac(cam.x,level.xx),b=frac(cam.x+W,level.xx),c=frac(cam.y,level.yy),d=frac(cam.y+H,level.yy);
+  win.style.cssText='left:'+100*a+'%;width:'+100*(b-a)+'%;top:'+100*c+'%;height:'+100*(d-c)+'%';
+  map.setAttribute('aria-valuenow',Math.round(100*cam.x/Math.max(1,1600*cam.z-W)));
+  updateHint()
+ }
+ function stop(){cancelAnimationFrame(motion);motion=0}
+ function move(x,y,z,ms=290){
+  if(!key)return;
+  stop();const aim=limit(x,y,z),from=cam,at=performance.now();
+  if(!ms||reduced.matches)return render(aim.x,aim.y,aim.z);
+  function frame(n){
+   const t=clamp((n-at)/ms,0,1),k=1-(1-t)**3;
+   render(from.x+(aim.x-from.x)*k,from.y+(aim.y-from.y)*k,from.z+(aim.z-from.z)*k);
+   motion=t<1?requestAnimationFrame(frame):0
+  }
+  motion=requestAnimationFrame(frame)
+ }
+ function home(ms){move(0,900*base-H,base,ms)}
+ function right(ms){
+  const z=Math.min(base,W/Math.max(750,1600-level.xx[enemyStart]+16));
+  move(1600*z-W,900*z-H,z,ms)
+ }
+ let enemyStart=6;
+ function zoom(f,p){
+  const z=clamp(cam.z*f,lo,hi),k=z/cam.z;
+  if(z<=lo+.0001)return move(0,0,lo,180);
+  const v=p||{x:W/2,y:clamp(630*cam.z-cam.y,H*.45,H*.77)};
+  move((v.x+cam.x)*k-v.x,(v.y+cam.y)*k-v.y,z,p?0:175)
+ }
+ function clearGesture(){pts.clear();mini=null;field.classList.remove('is-dragging')}
+ function resize(){
+  if(!key)return;
+  const w=field.clientWidth,h=field.clientHeight;
+  if(!w||!h||W===w&&H===h)return;
+  const other=rightSide&&cam.z>lo+.002&&cam.z<base*1.05;
+  W=w;H=h;lo=Math.min(W/1600,H/900);
+  base=Math.max(lo,Math.min(W/(level.xx[4]+24),(H-58)/(900-level.yy[0]+45)));
+  hi=base*2.35;clearGesture();if(other)right(0);else home(0)
+ }
+ function close(){
+  if(!key)return;key='';stop();clearGesture();W=H=0;rightSide=undefined;
+  canvas.style.removeProperty('transform');dots.replaceChildren()
+ }
+ function sync(id,s,seat,isReady){
+  const p=g.WolfGladeView?.projection(s);
+  if(!media.matches||!p){close();return false}
+  const next=JSON.stringify([id,s.rows,seat]);
+  if(key!==next){close();key=next}
+  level=p;ready=isReady;
+  const living=A.alive(s);
+  enemyStart=Math.min(6,...living.filter(u=>u.bad).map(u=>A.X(u.p)));
+  el('dSmall').style.setProperty('--rows',s.rows);
+  dots.replaceChildren(...living.map(u=>{
+   const i=document.createElement('i');
+   i.className=u.id===seat?'mine':u.bad?'enemy':'ally';
+   i.style.left=(A.X(u.p)+.5)*100/A.W+'%';i.style.top=(A.Y(u.p)+.5)*100/s.rows+'%';return i
+  }));
+  resize();if(W)updateHint();return true
+ }
+ const local=e=>{const r=field.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+ function pair(){
+  const [p,q]=pts.values();return {cx:(p.x+q.x)/2,cy:(p.y+q.y)/2,d:Math.max(1,Math.hypot(p.x-q.x,p.y-q.y))}
+ }
+ function resetTouch(){
+  if(pts.size>1){drag=true;pinch={...pair(),...cam}}
+  else if(pts.size)origin={p:[...pts.values()][0],view:cam,time:performance.now()};
+  else field.classList.remove('is-dragging')
+ }
+ field.addEventListener('pointerdown',e=>{
+  if(!key||!W||e.button!==0||bar.contains(e.target)||mini!==null)return;
+  const moving=!!motion;stop();
+  field.setPointerCapture(e.pointerId);pts.set(e.pointerId,local(e));
+  if(pts.size===1){drag=moving;pinch=null}
+  resetTouch()
+ });
+ field.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  const p=local(e);pts.set(e.pointerId,p);
+  if(pts.size>=2){
+   const t=pair(),z=clamp(pinch.z*t.d/pinch.d,lo,hi);
+   render((pinch.cx+pinch.x)*z/pinch.z-t.cx,(pinch.cy+pinch.y)*z/pinch.z-t.cy,z);return
+  }
+  const dx=p.x-origin.p.x,dy=p.y-origin.p.y;
+  if(!drag&&Math.hypot(dx,dy)<7)return;
+  drag=true;field.classList.add('is-dragging');
+  render(origin.view.x-dx,origin.view.y-dy,origin.view.z)
+ });
+ function release(e){
+  if(!pts.has(e.pointerId))return;
+  const p=local(e),dx=p.x-origin.p.x,dy=p.y-origin.p.y;
+  pts.delete(e.pointerId);
+  if(pts.size){drag=true;resetTouch();return}
+  resetTouch();
+  if(e.type!=='pointerup')return;
+  if(!drag&&Math.hypot(dx,dy)<7)return chooseCell(e);
+  const dt=performance.now()-origin.time;
+  if(!pinch&&Math.abs(dx)>Math.max(40,W*.16)&&Math.abs(dx)>1.4*Math.abs(dy)&&dt<480&&Math.abs(dx)/dt>.32&&cam.z<=base*1.08&&cam.z>lo+.01){
+   if(dx<0)right(275);else home(275)
+  }
+ }
+ for(const kind of ['pointerup','pointercancel','lostpointercapture'])field.addEventListener(kind,release);
+ // Avoid Chromium treating the next button tap as a stop-fling gesture.
+ field.addEventListener('touchmove',e=>{if(key&&pts.size&&e.cancelable)e.preventDefault()},{passive:false});
+ field.addEventListener('contextmenu',e=>{if(key)e.preventDefault()});
+ field.addEventListener('wheel',e=>{
+  if(!key||e.ctrlKey||bar.contains(e.target))return;
+  e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){stop();render(cam.x+e.deltaX,cam.y,cam.z)}else zoom(Math.exp(clamp(-e.deltaY*.002,-.4,.4)),local(e))
+ },{passive:false});
+ function miniNav(e){
+  const r=el('dSmall').getBoundingClientRect(),u=clamp((e.clientX-r.left)/r.width,0,1);
+  const z=cam.z<base*.75?base:cam.z;
+  render((level.xx[0]+(level.xx.at(-1)-level.xx[0])*u)*z-W/2,z!==cam.z?900*z-H:cam.y,z)
+ }
+ map.addEventListener('pointerdown',e=>{
+  if(!key||e.button!==0||mini!==null||pts.size)return;
+  stop();mini=e.pointerId;map.setPointerCapture(mini);miniNav(e)
+ });
+ map.addEventListener('pointermove',e=>{if(mini===e.pointerId)miniNav(e)});
+ map.addEventListener('lostpointercapture',e=>{if(e.pointerId===mini)mini=null});
+ map.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(cam.x+(e.key==='ArrowLeft'?-1:1)*136*cam.z,cam.y,cam.z,140)}
+  if(e.key==='Home'){e.preventDefault();home()}if(e.key==='End'){e.preventDefault();right()}
+ });
+ go.onclick=()=>rightSide?home():right();
+ el('dLess').onclick=()=>zoom(1/1.28);el('dMore').onclick=()=>zoom(1.28);
+ el('dFit').onclick=()=>Math.abs(cam.z-lo)<.002?home():move(0,0,lo);
+ media.addEventListener('change',onLayout);
+ new ResizeObserver(resize).observe(field);
+ return {home,sync,close,control,portrait:()=>media.matches}
+}
+
 function create(api){
  const role=api.role,gm=role==='server'||role==='test',test=role==='test',stream=role==='streamer';
  const host=document.createElement('div');host.id='gb46-shell';host.translate=false;
@@ -82,6 +307,49 @@ function create(api){
  wrap.style.pointerEvents=stream?'none':'auto';mini.style.pointerEvents='auto';
  let mapOpen=false;
  let t,s,seat,pick,target,confirm=false,view,screen,shown='',token='',collapsed=false,lastSeen='',notifyTimer,locked=false,autoDef=false,stageFailed=false;
+ const portraits=new Map(),loading=new Map(),pendingSeats=new Map();
+ const camera=stream||test?null:createDeployCamera46(root,canvas,selectPoint,()=>{if(t?.phase==='deploy')paint()});
+ function loadFaces(heroes){
+  for(const h of heroes){
+   if(!h.variant||portraits.has(h.variant)||loading.has(h.variant))continue;
+   const img=new Image(),src=heroFace(h);
+   loading.set(h.variant,img);
+   img.onload=()=>{
+    loading.delete(h.variant);portraits.set(h.variant,img);
+    if(t?.phase==='deploy')board()
+   };
+   img.onerror=()=>{
+    if(g.GITHUB_URL&&!img.dataset.retried){
+     img.dataset.retried='1';
+     const url=new URL(src,g.GITHUB_URL).href;
+     if(img.src!==url){img.src=url;return}
+    }
+    loading.delete(h.variant)
+   };
+   img.src=src
+  }
+ }
+ const isMobile=()=>!!camera?.portrait()&&!!s&&!!g.WolfGladeView?.projection(s);
+ function reflectPending(){
+  if(t?.phase!=='deploy')return;
+  const button=side.querySelector('[data-k=ready]');if(!button)return;
+  const busy=pendingSeats.has(seat);
+  button.disabled=busy;button.setAttribute('aria-busy',String(busy));
+  button.textContent=busy?'Сохраняем…':t.ready?.[seat]?'Изменить позицию':'✓ Готово'
+ }
+ // A late completion from a different seat or fight cannot unlock a newer command.
+ async function sendSeat(msg){
+  const a=s?.u[seat];
+  if(!a||a.bad||a.hp<=0||stream||!gm&&api.pid()!==a.id)return;
+  if(pendingSeats.has(a.id))return notice('Дождитесь подтверждения позиции.');
+  const job={bid:t.id,ready:msg.kind==='ready'&&msg.on,rev:t.seatRev?.[a.id]||0};
+  pendingSeats.set(a.id,job);reflectPending();
+  try{await api.send({...msg,actor:a.id})}
+  catch(e){if(t?.id===job.bid&&t.phase==='deploy')notice(e.message)}
+  finally{
+   if(pendingSeats.get(a.id)===job){pendingSeats.delete(a.id);reflectPending()}
+  }
+ }
  const can=()=>!!s&&t?.phase==='play'&&(gm||api.pid()===s.hero);
  const actor=()=>s.u[t.phase==='deploy'?seat:t.need?.actor||s.hero];
  const actions=()=>can()?D.actions(s):[];
@@ -89,6 +357,7 @@ function create(api){
  function notice(txt){el('msg').textContent=txt;el('msg').hidden=false;clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>el('msg').hidden=true,3900)}
  function expand(){collapsed=false;if(t)paint()}
  function send(msg){
+   if(t?.phase==='deploy'&&(msg.kind==='place'||msg.kind==='ready'))return sendSeat(msg);
    if(locked||!t)return;
    const a=actor();locked=true;
    Promise.resolve(api.send({...msg,actor:a?.id})).catch(e=>notice(e.message)).finally(()=>{locked=false})
@@ -128,7 +397,7 @@ function create(api){
  function board(){
   if(!s||!view||wrap.hidden||wrap.classList.contains('command'))return;
   const c=canvas.getContext('2d');
-  const deployment=t.phase==='deploy'&&s.glade?{seat,ready:t.ready}:null;
+  const deployment=t.phase==='deploy'&&s.glade?{seat,ready:t.ready,portraits,mobile:isMobile()}:null;
   clearTip();
   T.draw(c,{...view,deployment,effectPins:stream&&t.phase!=='deploy'?tacticPins:null,time:performance.now()/1000});
   if(t.phase==='deploy'&&!deployment){
@@ -140,6 +409,7 @@ function create(api){
   }
  }
  const audience=stream?g.GB46Audience.create(api,{root,wrap,stage,strip,notice}):null;
+ const syncReminder=stream?createTurnReminder46(root,wrap):null;
  async function stageUpdate(){
   if(stream)return;
   if(!s||t.phase==='deploy'||stageFailed||!stream&&!test||test&&t.phase!=='anim')return;
@@ -157,7 +427,8 @@ function create(api){
   }catch(e){console.error('HF46 сцена',e);stageFailed=true;stage.hidden=true;notice('Киносцена недоступна. Включена тактическая карта.');board()}
  }
  function paint(){
-  if(!t||!s){wrap.hidden=mini.hidden=true;return}
+  if(!t||!s){camera?.close();wrap.hidden=mini.hidden=true;return}
+  if(t.phase!=='deploy'||collapsed||!isMobile())camera?.close();
   const deploy=t.phase==='deploy',a=actor(),heroes=B.living(s),ready=heroes.filter(x=>t.ready?.[x.id]).length;
   const owner=gm||a?.id===api.pid(),controls=can(),need=t.phase==='dice',moving=t.phase==='anim';
   const opts=actions();
@@ -173,6 +444,8 @@ function create(api){
   if(collapsed){mini.textContent=deploy?'Расстановка · '+ready+' / '+heroes.length:need&&owner?'Бросить кубики':'⚔ Действия';return}
   const dock=!stream&&!test&&!deploy&&!mapOpen&&act?.kind!=='cell';
   wrap.className=(dock?'command ':'')+(deploy?'deploy ':'')+(stream?'stream ':'')+(cinema?'cinematic':'');
+  const phone=deploy&&isMobile();
+  if(phone)wrap.classList.add('touchDeploy',gm?'manage':'personal');
   const phaseTitle=deploy?'Расстановка отряда':end?(s.won?'Победа':'Бой окончен'):need?(t.need.fortune?'Госпожа Удача':t.need.kind==='defense'?'Бросок защиты'+(s.glade&&t.need.cover?' · укрытие +1':''):['heal','royal'].includes(t.need.type)?D.names[t.need.type]:['song','march','inspiring'].includes(t.need.type)?'Бросок песни':'Бросок атаки'):s.title;
   header.innerHTML='<div class="heading"><span class="tag">'+(deploy?escape(s.title):'Раунд '+s.round+'　 /　'+escape(t.mode))+'</span><h1>'+escape(phaseTitle)+'</h1></div><div class="meter">'+(deploy?'Готовы '+ready+' из '+heroes.length:!end?name(a):'')+'</div>'+(stream?'':test?btn('reset','Новый бой','small'):btn('hide',gm?'Пульт':'К герою','quiet'));
   if(!stream&&!deploy&&!test)header.querySelector('[data-k=hide]').textContent='Отмена';
@@ -191,9 +464,32 @@ function create(api){
   board();
   audience?.update(t,s);
   if(deploy){
+   loadFaces(heroes);
    foot.innerHTML='<div class="roster" style="--num:'+heroes.length+'">'+heroes.map((q,i)=>btn('hero:'+i,face(q)+'<span class="seal '+(t.ready?.[q.id]?'ok">✓':'bad">×')+'</span><strong>'+name(q)+'</strong>','portrait '+(seat===q.id?'on':''),!gm||stream)).join('')+'</div>';
-   side.innerHTML=owner&&a?identity(a)+'<div class="line between"><div><span class="tag">Клетка</span><h2 class="gold">'+A.name(a.p)+'</h2></div><strong class="'+(t.ready?.[seat]?'ok':'muted')+'">'+(t.ready?.[seat]?'✓ Готово':'Выбор позиции')+'</strong></div><p class="hint">'+(t.ready?.[seat]?'Позиция подтверждена. Ждём остальных игроков.':'Нажмите на свободную клетку в первых четырёх столбцах. Можно оставить предложенную позицию.')+'</p>'+btn('ready',t.ready?.[seat]?'Изменить позицию':'✓  Готово',t.ready?.[seat]?'quiet':'main')+(gm?'<small>Выберите портрет, чтобы управлять героем с пульта.</small>':''):'<h2>Отряд занимает позиции</h2><p class="muted">Ожидаем подтверждения всех игроков.</p>';
-   return
+   const cards=foot.querySelectorAll('button.portrait');
+   if(heroes.length>6)foot.querySelector('.roster').classList.add('group');
+   cards.forEach((card,i)=>{
+    const q=heroes[i];
+    card.dataset.actor=q.id;
+    card.setAttribute('aria-pressed',String(q.id===seat));
+    card.title=q.name+' · '+A.name(q.p)+(t.ready?.[q.id]?' · Готово':'');
+    card.setAttribute('aria-label',card.title);
+    if(phone&&!gm&&q.id===seat)card.disabled=false
+   });
+   if(phone){
+    if(!gm)foot.insertAdjacentHTML('afterbegin','<div class="readyCount">Готовы <strong>'+ready+' из '+heroes.length+'</strong></div>');
+    const mine=owner&&a&&a.hp>0&&!a.bad,cl=mine?({warrior:'Воин',mage:'Маг',priest:'Жрец',rogue:'Разбойник',archer:'Лучник',bard:'Бард'})[a.t]:'';
+    const bar=mine?'<span class="life">♥</span> '+a.hp+'/'+a.max+(a.maxMP?'　<span class="magic">♦</span> '+a.mp+'/'+a.maxMP:''):'';
+    side.innerHTML=mine?'<button type="button" data-k="home" id="dSelf" aria-label="Показать героя на поле">'+face(a)+'<span class="dInfo"><strong>'+name(a)+'</strong><small>'+escape(cl)+'</small><span class="dStats">'+bar+'</span></span><span class="dPos"><span class="tag">Клетка</span><b>'+A.name(a.p)+'</b></span></button>'+btn('ready',t.ready?.[seat]?'Изменить позицию':'✓ Готово',t.ready?.[seat]?'quiet':'main'):'<div id="dSelf">Ожидаем расстановку отряда</div>';
+    if(gm&&seat){
+     const row=foot.querySelector('.roster'),card=foot.querySelector('.on');
+     if(card)row.scrollLeft=Math.max(0,card.offsetLeft+card.offsetWidth/2-row.clientWidth/2)
+    }
+    camera.sync(t.id,s,seat,!!t.ready?.[seat]);
+    reflectPending();return
+   }
+   side.innerHTML=owner&&a?identity(a)+'<div class="line between"><div><span class="tag">Клетка</span><h2 class="gold">'+A.name(a.p)+'</h2></div><strong class="'+(t.ready?.[seat]?'ok':'muted')+'">'+(t.ready?.[seat]?'✓ Готово':'Выбор позиции')+'</strong></div><p class="hint">'+(t.ready?.[seat]?'Позиция подтверждена. Ждём остальных игроков.':'Нажмите на свободную клетку в первых четырёх столбцах. Можно оставить предложенную позицию.')+'</p>'+btn('ready',t.ready?.[seat]?'Изменить позицию':'✓  Готово',t.ready?.[seat]?'quiet':'main')+(gm?'<small>Выберите героя на поле или нажмите на его портрет.</small>':''):'<h2>Отряд занимает позиции</h2><p class="muted">Ожидаем подтверждения всех игроков.</p>';
+   reflectPending();return
   }
   if(stream)return;
   if(!test&&act?.kind==='cell'){
@@ -246,6 +542,11 @@ function create(api){
  function choose(key){if(target!=null&&target!=='self')api.preview?.(null);pick=key;target=null;confirm=false;paint()}
  function update(data){
   let old=t;t=data;s=t?B.state(t):null;
+  syncReminder?.(t,s);
+  if(!t||t.phase!=='deploy'||old?.id!==t.id||old?.phase!=='deploy'){
+   camera?.close();pendingSeats.clear();
+   if(old?.phase==='deploy'||old?.id!==t?.id){clearTimeout(notifyTimer);el('msg').hidden=true}
+  }
   if(!t||t.phase==='ended'&&!test&&!(gm&&!s.won)){
    audience?.close();host.hidden=true;wrap.hidden=mini.hidden=true;screen?.destroy();screen=null;shown='';token='';return
   }
@@ -254,7 +555,14 @@ function create(api){
    mapOpen=false;collapsed=false;seat=gm?B.living(s).find(a=>!t.ready?.[a.id])?.id||B.living(s)[0]?.id:api.pid();
    shown='';stageFailed=false;T.prepare(s).then(board);
   }else if(!gm&&!stream)seat=api.pid();
-  if(t.phase==='deploy'&&gm&&t.ready?.[seat])seat=B.living(s).find(a=>!t.ready?.[a.id])?.id||seat;
+  if(t.phase==='deploy'){
+   const team=B.living(s);
+   // Keep a deliberately selected ready hero when somebody else moves.
+   if(gm&&(!team.some(a=>a.id===seat)||pendingSeats.get(seat)?.ready&&t.ready?.[seat]&&!old?.ready?.[seat]))
+    seat=team.find(a=>!t.ready?.[a.id])?.id||team.find(a=>a.id===seat)?.id||team[0]?.id;
+   if(!gm&&!stream&&!team.some(a=>a.id===seat))seat=undefined;
+   for(const [pid,job] of pendingSeats)if((t.seatRev?.[pid]||0)>job.rev)pendingSeats.delete(pid)
+  }
   const next=[t.id,t.phase,s.hero,s.count,t.serial,t.need?.id].join('/');
   if(token!==next){
    token=next;pick=null;target=null;confirm=false;side.scrollTop=0;
@@ -268,12 +576,23 @@ function create(api){
   collapsed=false;choose(key);return true
  }
  function trap(){return cell('trap')}
- canvas.addEventListener('click',e=>{
-  if(!s||!view||stream)return;
+ function selectHero(id){
+  if(stream||t?.phase!=='deploy'||!id||!B.living(s).some(h=>h.id===id))return;
+  if(gm){seat=id;paint()}
+  if(id===seat)camera?.home(0)
+ }
+ function selectPoint(e){
+  if(!s||!view||stream||!t||collapsed||wrap.hidden)return;
   let r=canvas.getBoundingClientRect(),q=T.pick((e.clientX-r.x)/r.width*1600,(e.clientY-r.y)/r.height*900,view);
   if(!q)return;
   if(t.phase==='deploy'){
-   if(t.ready?.[seat])return notice('Сначала измените готовность');
+   if(q.id){
+    const hit=s.u[q.id];
+    if(gm&&!hit.bad)return selectHero(hit.id);
+    return notice((hit.id===seat?'Ваш герой · ':'')+hit.name+' · '+A.name(q.p)+' · '+hit.hp+' HP')
+   }
+   if(!seat)return;
+   if(t.ready?.[seat])return notice('Сначала нажмите «Изменить позицию»');
    if(!seat||!B.positions(s,seat).includes(q.p))return notice('Выберите свободную клетку в первых четырёх столбцах');
    send({kind:'place',cell:q.p});return
   }
@@ -281,7 +600,8 @@ function create(api){
   const dest=o.kind==='cell'?q.p:q.id;
   if(!o.targets.includes(dest))return notice(o.kind==='cell'?'Выберите отмеченную клетку':'Выберите доступную цель');
   target=dest;if(o.kind==='actor')api.preview?.(dest);confirm=false;paint()
- });
+ }
+ canvas.addEventListener('click',e=>{if(!camera?.control())selectPoint(e)});
  root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   e.stopPropagation();if(b===mini)return expand();
@@ -290,8 +610,12 @@ function create(api){
   if(k==='hide'){if(!test&&t.phase!=='deploy'){pick=null;target=null}collapsed=true;paint();return}
   if(k==='reset')return api.reset?.();
   if(k==='log')return g.GB46Room.exportLog();
-  if(k==='hero'){seat=B.living(s)[+i].id;paint()}
-  if(k==='ready')send({kind:'ready',on:!t.ready?.[seat],cell:s.u[seat].p});
+  if(k==='hero')return selectHero(b.dataset.actor);
+  if(k==='home')return camera?.home();
+  if(k==='ready'){
+   if(t?.phase==='deploy'&&seat&&s.u[seat])send({kind:'ready',on:!t.ready?.[seat],cell:s.u[seat].p});
+   return
+  }
   if(k==='act')choose(i);
   if(k==='at'){target=actions().find(x=>x.id===pick).targets[+i];api.preview?.(target);confirm=false;paint()}
   if(k==='go'){
