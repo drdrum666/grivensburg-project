@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.21-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.22-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5118,8 +5118,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.21-TEST">
-<meta name="grivensburg-data-signature" content="1810aeb7f9e836a1987418fd692646489595ffd4fe6b45eeb6ff0c59de0bd773">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.22-TEST">
+<meta name="grivensburg-data-signature" content="4b2018b9dbc0525fe1c00b71ff1d7fd21cbbb3ea645032ed5a3235ba721c3afe">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -6859,7 +6859,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.21-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.22-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -24781,7 +24781,7 @@ function apply(room,cmd,ctx={}){
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
  if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
-  // Drop an unanswered HF46.21 prompt without spending a die.
+  // Drop an unanswered HF46.22 prompt without spending a die.
   t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
  }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
@@ -24923,7 +24923,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.21 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.22 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -26232,7 +26232,7 @@ function chevron(c,angle,r,accent){
 }
 // Keep the compact tactical flags. Hit regions use the same transform
 // as the token, including the reduced scale on a seven-row glade.
-const effectGlyph={intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+const effectGlyph={surrounded:'⊗',intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
 function flags46(c,a,s,pins){
  const rows=window.GB46UI.effectsFor(a,s);
  if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
@@ -26576,6 +26576,17 @@ function effectsFor(a,s){
   out.push({id,name,counter:n,tip:name+': '+desc+duration,kind:bad?'debuff':'buff'})
  }
  const f=a.facts||{};
+ // Mirror the melee contacts used by defenseModifier. Targeting alone is not contact.
+ if(!a.bad&&C?.isSurrounded){
+  const contacts=Object.values(s.u||{}).filter(e=>e.bad&&e.contact===a.id);
+  if(contacts.length>=C.SURROUND_CAP&&C.isSurrounded(a.id,contacts.map(e=>({
+    currentHP:e.hp,hp:e.hp,meleeContactId:e.contact,isRanged:e.isRanged
+  })))){
+   const muted=a.inspiringUntil>=round;
+   give('surrounded','Окружение',true,muted?'Штраф к защите подавлен песней «Бодрящий фон»':signed(C.SURROUND_DEF)+' к защите, пока в ближнем бою '+C.SURROUND_CAP+' противника');
+   if(muted)out[out.length-1].suppressed=true
+  }
+ }
  if(f.infectedWound?.left)give('infected_wound','Гнойная рана',true,'Риск болезни. Помогут Исцеляющий луч или Царский подхил',f.infectedWound.left);
  if(f.deepWound?.left)give('deep_wound','Глубокая рана',true,'Кровотечение. Лечится зельем здоровья или исцелением',f.deepWound.left);
  if(C?.sicknessActive(f,{day:s.day}))give('sickness','Болезнь',true,'Снижен максимум здоровья. Помогут храм или Царский подхил');
@@ -27320,9 +27331,12 @@ function install(api){
   if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
   const before=live;live=t;
+  // A confirmed newer revision can reach onValue before roomTx resolves.
+  // Only release the old command. Never retry a roll on a timer.
+  if(gm&&busy?.bid===t?.id&&busy?.bid&&t.rev>busy.rev)busy=false;
   if(t?.id!==before?.id){since=0;holdUntil=0;failed='';seen=''}if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
   document.documentElement.classList.toggle('hf46-on',active());
-  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
+  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()],t?.phase==='dice'&&t?.inbox?.[getPid()]?.id,t?.phase==='dice'&&t?.responses?.[getPid()]?.id].join('|');
   if(lastKey!==key){
    lastKey=key;
    view.update(t);
@@ -27407,7 +27421,9 @@ function install(api){
  }
  async function send(msg){
   const t=live,rid=roomId,pid=getPid();
-  if(!t||!rid||stream)return;
+  const isRoll=msg.kind==='roll';
+  const reject=message=>{view.notice(message);if(isRoll)return {rollError:message}};
+  if(!t||!rid||stream||!gm&&!pid){if(isRoll)return reject('Нет связи с комнатой. Проверьте подключение.');return}
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
   if(!gm&&api.device?.())cmd.device19=api.device();
@@ -27416,15 +27432,21 @@ function install(api){
    try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
    return
   }
-  if(gm){if(busy){view.notice('Команда уже выполняется. Дождитесь подтверждения.');return}busy=true;try{await commit(cmd,null)}catch(e){error(e)}finally{busy=false}return}
-  if(!pid)return;
+  if(gm){
+   if(busy)return reject('Предыдущая команда ещё выполняется. Повторите после подтверждения.');
+   busy=cmd;
+   try{await commit(cmd,null)}
+   catch(e){error(e);if(isRoll)return {rollError:!e.message||/^(set|permission_denied|maxretry)$/i.test(e.message)?'Бросок не принят. Проверьте подключение и повторите.':e.message}}
+   finally{if(busy===cmd)busy=false}
+   return
+  }
   try{
    const result=await api.tx(ref(db,path(rid)),v=>{
     if(v?.id!==cmd.bid||v.inbox?.[pid]||(v.phase!=='deploy'&&v.rev!==cmd.rev))return;
     return {...v,inbox:{...v.inbox,[pid]:cmd}};
    },{applyLocally:false});
-   if(!result.committed)view.notice('Проверьте текущее действие. Предыдущая команда ещё обрабатывается.')
-  }catch(e){error(e)}
+   if(!result.committed)return reject('Проверьте текущее действие. Предыдущая команда ещё обрабатывается.')
+  }catch(e){error(e);if(isRoll)return {rollError:'Не удалось отправить бросок. Проверьте подключение и повторите.'}}
  }
  async function pump(){
   if(!gm||!live||busy||!roomId||holdUntil>Date.now())return;
@@ -27493,10 +27515,10 @@ function install(api){
   }
   if(!cmd)return;
   if(!item)cmd={...cmd,bid:t.id,rev:t.rev,id:uid()};
-  busy=true;
-  try{await commit(cmd,who);failed=''}
+  busy=cmd;
+  try{await commit(cmd,who);if(busy===cmd)failed=''}
   catch(e){holdUntil=Date.now()+1200;if(failed!==e.message){failed=e.message;error(e)}}
-  finally{busy=false}
+  finally{if(busy===cmd)busy=false}
  }
  function bind(){
   const id=api.room()||'';
@@ -27593,7 +27615,8 @@ const Hero46 = (() => {
  const icons={retreat:'archer_escape',royal:'royal_top_up',rain:'fireball',meditate:'meditation',revive:'resurection',sneak:'no_target',secondWind:'second_wind',block:'total_defense',aggro:'aggro',charge:'aggro',hamstring:'hamstring',fire:'fireball',ice:'icebolt',spark:'fireball',heal:'healing_beam',prayer:'holly_deff',double:'double_shot',mark:'archer_target',song:'groovy_riff',faithMana:'true_faith',empower:'holly_arcane',empower50:'holly_arcane'};
  const glyph={attack:'⚔️',power:'🗡️',spin:'🌀',rain:'☄️',shadow:'🗡️',staff:'✦',pass:'✓',wait:'⌛'};
  const basics=['attack','dice','end-turn','wait-turn','bag-modal'];
- let snap='',snapshot=null,dlg=null,selected='',seen='',sending=false;
+ let snap='',snapshot=null,dlg=null,selected='',seen='';
+ const sending=new Set();
  function state(){
   if(!room()?.active())return null;
   const t=room().current;
@@ -27694,8 +27717,11 @@ const Hero46 = (() => {
     seen='';if(h.opts.find(o=>o.id===r.op)?.kind!=='self')act(h,r.op,true);return
    }
   }
+  if(h.dice&&dlg?.dataset.token===h.token)dlg.checkReceipt?.(h.t);
   if(h.dice&&seen!==h.t.need.id+(h.t.need.fixed?'!':'')){
    seen=h.t.need.id+(h.t.need.fixed?'!':'');
+   // An echo of our own pinned roll must not replace OK between pointerdown and click.
+   if(dlg?.dataset.token===h.token&&dlg.samePin?.(h.t.need.fixed))return;
    if(!Object.values(h.t.autoIds||{}).includes(pid)&&!(h.t.need.kind==='defense'&&h.t.autoDef?.[pid]))roll(h)
   }
  }
@@ -27705,9 +27731,19 @@ const Hero46 = (() => {
  }
  async function send(h,msg){
   if(!ready(h))return;
-  if(sending){room()?.view.notice('Предыдущая команда ещё выполняется. Повторите выбор.');return}
-  close();sending=true;
-  try{await room().send({...msg,actor:h.pid})}finally{sending=false}
+  if(msg.kind!=='roll'&&sending.has(h.token))return;
+  const panel=msg.kind==='roll'&&dlg?.dataset.token===h.token?dlg:null;
+  if(panel){
+   if(panel.waiting)return;
+   panel.setPending(true)
+  }else{close();sending.add(h.token)}
+  try{
+   const result=await room().send({...msg,actor:h.pid});
+   if(panel&&dlg===panel&&result?.rollError)panel.setPending(false,result.rollError)
+  }catch(err){
+   if(panel&&dlg===panel)panel.setPending(false,err.message);
+   else room()?.view.notice(err.message)
+  }finally{if(!panel)sending.delete(h.token)}
  }
 
  function labelFor(n){
@@ -27844,7 +27880,7 @@ const Hero46 = (() => {
   const {m,persist}=scratch(h);
   const targetable=!!n.canCancel&&!fortune;
   function leave(){
-   if(!targetable||m.typed||m.lock||sending)return close();
+   if(!targetable||m.typed||m.lock||sending.has(h.token))return close();
    if(!ready(h))return;
    reselect={pid:h.pid,id:t.id,op,need:n.id};
    room().preview(null);
@@ -27873,7 +27909,7 @@ const Hero46 = (() => {
   function manual(){
    const value=m.lock?m.value:field.value.trim();
    if(!C.parseRollInput(value,pair?'d10':'d20')){field.setCustomValidity(pair?'Введите два числа от 1 до 10 через пробел':'Введите число от 1 до 20');field.reportValidity();return}
-   if(sending||!ready(h))return;
+   if(panel.waiting||dlg!==panel||!ready(h))return;
    send(h,{kind:'roll',needId:n.id,input:value,...(m.choice?{boost:m.choice}:{})})
   }
   const auto=control(roller,'','',()=>{
@@ -27885,12 +27921,35 @@ const Hero46 = (() => {
   auto.append((fortune?'Перебросить · ':'Бросить за меня · ')+mode);
   const ok=control(roller,'yes','ОК',manual);ok.dataset.roll='manual';
   const back=targetable?control(body,'goBack','‹ Назад к целям',leave):null;
+  const panel=dlg,reason=node(body,'div','note warn');
+  reason.hidden=true;reason.setAttribute('role','status');
+  panel.samePin=pin=>!!pin&&m.lock&&m.value===pin.value&&m.choice===(pin.choice||'');
+  let priorResponse,tracked,watch;
+  panel.setPending=(on,error='')=>{
+    if(on){tracked=null;priorResponse=room()?.current?.responses?.[h.pid]?.id}
+    panel.waiting=on;
+    clearTimeout(watch);
+    if(on)watch=setTimeout(()=>{
+     if(dlg!==panel||!panel.waiting)return;
+     reason.hidden=false;reason.textContent='Ждём подтверждения броска. Проверьте связь с ведущим.'
+    },8000);
+    ok.textContent=on?'Отправка…':'ОК';
+    reason.hidden=!error;reason.textContent=error;
+    refresh()
+  };
+  panel.checkReceipt=state=>{
+    if(!panel.waiting)return;
+    const answer=state.responses?.[h.pid],msg=state.inbox?.[h.pid];
+    if(msg?.kind==='roll'&&msg.needId===n.id){tracked=msg.id;return}
+    if(answer?.error&&answer.id!==priorResponse)panel.setPending(false,answer.error);
+    else if(tracked&&!msg&&answer?.id!==tracked)panel.setPending(false,'Отправка прервалась. Повторите бросок тем же значением.')
+  };
   function refresh(){
-   field.readOnly=m.lock;field.setCustomValidity('');
-   const busy=m.lock||m.typed;
+   field.readOnly=m.lock||!!panel.waiting;field.setCustomValidity('');
+   const busy=panel.waiting||m.lock||m.typed;
    if(back)back.disabled=busy;
    auto.disabled=busy;
-   ok.disabled=!field.value.trim();
+   ok.disabled=!!panel.waiting||!field.value.trim();
    for(const b of body.querySelectorAll('.power,[data-keep]'))b.disabled=busy||b.hasAttribute('data-unavailable')
   }
   field.oninput=()=>{if(m.lock)return; m.value=field.value;m.typed=!!m.value.trim();persist();refresh()};
@@ -36988,7 +37047,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.21. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.22. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={

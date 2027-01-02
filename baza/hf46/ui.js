@@ -24,6 +24,17 @@ function effectsFor(a,s){
   out.push({id,name,counter:n,tip:name+': '+desc+duration,kind:bad?'debuff':'buff'})
  }
  const f=a.facts||{};
+ // Mirror the melee contacts used by defenseModifier. Targeting alone is not contact.
+ if(!a.bad&&C?.isSurrounded){
+  const contacts=Object.values(s.u||{}).filter(e=>e.bad&&e.contact===a.id);
+  if(contacts.length>=C.SURROUND_CAP&&C.isSurrounded(a.id,contacts.map(e=>({
+    currentHP:e.hp,hp:e.hp,meleeContactId:e.contact,isRanged:e.isRanged
+  })))){
+   const muted=a.inspiringUntil>=round;
+   give('surrounded','Окружение',true,muted?'Штраф к защите подавлен песней «Бодрящий фон»':signed(C.SURROUND_DEF)+' к защите, пока в ближнем бою '+C.SURROUND_CAP+' противника');
+   if(muted)out[out.length-1].suppressed=true
+  }
+ }
  if(f.infectedWound?.left)give('infected_wound','Гнойная рана',true,'Риск болезни. Помогут Исцеляющий луч или Царский подхил',f.infectedWound.left);
  if(f.deepWound?.left)give('deep_wound','Глубокая рана',true,'Кровотечение. Лечится зельем здоровья или исцелением',f.deepWound.left);
  if(C?.sicknessActive(f,{day:s.day}))give('sickness','Болезнь',true,'Снижен максимум здоровья. Помогут храм или Царский подхил');

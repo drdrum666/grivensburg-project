@@ -3,7 +3,7 @@
 <head><script>window.gbEnemyPortrait9=url=>String(url||'').replace(/assets\/enemy\/(fat_rat|rat_king|wolf|alfa_wolf|bandit|bandit_archer|bandit_boss)\.png/i,'assets/enemies/combat/$1.webp')</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Гривенсбург — Стример · HF46.21 TEST</title>
+    <title>Гривенсбург — Стример · HF46.22 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -849,7 +849,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.21-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.22-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -16543,8 +16543,8 @@ global.GrivensburgVFX={create,activateAudio,version:'1.2.0',approved:'lab-2.9.0 
 .round-preview{padding:14px 24px;border:1px solid #b69659;border-radius:6px;color:#e7ce9c;background:#201a15d9;font:600 28px Georgia,serif}
 
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.21-TEST">
-<meta name="grivensburg-data-signature" content="1810aeb7f9e836a1987418fd692646489595ffd4fe6b45eeb6ff0c59de0bd773">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.22-TEST">
+<meta name="grivensburg-data-signature" content="4b2018b9dbc0525fe1c00b71ff1d7fd21cbbb3ea645032ed5a3235ba721c3afe">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -20414,7 +20414,7 @@ color:#ffe3ae;font:700 clamp(15px,1.1vw,20px) Georgia,serif;padding:11px 20px;cu
         
         <div class="stream-header">
             <div class="stream-room-badge" id="streamRoomBadge" onclick="exitStreamRoom()" title="Выйти / сменить комнату">Комната: <span id="streamRoomName">...</span> ✖</div>
-            <div class="header-version">STREAM HF46.21 TEST</div>
+            <div class="header-version">STREAM HF46.22 TEST</div>
             <div class="header-title-container">
                 <h1 class="header-title">🏰 Старый Гривенсбург <span id="scenario-tag" class="scenario-tag">...</span></h1>
             </div>
@@ -29429,7 +29429,7 @@ function apply(room,cmd,ctx={}){
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
  if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
-  // Drop an unanswered HF46.21 prompt without spending a die.
+  // Drop an unanswered HF46.22 prompt without spending a die.
   t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
  }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
@@ -29571,7 +29571,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.21 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.22 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -30880,7 +30880,7 @@ function chevron(c,angle,r,accent){
 }
 // Keep the compact tactical flags. Hit regions use the same transform
 // as the token, including the reduced scale on a seven-row glade.
-const effectGlyph={intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
+const effectGlyph={surrounded:'⊗',intercepted:'↯',trap:'×',hamstring:'✂',king:'♛',hunterMark:'◎',frostbite:'❄',burn:'✦',shield:'◆',disorientation:'×',stun:'✷',presence:'◉',stealth:'◌',taunt:'Агр',wolf_grip:'×',riven_wound_bleed:'♦',song:'♪',god_protection:'✚',god_wisdom:'✧',inspiring_riff:'♫',fortune:'☆',fury:'✦',fear:'↓'};
 function flags46(c,a,s,pins){
  const rows=window.GB46UI.effectsFor(a,s);
  if(a.pinnedTo)rows.push({id:'grip',name:'Терзание',tip:'Терзание: вожак удерживает героя до освобождения',kind:'buff'});
@@ -31224,6 +31224,17 @@ function effectsFor(a,s){
   out.push({id,name,counter:n,tip:name+': '+desc+duration,kind:bad?'debuff':'buff'})
  }
  const f=a.facts||{};
+ // Mirror the melee contacts used by defenseModifier. Targeting alone is not contact.
+ if(!a.bad&&C?.isSurrounded){
+  const contacts=Object.values(s.u||{}).filter(e=>e.bad&&e.contact===a.id);
+  if(contacts.length>=C.SURROUND_CAP&&C.isSurrounded(a.id,contacts.map(e=>({
+    currentHP:e.hp,hp:e.hp,meleeContactId:e.contact,isRanged:e.isRanged
+  })))){
+   const muted=a.inspiringUntil>=round;
+   give('surrounded','Окружение',true,muted?'Штраф к защите подавлен песней «Бодрящий фон»':signed(C.SURROUND_DEF)+' к защите, пока в ближнем бою '+C.SURROUND_CAP+' противника');
+   if(muted)out[out.length-1].suppressed=true
+  }
+ }
  if(f.infectedWound?.left)give('infected_wound','Гнойная рана',true,'Риск болезни. Помогут Исцеляющий луч или Царский подхил',f.infectedWound.left);
  if(f.deepWound?.left)give('deep_wound','Глубокая рана',true,'Кровотечение. Лечится зельем здоровья или исцелением',f.deepWound.left);
  if(C?.sicknessActive(f,{day:s.day}))give('sickness','Болезнь',true,'Снижен максимум здоровья. Помогут храм или Царский подхил');
@@ -44661,9 +44672,12 @@ function install(api){
   if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
   const before=live;live=t;
+  // A confirmed newer revision can reach onValue before roomTx resolves.
+  // Only release the old command. Never retry a roll on a timer.
+  if(gm&&busy?.bid===t?.id&&busy?.bid&&t.rev>busy.rev)busy=false;
   if(t?.id!==before?.id){since=0;holdUntil=0;failed='';seen=''}if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
   document.documentElement.classList.toggle('hf46-on',active());
-  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
+  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()],t?.phase==='dice'&&t?.inbox?.[getPid()]?.id,t?.phase==='dice'&&t?.responses?.[getPid()]?.id].join('|');
   if(lastKey!==key){
    lastKey=key;
    view.update(t);
@@ -44748,7 +44762,9 @@ function install(api){
  }
  async function send(msg){
   const t=live,rid=roomId,pid=getPid();
-  if(!t||!rid||stream)return;
+  const isRoll=msg.kind==='roll';
+  const reject=message=>{view.notice(message);if(isRoll)return {rollError:message}};
+  if(!t||!rid||stream||!gm&&!pid){if(isRoll)return reject('Нет связи с комнатой. Проверьте подключение.');return}
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
   if(!gm&&api.device?.())cmd.device19=api.device();
@@ -44757,15 +44773,21 @@ function install(api){
    try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
    return
   }
-  if(gm){if(busy){view.notice('Команда уже выполняется. Дождитесь подтверждения.');return}busy=true;try{await commit(cmd,null)}catch(e){error(e)}finally{busy=false}return}
-  if(!pid)return;
+  if(gm){
+   if(busy)return reject('Предыдущая команда ещё выполняется. Повторите после подтверждения.');
+   busy=cmd;
+   try{await commit(cmd,null)}
+   catch(e){error(e);if(isRoll)return {rollError:!e.message||/^(set|permission_denied|maxretry)$/i.test(e.message)?'Бросок не принят. Проверьте подключение и повторите.':e.message}}
+   finally{if(busy===cmd)busy=false}
+   return
+  }
   try{
    const result=await api.tx(ref(db,path(rid)),v=>{
     if(v?.id!==cmd.bid||v.inbox?.[pid]||(v.phase!=='deploy'&&v.rev!==cmd.rev))return;
     return {...v,inbox:{...v.inbox,[pid]:cmd}};
    },{applyLocally:false});
-   if(!result.committed)view.notice('Проверьте текущее действие. Предыдущая команда ещё обрабатывается.')
-  }catch(e){error(e)}
+   if(!result.committed)return reject('Проверьте текущее действие. Предыдущая команда ещё обрабатывается.')
+  }catch(e){error(e);if(isRoll)return {rollError:'Не удалось отправить бросок. Проверьте подключение и повторите.'}}
  }
  async function pump(){
   if(!gm||!live||busy||!roomId||holdUntil>Date.now())return;
@@ -44834,10 +44856,10 @@ function install(api){
   }
   if(!cmd)return;
   if(!item)cmd={...cmd,bid:t.id,rev:t.rev,id:uid()};
-  busy=true;
-  try{await commit(cmd,who);failed=''}
+  busy=cmd;
+  try{await commit(cmd,who);if(busy===cmd)failed=''}
   catch(e){holdUntil=Date.now()+1200;if(failed!==e.message){failed=e.message;error(e)}}
-  finally{busy=false}
+  finally{if(busy===cmd)busy=false}
  }
  function bind(){
   const id=api.room()||'';
@@ -48447,7 +48469,7 @@ window.addEventListener('resize',updateViewerSample);
 function musicPlaybackVolume(){return Math.max(0,Math.min(1,(S.music?.volume??.6)*(viewerRole==='broadcast'?1:screenPrefs().volume/100)))}
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.21. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.22. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',window.GB46Core.onBardRoll('streamer',(actor,spell,cue)=>{

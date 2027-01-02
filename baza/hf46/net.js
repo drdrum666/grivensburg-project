@@ -123,9 +123,12 @@ function install(api){
   if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
   const before=live;live=t;
+  // A confirmed newer revision can reach onValue before roomTx resolves.
+  // Only release the old command. Never retry a roll on a timer.
+  if(gm&&busy?.bid===t?.id&&busy?.bid&&t.rev>busy.rev)busy=false;
   if(t?.id!==before?.id){since=0;holdUntil=0;failed='';seen=''}if(t&&before?.id!==t.id&&active())document.dispatchEvent(new Event('gb46:deploy'));
   document.documentElement.classList.toggle('hf46-on',active());
-  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()]].join('|');
+  const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()],t?.phase==='dice'&&t?.inbox?.[getPid()]?.id,t?.phase==='dice'&&t?.responses?.[getPid()]?.id].join('|');
   if(lastKey!==key){
    lastKey=key;
    view.update(t);
@@ -210,7 +213,9 @@ function install(api){
  }
  async function send(msg){
   const t=live,rid=roomId,pid=getPid();
-  if(!t||!rid||stream)return;
+  const isRoll=msg.kind==='roll';
+  const reject=message=>{view.notice(message);if(isRoll)return {rollError:message}};
+  if(!t||!rid||stream||!gm&&!pid){if(isRoll)return reject('Нет связи с комнатой. Проверьте подключение.');return}
   let actor=gm?msg.actor:pid;
   const cmd={...msg,actor,bid:t.id,rev:t.rev,seatRev:t.seatRev?.[actor]||0,id:uid()};
   if(!gm&&api.device?.())cmd.device19=api.device();
@@ -219,15 +224,21 @@ function install(api){
    try{await selectSeat(cmd,rid,pid)}catch(e){error(e)}
    return
   }
-  if(gm){if(busy){view.notice('Команда уже выполняется. Дождитесь подтверждения.');return}busy=true;try{await commit(cmd,null)}catch(e){error(e)}finally{busy=false}return}
-  if(!pid)return;
+  if(gm){
+   if(busy)return reject('Предыдущая команда ещё выполняется. Повторите после подтверждения.');
+   busy=cmd;
+   try{await commit(cmd,null)}
+   catch(e){error(e);if(isRoll)return {rollError:!e.message||/^(set|permission_denied|maxretry)$/i.test(e.message)?'Бросок не принят. Проверьте подключение и повторите.':e.message}}
+   finally{if(busy===cmd)busy=false}
+   return
+  }
   try{
    const result=await api.tx(ref(db,path(rid)),v=>{
     if(v?.id!==cmd.bid||v.inbox?.[pid]||(v.phase!=='deploy'&&v.rev!==cmd.rev))return;
     return {...v,inbox:{...v.inbox,[pid]:cmd}};
    },{applyLocally:false});
-   if(!result.committed)view.notice('Проверьте текущее действие. Предыдущая команда ещё обрабатывается.')
-  }catch(e){error(e)}
+   if(!result.committed)return reject('Проверьте текущее действие. Предыдущая команда ещё обрабатывается.')
+  }catch(e){error(e);if(isRoll)return {rollError:'Не удалось отправить бросок. Проверьте подключение и повторите.'}}
  }
  async function pump(){
   if(!gm||!live||busy||!roomId||holdUntil>Date.now())return;
@@ -296,10 +307,10 @@ function install(api){
   }
   if(!cmd)return;
   if(!item)cmd={...cmd,bid:t.id,rev:t.rev,id:uid()};
-  busy=true;
-  try{await commit(cmd,who);failed=''}
+  busy=cmd;
+  try{await commit(cmd,who);if(busy===cmd)failed=''}
   catch(e){holdUntil=Date.now()+1200;if(failed!==e.message){failed=e.message;error(e)}}
-  finally{busy=false}
+  finally{if(busy===cmd)busy=false}
  }
  function bind(){
   const id=api.room()||'';
