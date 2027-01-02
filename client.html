@@ -20,7 +20,7 @@ body:not(:has(#gb46-hero-dialog[open])) #combat-actions .defense-reroll::after{
 }
 @media(prefers-reduced-motion:reduce){#combat-actions .defense-reroll::after{animation:none!important}}
 </style>
-<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.22-TEST</title>
+<title>Гривенсбург — Клиент · FIX33.1-R16.4-A1-HF46.23-TEST</title>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -5118,8 +5118,8 @@ body.gm-inventory #combat-actions{display:none!important}
 .gvfx-client-host .gvfx-card{box-sizing:border-box!important;transform:none!important;transition:none!important}
 .gvfx-client-host .doll-face.gvfx-surface{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 </style>
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.22-TEST">
-<meta name="grivensburg-data-signature" content="4b2018b9dbc0525fe1c00b71ff1d7fd21cbbb3ea645032ed5a3235ba721c3afe">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.23-TEST">
+<meta name="grivensburg-data-signature" content="6eccda9e358ce4b449152ca723fb2aba0ed8df46cec1ea8aa0e191127b3fe458">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -6859,7 +6859,7 @@ w.GrivensburgScreen={read,set,clean,overrides,independent,setIndependent,reset,s
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.22-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.23-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -24781,7 +24781,7 @@ function apply(room,cmd,ctx={}){
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
  if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
-  // Drop an unanswered HF46.22 prompt without spending a die.
+  // Drop an unanswered HF46.23 prompt without spending a die.
   t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
  }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
@@ -24923,7 +24923,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.22 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.23 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -27328,9 +27328,18 @@ function install(api){
 
  function refresh(t){
   if(gm&&t?.id&&recentBattle?.battle!==t.id)recentBattle=null;
-  if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
+  // Victory is authoritative even when a view cannot paint or a log cannot be exported.
   const before=live;live=t;
+  if(gm&&t?.phase==='ended'&&(before?.phase!=='ended'||before.id!==t.id)){
+   const rid=roomId;
+   setTimeout(()=>{
+    if(roomId!==rid||live?.id!==t.id||live.phase!=='ended')return;
+    if(B.state(live).won)api.victory?.();else api.defeat?.(live)
+   },120);
+   try{recentBattle=B.record(t)}
+   catch(e){recentBattle=null;console.warn('HF46: ошибка экспорта боя',e.message)}
+  }
   // A confirmed newer revision can reach onValue before roomTx resolves.
   // Only release the old command. Never retry a roll on a timer.
   if(gm&&busy?.bid===t?.id&&busy?.bid&&t.rev>busy.rev)busy=false;
@@ -27339,11 +27348,15 @@ function install(api){
   const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()],t?.phase==='dice'&&t?.inbox?.[getPid()]?.id,t?.phase==='dice'&&t?.responses?.[getPid()]?.id].join('|');
   if(lastKey!==key){
    lastKey=key;
-   view.update(t);
+   try{view.update(t)}catch(e){
+    if(t?.phase!=='ended'||!B.state(t).won)throw e;
+    // A failed teardown must not leave the battlefield above the reward panel.
+    if(view.root?.host)view.root.host.hidden=true;
+    console.warn('HF46: закрытие поля после победы',e.message)
+   }
    try{feedback46(t,before)}catch(e){console.warn('Feedback',e.message)}
    syncFormat();
    document.dispatchEvent(new Event('gb46:refresh'));
-   if(gm&&t?.phase==='ended'&&before?.phase!=='ended')setTimeout(()=>{if(live?.id===t.id&&live.phase==='ended'){if(B.state(t).won)api.victory?.();else api.defeat?.(t)}},120)
   }
   if(t&&(before?.id!==t.id||before?.camera?.uid!==t.camera?.uid||before?.phase!==t.phase&&t.phase==='ended')){
    if(stream&&t.camera?.mode)view.root.querySelector('[data-mode="'+(t.camera.mode==='tactics'?'tactics':'action')+'"]')?.click();
@@ -37047,7 +37060,7 @@ function subscribeClientVfx(){
 
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.22. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.23. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 window.bardAudio46={

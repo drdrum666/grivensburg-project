@@ -7,7 +7,7 @@
 <style>
 #gb46-hero-dialog::backdrop{background:transparent}
 </style>
-<title>Гривенсбург — Ведущий · HF46.22 TEST</title>
+<title>Гривенсбург — Ведущий · HF46.23 TEST</title>
     <style>
 input[type=number]{appearance:textfield!important;-moz-appearance:textfield!important;-webkit-appearance:none!important;}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;display:none!important;margin:0!important;}
@@ -5539,7 +5539,7 @@ window.shopsDB = {
    1. КОНСТАНТЫ ПРАВИЛ  (раздел 3 ТЗ)
    ========================================================================== */
 
-var BUILD = 'FIX33.1-R16.4-A1-HF46.22-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
+var BUILD = 'FIX33.1-R16.4-A1-HF46.23-TEST'; /* R16.4-A1-INT1: локальный перехват GAME45; совместимость с Клиентом/Стримером A1 сохранена. */
 var VERSION = 'engine-1.13.0-fix33'; /* Общие боевые правила, временные ресурсы и мирные перезарядки. */
 
 /* Пороги броска. Численно одинаковы для 2d10 и d20 (раздел 3). */
@@ -12946,8 +12946,8 @@ g.CombatPresentation={rollInfo45,defLine45,describe,key,pairInContact,animalKind
 .gm-roll-actions{display:flex;flex-wrap:wrap;gap:10px}.gm-roll-actions button{flex:1;min-height:42px;justify-content:center}.gm-roll-error{min-height:1.4em;color:#edaaa0;font-size:14px}
 </style>
 <meta name="grivensburg-gm-hotfix" content="HF45-P2-RAF">
-<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.22-TEST">
-<meta name="grivensburg-data-signature" content="4b2018b9dbc0525fe1c00b71ff1d7fd21cbbb3ea645032ed5a3235ba721c3afe">
+<meta name="grivensburg-build" content="FIX33.1-R16.4-A1-HF46.23-TEST">
+<meta name="grivensburg-data-signature" content="6eccda9e358ce4b449152ca723fb2aba0ed8df46cec1ea8aa0e191127b3fe458">
 <script id="gb-cache-check15">
 // Check a fresh manifest once per visit. Never reload a running game automatically.
 (() => {
@@ -18510,7 +18510,7 @@ body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{
 @media(max-height:280px){body>#battleModal:has(.gb-brief).gb-viewport-modal>.modal{overflow:auto!important}#battleModal:has(.gb-brief) #battleModalContent{flex:none}}
 </style>
     <style id="gb-level-colours15">
-/* HF46.22 · Difficulty. Existing modal, encounter data and hit boxes. */
+/* HF46.23 · Difficulty. Existing modal, encounter data and hit boxes. */
 :is(#battleModal,#streamerDiffModal) :is([data-level="easy"],.diff-card.easy){
  --lv-art:url('assets/gear/spells/double_shot.webp');--lv-ink:#c0f799;--lv-edge:#69964b;--lv-wash:#598d2c;--lv-base:#172817;--lv-halo:#92df5f6b}
 :is(#battleModal,#streamerDiffModal) :is([data-level="normal"],.diff-card.normal){
@@ -18598,7 +18598,7 @@ body #battleModal .modal .gb-brief .gb-levels button[data-level][aria-pressed=tr
                 <button id="musNowTop" class="now" type="button" title="Открыть плеер" onclick="gbR16OpenPlayer()">Тишина</button>
             </div>
         </div>
-        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.22 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
+        <h1 class="header-title">🏰 Старый Гривенсбург <span class="version-tag">HF46.23 TEST</span></h1><div class="gm-device-switch" aria-label="Вид дашборда"><button data-device="pc" onclick="setGmDevice('pc')">ПК</button><button data-device="phone" onclick="setGmDevice('phone')">Телефон</button></div><div class="room-badge" onclick="resetDashboard()" title="Выйти">Комната: <span id="current-room-id" class="room-id-high">...</span> ✖</div><div class="gm-camera-pair" id="pc-cameras" role="group" aria-label="Камера для всей комнаты">
             <button id="pc-tactics" type="button" data-gm-tactics aria-pressed="false" onclick="toggleRoomTactics()">Тактика</button>
             <button id="pc-action" type="button" data-gm-action aria-pressed="false" onclick="toggleRoomAction()">Экшн</button><div class="gb-format" role="group" aria-label="Результат броска"><button type="button" data-roll-format="card" onclick="window.GB46Room?.rollFormat('card')" aria-pressed="false">Карточка</button><button type="button" data-roll-format="line" onclick="window.GB46Room?.rollFormat('line')" aria-pressed="false">Таблица</button><button type="button" data-roll-format="combo" onclick="window.GB46Room?.rollFormat('combo')" aria-pressed="false">Комбо</button><button type="button" data-gm-grid aria-pressed="false" onclick="window.GB46Room?.grid()">Сетка</button></div>
         </div>
@@ -25638,7 +25638,7 @@ function apply(room,cmd,ctx={}){
  }
  require46(cmd.rev===t.rev||t.phase==='deploy'&&cmd.seatRev===(t.seatRev?.[who]||0),'Экран изменился. Повторите выбор.');
  if(obsoleteShadow46(t)&&(ctx.gm&&cmd.kind==='tick'||cmd.kind==='roll'&&t.need?.actor===who&&t.need.id===cmd.needId)){
-  // Drop an unanswered HF46.22 prompt without spending a die.
+  // Drop an unanswered HF46.23 prompt without spending a die.
   t.need=null;t.announcement=null;room.battle.diceRoll=null;resume(room,t,s,at)
  }else if(t.phase==='ready'){
   require46(ctx.gm&&cmd.kind==='launch','Дождитесь команды ведущего');
@@ -25780,7 +25780,7 @@ function apply(room,cmd,ctx={}){
  return room
 }
 function record(t){
- return {build:'HF46.22 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
+ return {build:'HF46.23 TEST',rules:'4.6',battle:t.id,scenario:t.scene,mode:t.mode,
    initial:JSON.parse(t.start||t.snap),actions:Object.entries(t.history||{}).sort((a,b)=>+a[0].slice(1)-b[0].slice(1)).map(([,row])=>JSON.parse(row)),
    pending:t.pending||null,result:state(t)}
 }
@@ -28185,9 +28185,18 @@ function install(api){
 
  function refresh(t){
   if(gm&&t?.id&&recentBattle?.battle!==t.id)recentBattle=null;
-  if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
+  // Victory is authoritative even when a view cannot paint or a log cannot be exported.
   const before=live;live=t;
+  if(gm&&t?.phase==='ended'&&(before?.phase!=='ended'||before.id!==t.id)){
+   const rid=roomId;
+   setTimeout(()=>{
+    if(roomId!==rid||live?.id!==t.id||live.phase!=='ended')return;
+    if(B.state(live).won)api.victory?.();else api.defeat?.(live)
+   },120);
+   try{recentBattle=B.record(t)}
+   catch(e){recentBattle=null;console.warn('HF46: ошибка экспорта боя',e.message)}
+  }
   // A confirmed newer revision can reach onValue before roomTx resolves.
   // Only release the old command. Never retry a roll on a timer.
   if(gm&&busy?.bid===t?.id&&busy?.bid&&t.rev>busy.rev)busy=false;
@@ -28196,11 +28205,15 @@ function install(api){
   const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()],t?.phase==='dice'&&t?.inbox?.[getPid()]?.id,t?.phase==='dice'&&t?.responses?.[getPid()]?.id].join('|');
   if(lastKey!==key){
    lastKey=key;
-   view.update(t);
+   try{view.update(t)}catch(e){
+    if(t?.phase!=='ended'||!B.state(t).won)throw e;
+    // A failed teardown must not leave the battlefield above the reward panel.
+    if(view.root?.host)view.root.host.hidden=true;
+    console.warn('HF46: закрытие поля после победы',e.message)
+   }
    try{feedback46(t,before)}catch(e){console.warn('Feedback',e.message)}
    syncFormat();
    document.dispatchEvent(new Event('gb46:refresh'));
-   if(gm&&t?.phase==='ended'&&before?.phase!=='ended')setTimeout(()=>{if(live?.id===t.id&&live.phase==='ended'){if(B.state(t).won)api.victory?.();else api.defeat?.(t)}},120)
   }
   if(t&&(before?.id!==t.id||before?.camera?.uid!==t.camera?.uid||before?.phase!==t.phase&&t.phase==='ended')){
    if(stream&&t.camera?.mode)view.root.querySelector('[data-mode="'+(t.camera.mode==='tactics'?'tactics':'action')+'"]')?.click();
@@ -29660,12 +29673,13 @@ function patchVault(facts) { return update(ref(db, P.vault()), facts); }
 async function ensureRewardState(initial = {}) {
     const candidate = { id:'rw_' + newReqId(), battleNo:num(S.world.battleNo),
         stage:'loot', generated:false, items:[], gold:0, mult:1, grants:{}, ...initial };
-    const r = await runTransaction(ref(db, `${P.battle()}/rewardState`), cur =>
+    const r = await retryCombatTransaction(ref(db, `${P.battle()}/rewardState`), cur =>
         cur && num(cur.battleNo) === candidate.battleNo ? (initial.victory && !cur.victory?{...cur,victory:true}:cur) : candidate);
+    if(!r.committed)throw Error('Не удалось сохранить начало раздачи');
     return r.snapshot.val();
 }
 async function updateRewardState(id, change) {
-    const r = await runTransaction(ref(db, `${P.battle()}/rewardState`), cur =>
+    const r = await retryCombatTransaction(ref(db, `${P.battle()}/rewardState`), cur =>
         cur && cur.id === id ? change(cur) : undefined);
     const value = r.snapshot.val();
     if (!value || value.id !== id) throw new Error('Эта раздача уже закрыта');
@@ -33481,7 +33495,7 @@ async function recordBattleOutcome(outcome, escapeScope=null) {
         }
         return {...world,battleRecovery:recovery,...(recorded?{storyChapter:recorded}:{})};
     };
-    if (!escapeScope) return runTransaction(ref(db,P.world()),world=>applyOutcome(world),{applyLocally:false});
+    if (!escapeScope) return retryCombatTransaction(ref(db,P.world()),world=>applyOutcome(world),{applyLocally:false});
     // The captain can confirm after a turn has ended. Never charge the next fight,
     // an already defeated party a second time or a fight that just became a victory.
     const tx=await roomTransaction(room=>{
@@ -34586,7 +34600,7 @@ function subscribeRoom() {
     bind(`${P.battle()}/rewardGold`, v => S.world.rewardGold = (v === null || v === undefined) ? null : num(v));
     bind(`${P.battle()}/rewardState`, v => {
         acceptRewardState(v);scheduleBattleAutosave();
-        if(LOOT&&($('lootModal').style.display==='flex'||(hasLoot18(v)&&S.net.ready&&S.world.battleOpen&&num(v.battleNo)===num(S.world.battleNo))))window.renderLootInterface();
+        if(LOOT&&($('lootModal').style.display==='flex'||(needsRewardPanel23(v)&&S.net.ready&&S.world.battleOpen&&num(v.battleNo)===num(S.world.battleNo))))window.renderLootInterface();
         else if(!v)$('lootModal').style.display='none';
     });
     bind(`${P.settings()}/diceMode`, v => S.world.diceMode = v === 'd10' ? 'd10' : 'd20');
@@ -38579,7 +38593,7 @@ window.confirmBuy = () => run(async () => {
 window.openGiveModal = id => { S.ui.giveTo = id; window.openShopFor(id); };
 window.closeModal = () => {
     document.querySelectorAll('.modal-overlay').forEach(m => {
-        if(m.id==='lootModal'&&lootExitState().active&&hasLoot18(S.battle.rewardState))return;
+        if(m.id==='lootModal'&&lootExitState().active&&needsRewardPanel23(S.battle.rewardState))return;
         m.style.display='none';
     });
 };
@@ -39668,6 +39682,10 @@ function chooseSceneExit() {
 function hasLoot18(r){
     return !!r?.generated && (num(r.gold)>0 || Object.keys(r.items||{}).length>0);
 }
+// XP-only victories also own the reward panel until XP has been credited.
+function needsRewardPanel23(r){
+    return !!r?.generated && (hasLoot18(r) || (r.victory && !r.xpDone));
+}
 function lootSummary18(r){
     if(!r?.generated)return null;
     const items=Object.entries(r.items||{}).map(([i,key])=>{
@@ -39703,12 +39721,15 @@ function lootExitState(){
 }
 function allowLootExit18(approvedId){
     const r=S.battle.rewardState,{active,count,gold}=lootExitState();
-    if(active&&hasLoot18(r)){
+    if(active&&needsRewardPanel23(r)){
         if(r.id===approvedId&&!count&&!gold)return true;
         window.renderLootInterface();
         return false;
     }
     if(approvedId&&(!active||r.id!==approvedId))return false;
+    // The reducer has already killed the last enemy, but the last frame or
+    // the reward receipt may still be pending. Do not clear the battle here.
+    if(!active && S.world.battleOpen && finalWin23(true) && !standaloneWolves23())return false;
     // The last strike and skinning precede the actual loot roll.
     if(!active&&S.world.battleOpen&&(
         victoryPending44() || S.battle.lootGenerating ||
@@ -39796,6 +39817,11 @@ window.escapeFromField44=()=>runSceneChange(async()=>{
     return true;
 });
 async function leaveForScene(kind='scene',approvedId=null) {
+    if(!lootExitState().active&&S.world.battleOpen&&finalWin23(true)&&!standaloneWolves23()){
+        checkVictory();
+        showGmNotice(document.documentElement.lang==='en'?'Preparing victory rewards…':'Победа! Подготовка наград…');
+        return false;
+    }
     if(victoryPending44()){
         showGmNotice(document.documentElement.lang==='en'?'Finishing the final strike…':'Завершается последний удар…');return false;
     }
@@ -40492,7 +40518,76 @@ function waitForFinalStrike44(номер){
     };
     setTimeout(check,120);
 }
+// A completed HF46 turn already waited for the final animation.
+// This path does not depend on legacy hit receipts or on listener order.
+let victoryTask23=null, victoryFailure23=null;
+function standaloneWolves23(){
+    return S.world.scenarioId==='sc3_wolves'&&!storyHost.isFight('sc3_wolves');
+}
+function finalWin23(includeAnimation=false){
+    const t=window.GB46Room?.current;
+    if(!t?.id||!t.snap||t.no!==num(S.world.battleNo)||t.scene!==S.world.scenarioId||
+       !(t.phase==='ended'||includeAnimation&&t.phase==='anim'))return null;
+    const s=window.GB46Core.state(t);
+    return s.phaseOver&&s.won?t:null;
+}
+function recoverVictory23(t,manual=false){
+    const room=S.net.roomId,restore=S.ui.roomRestoreId,no=t.no,scope=JSON.stringify([room,t.id,no,restore]);
+    const same=()=>S.world.battleOpen&&S.net.roomId===room&&window.GB46Room?.current?.id===t.id&&
+        window.GB46Room.current.phase==='ended'&&num(S.world.battleNo)===no&&S.world.scenarioId===t.scene&&S.ui.roomRestoreId===restore;
+    if(!same()||!S.net.ready||S.ui.roomReloading||S.battle.restoringSnapshot||S.battle.clearing||
+       S.battle.victorySuppressedFor===no||victoryTask23||S.battle.lootGenerating||S.battle.rewardXPBusy||
+       S.battle.wolfPhase?.status==='choice'||S.battle.wolfPhase?.status==='escaped'||
+       Object.values(S.world.enemies||{}).some(CR.enemyAlive))return;
+    const r=S.battle.rewardState;
+    if(r&&num(r.battleNo)===no&&r.generated){
+        $('reward-retry23')?.remove();
+        if(needsRewardPanel23(r)&&$('lootModal')?.style.display!=='flex'&&LOOT?.id===r.id)
+            window.renderLootInterface();
+        return;
+    }
+    if($('skinningModal')?.style.display==='flex'||$('cowModal')?.style.display==='flex')return;
+    if(victoryFailure23?.scope===scope&&!manual&&
+       (victoryFailure23.count>=2||Date.now()<victoryFailure23.next))return;
+    if(manual)victoryFailure23=null;
+    const task={scope};
+    victoryTask23=task;finalStrike44=null;
+    S.battle.sawEnemies=no;S.battle.victoryFor=no;
+    run(async()=>{
+        try{
+            if(!same())return;
+            await triggerVictory();
+            victoryFailure23=null;
+        }catch(err){
+            if(!same())return;
+            S.battle.victoryFor=null;
+            const count=(victoryFailure23?.scope===scope?victoryFailure23.count:0)+1;
+            victoryFailure23={scope,count,next:Date.now()+1200};
+            trace('награды',String(err?.message||err));
+            if(count>=2){
+                const b=document.createElement('button');b.id='reward-retry23';b.type='button';b.className='btn-modal';
+                b.textContent='Не удалось открыть награды · Повторить';
+                b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50000;background:#261f19;border:1px solid #bf9854;color:#ffe4aa;padding:12px;max-width:85vw';
+                b.onclick=()=>{b.remove();if(same())recoverVictory23(t,true)};
+                $('reward-retry23')?.remove();document.body.append(b);
+            }
+        }finally{if(victoryTask23===task)victoryTask23=null}
+    });
+}
+// Local reconciliation only. Never replay a turn or auto-assign an item.
+setInterval(()=>{
+    const t=window.GB46Room?.current;
+    if(!S.net.ready||!S.world.battleOpen||t?.phase!=='ended'){
+        $('reward-retry23')?.remove();victoryFailure23=null;return;
+    }
+    if(!sceneChangeBusy&&!victoryTask23&&finalWin23())recoverVictory23(t);
+},1100);
 function checkVictory() {
+    const t=window.GB46Room?.current;
+    if(t?.phase==='ended'){
+        if(S.net.ready&&S.world.battleOpen&&finalWin23())recoverVictory23(t);
+        return;
+    }
     if(window.GB46Room?.active() && !Object.values(S.world.enemies||{}).some(CR.enemyAlive))return;
     if (!S.net.ready || !S.world.battleOpen || S.battle.restoringSnapshot) return;
     if (window.GB46Room?.current?.no!==S.world.battleNo && Object.keys(S.world.players).some(id => doubleShotActive(id) || fortuneActive(id))) return;
@@ -40609,8 +40704,9 @@ async function triggerVictory() {
     if(skippedSetup?.testVictory && skippedSetup.scene===S.world.scenarioId && !reward.xpDone)
         await awardVictoryXP(true);
     await addLogEntry('🎉 Победа! Подготовка к раздаче наград…', 'kill');
-    if (туши && нож) window.startSkinningPhase();
-    else window.generateLoot();
+    if (reward.generated) { window.renderLootInterface(); return; }
+    if (туши && нож && reward.stage==='skinning') return window.startSkinningPhase();
+    return prepareLoot23();
 }
 
 /* --- Кнопки боевого HUD --- */
@@ -41992,7 +42088,8 @@ async function defeatedNamedOwners() {
 }
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
-window.generateLoot = () => run(async () => {
+window.generateLoot = () => run(prepareLoot23);
+async function prepareLoot23() {
     if (S.battle.lootGenerating) return;
     S.battle.lootGenerating = true;
     try {
@@ -42016,7 +42113,7 @@ window.generateLoot = () => run(async () => {
     await revealLoot(savedLoot);
     await refreshSkinningRequests();
     } finally { S.battle.lootGenerating = false; }
-});
+}
 
 window.renderLootInterface = () => {
     if (!LOOT) return;
@@ -44188,7 +44285,7 @@ function clearTransient46(battle){
 }
 
 if(!window.GB46Core?.scenarios||!window.GB46Net?.install||!window.GB46UI?.create||!window.GBDuel46?.begin){
- const msg='Ошибка загрузки HF46.22. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
+ const msg='Ошибка загрузки HF46.23. Проверьте версию файла '+location.pathname.split('/').pop()+' и откройте его заново.';
  const stop=document.createElement('div');stop.setAttribute('role','alert');stop.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#651912;color:white;padding:18px';stop.textContent=msg;document.body.append(stop);throw new Error(msg)
 }
 document.addEventListener('gb46:refresh',()=>{syncGmEnemyDefensePrompt()});
@@ -44374,7 +44471,7 @@ window.GB46Net.install({role:'server',loot:()=>lootSummary18(S.battle.rewardStat
 </section></div>
 <script id="gb-build-audit-script">
 (function(){'use strict';
- const expected={build:'FIX33.1-R16.4-A1-HF46.22-TEST',signature:'4b2018b9dbc0525fe1c00b71ff1d7fd21cbbb3ea645032ed5a3235ba721c3afe'};
+ const expected={build:'FIX33.1-R16.4-A1-HF46.23-TEST',signature:'6eccda9e358ce4b449152ca723fb2aba0ed8df46cec1ea8aa0e191127b3fe458'};
  const statuses={dashboard:'не проверен',bases:'не проверены',client:'не проверен',streamer:'не открыт'};let probeId=0;
  const $=id=>document.getElementById(id),panel=$('gb-build-audit-panel');
  function line(id,label,value){const el=$(id);if(!el)return;el.replaceChildren();el.append(document.createTextNode(label+' '));const b=document.createElement('b');b.className=String(value).startsWith('✓')?'ok':String(value).startsWith('ОШИБКА')?'bad':'muted';b.textContent=String(value);el.append(b);}

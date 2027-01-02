@@ -120,9 +120,18 @@ function install(api){
 
  function refresh(t){
   if(gm&&t?.id&&recentBattle?.battle!==t.id)recentBattle=null;
-  if(gm&&t?.phase==='ended'&&!recentBattle)recentBattle=B.record(t);
   if(t?.preview&&t.preview.rev!==t.rev)t={...t,preview:null};
+  // Victory is authoritative even when a view cannot paint or a log cannot be exported.
   const before=live;live=t;
+  if(gm&&t?.phase==='ended'&&(before?.phase!=='ended'||before.id!==t.id)){
+   const rid=roomId;
+   setTimeout(()=>{
+    if(roomId!==rid||live?.id!==t.id||live.phase!=='ended')return;
+    if(B.state(live).won)api.victory?.();else api.defeat?.(live)
+   },120);
+   try{recentBattle=B.record(t)}
+   catch(e){recentBattle=null;console.warn('HF46: ошибка экспорта боя',e.message)}
+  }
   // A confirmed newer revision can reach onValue before roomTx resolves.
   // Only release the old command. Never retry a roll on a timer.
   if(gm&&busy?.bid===t?.id&&busy?.bid&&t.rev>busy.rev)busy=false;
@@ -131,11 +140,15 @@ function install(api){
   const key=[t?.id,t?.rev,t?.updated,t?.phase,getPid(),stream?t?.preview?.target:'',stream?t?.preview?.action:'',t?.gridUid,t?.need?.fixed?.value,t?.mode,t?.camera?.uid,t?.rollFormatUid,t?.autoDef?.[getPid()],t?.phase==='dice'&&t?.inbox?.[getPid()]?.id,t?.phase==='dice'&&t?.responses?.[getPid()]?.id].join('|');
   if(lastKey!==key){
    lastKey=key;
-   view.update(t);
+   try{view.update(t)}catch(e){
+    if(t?.phase!=='ended'||!B.state(t).won)throw e;
+    // A failed teardown must not leave the battlefield above the reward panel.
+    if(view.root?.host)view.root.host.hidden=true;
+    console.warn('HF46: закрытие поля после победы',e.message)
+   }
    try{feedback46(t,before)}catch(e){console.warn('Feedback',e.message)}
    syncFormat();
    document.dispatchEvent(new Event('gb46:refresh'));
-   if(gm&&t?.phase==='ended'&&before?.phase!=='ended')setTimeout(()=>{if(live?.id===t.id&&live.phase==='ended'){if(B.state(t).won)api.victory?.();else api.defeat?.(t)}},120)
   }
   if(t&&(before?.id!==t.id||before?.camera?.uid!==t.camera?.uid||before?.phase!==t.phase&&t.phase==='ended')){
    if(stream&&t.camera?.mode)view.root.querySelector('[data-mode="'+(t.camera.mode==='tactics'?'tactics':'action')+'"]')?.click();

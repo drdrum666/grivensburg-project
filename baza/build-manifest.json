@@ -1,5 +1,5 @@
 {
-  "build": "FIX33.1-R16.4-A1-HF46.22-TEST",
+  "build": "FIX33.1-R16.4-A1-HF46.23-TEST",
   "files": {
     "action-director.js": {
       "bytes": 92372,
@@ -59,7 +59,7 @@
     },
     "combat-rules.js": {
       "bytes": 377802,
-      "sha256": "7e6fb451da9f62e431d98b0b94efb2e813928eac9fa8179b555c315b281d6f42"
+      "sha256": "1fca192e465e7fc6535928dfe6554bb832a74305ec059cac6cf7e24a9c3be509"
     },
     "creatures.json": {
       "bytes": 2819,
@@ -163,7 +163,7 @@
     },
     "hf46/core.js": {
       "bytes": 33693,
-      "sha256": "daba76b0bbab88e6754e880ae6aa11a4b29c27e80e61a951f42cfc2748ccff0f"
+      "sha256": "db404e28747da1ffbe6580d548e1f10bb075c888ae6fde68afef758ca4d713f8"
     },
     "hf46/duel46.js": {
       "bytes": 139250,
@@ -186,8 +186,8 @@
       "sha256": "69b1e7208d43bd08d8baab1039ea13755e3f2e9b496d93958517a1f1fcf744cc"
     },
     "hf46/net.js": {
-      "bytes": 676730,
-      "sha256": "06b13997ba7fae4d9402d6710e72608d37bc54ece6ec556fa0249f217638d07a"
+      "bytes": 677259,
+      "sha256": "2988f3508339fac9fd6155e23f5e1d479785f7c59103e28d7cbc4a1479faf578"
     },
     "hf46/screen.js": {
       "bytes": 1171103,
@@ -239,7 +239,7 @@
     },
     "simulation-model.js": {
       "bytes": 718671,
-      "sha256": "3670827e9ed09dda0e8cdb059cb3a95aee3869a4b5d4d24fb47933b48e39fc70"
+      "sha256": "daa050b1b43cdc544c944ce2484bcd5a97e01877c134ae3a665da81a9e0f5e75"
     },
     "stream-layout.js": {
       "bytes": 4329,
@@ -284,23 +284,23 @@
   },
   "tableSha256": "58ccc459b53bfe456725347645f0b09abcca61a047228d499a38c9f83d88cf48",
   "sources": {
-    "client.html": "d1fd0041489072b83ce0dfd5f107d677617149e0dfba3b178b1a157a5868c961",
-    "server.html": "54c493527c70fe20196f4fd20529a3955fb77bee13d729bb25c7cf39fe578ba8",
-    "streamer.html": "d2e24593e0eed7f0300fe6f5c8569d233504f421e65d3f752db15e3d57a2dcbe"
+    "client.html": "7c326b85a080aae13e56920c20c2903232c11cd9c14141528b700f95a6cd6356",
+    "server.html": "6ad0ac143a595363a9e0f22dca206a4343987d40aa215aba015bdeb4063bc8f3",
+    "streamer.html": "c62a7ee3785ecc8c5580bcdffe54818beb47771d86310893a2c804e85aaef292"
   },
-  "signature": "4b2018b9dbc0525fe1c00b71ff1d7fd21cbbb3ea645032ed5a3235ba721c3afe",
+  "signature": "6eccda9e358ce4b449152ca723fb2aba0ed8df46cec1ea8aa0e191127b3fe458",
   "pages": {
     "client.html": {
-      "bytes": 5553213,
-      "sha256": "a569c4519e2de9d6a6f1b5badba1842adfa2531b2c5367b27808d9b822f9b6c9"
+      "bytes": 5553742,
+      "sha256": "d5e02e7269f9b3262729ba754d51c6622ee855da7bac0ef0509c895517d95878"
     },
     "server.html": {
-      "bytes": 6959099,
-      "sha256": "de1cc9bea8c8722420669d16c1f75a8b410190416b957c5a8a1bdd1eed5c72cd"
+      "bytes": 6964297,
+      "sha256": "9296190b25a65c15f5e98f40db9e49f0344d979e7a94ca6bb4b39da9da06af90"
     },
     "streamer.html": {
-      "bytes": 7334257,
-      "sha256": "fb1e82c27a5c5a239b77617483e7e01146749b9cfdac2a74e8e9e950cd21c6ff"
+      "bytes": 7334786,
+      "sha256": "2ef1f401889c6f9f6882d1d00a643d498d796357f0cf77577e6eee1309d62680"
     }
   },
   "embedded": {
